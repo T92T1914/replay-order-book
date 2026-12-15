@@ -79,6 +79,11 @@ void test_add_order() {
         const auto* m = std::get_if<AddOrder>(&r.message);
         CHECK(m != nullptr);
         if (m) {
+            check_header(m->header);
+            CHECK(m->order_ref == 0x1122334455667788ULL);
+            CHECK(m->shares == 300);
+            CHECK(std::string(m->stock.data(), 8) == "AAPL    ");
+            CHECK(m->price == 1234500);
             CHECK(m->side == Side::Sell);
             CHECK(m->has_attribution);
             CHECK(std::string(m->attribution.data(), 4) == "GSCO");
@@ -208,6 +213,11 @@ void test_other_and_empty() {
     const auto* o = std::get_if<Other>(&r.message);
     CHECK(o != nullptr && o->type == 'S');
     CHECK(parse_message(Bytes{}).status == Status::Empty);
+    Bytes unknown = with_header('Z', 20);
+    const auto z = parse_message(unknown);
+    CHECK(z.status == Status::Ok);
+    const auto* zo = std::get_if<Other>(&z.message);
+    CHECK(zo != nullptr && zo->type == 'Z');
 }
 
 void test_frames() {
