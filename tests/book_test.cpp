@@ -213,30 +213,46 @@ Tally stream(std::uint64_t seed, std::size_t messages, std::uint32_t ref_stride,
         const std::uint32_t dice = rng.below(100);
         const bool has_live = !live.empty();
         if (dice < 34 || !has_live) {
-            m = add(fresh_ref(), side(), 1 + rng.below(500), price(), rng.below(10) == 0 ? kLocate + 1 : kLocate);
+            const std::uint64_t r = fresh_ref();
+            const Side sd = side();
+            const std::uint32_t n = 1 + rng.below(500);
+            const std::uint32_t pr = price();
+            const std::uint16_t loc = rng.below(10) == 0 ? kLocate + 1 : kLocate;
+            m = add(r, sd, n, pr, loc);
         } else if (dice < 48) {
             const Live& o = live[pick()];
             m = exec(o.ref, 1 + rng.below(o.shares));
         } else if (dice < 52) {
             const Live& o = live[pick()];
-            m = exec_price(o.ref, 1 + rng.below(o.shares), price());
+            const std::uint32_t n = 1 + rng.below(o.shares);
+            m = exec_price(o.ref, n, price());
         } else if (dice < 62) {
             const Live& o = live[pick()];
             m = cancel(o.ref, 1 + rng.below(o.shares));
         } else if (dice < 74) {
             m = del(live[pick()].ref);
         } else if (dice < 88) {
-            m = replace(live[pick()].ref, fresh_ref(), 1 + rng.below(500), price());
+            const std::uint64_t from = live[pick()].ref;
+            const std::uint64_t to = fresh_ref();
+            const std::uint32_t n = 1 + rng.below(500);
+            m = replace(from, to, n, price());
         } else if (dice < 90) {
-            m = exec(live[pick()].ref, 501 + rng.below(100));      // more than the order holds
+            const std::uint64_t r = live[pick()].ref;
+            m = exec(r, 501 + rng.below(100));      // more than the order holds
         } else if (dice < 92) {
-            m = add(live[pick()].ref, side(), 10, price());         // reference already in use
+            const std::uint64_t r = live[pick()].ref;
+            const Side sd = side();
+            m = add(r, sd, 10, price());         // reference already in use
         } else if (dice < 94) {
-            m = add(fresh_ref(), side(), 0, price());               // no shares
+            const std::uint64_t r = fresh_ref();
+            const Side sd = side();
+            m = add(r, sd, 0, price());               // no shares
         } else if (dice < 96) {
             m = del(next_ref * ref_stride + 12345);                 // reference nobody holds
         } else if (dice < 98) {
-            m = replace(live[pick()].ref, live[pick()].ref, 5, price());  // new reference in use or same
+            const std::uint64_t from = live[pick()].ref;
+            const std::uint64_t to = live[pick()].ref;
+            m = replace(from, to, 5, price());  // new reference in use or same
         } else {
             m = itch::Other{'H'};
         }

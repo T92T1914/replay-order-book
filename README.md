@@ -10,7 +10,7 @@ There are two books for one instrument each. The reference book keeps its price 
 
 `tests/book_test.cpp` states a small book by hand and checks both books against it. It then feeds both books four synthetic streams of up to 300,000 messages, with invalid messages mixed in, and compares their results and their whole state after every message. The streams come from a fixed seed and use no Nasdaq data. Replaying a full day through both books is not done yet.
 
-The queue and the timing harness are not written yet. The tests build their messages from the specification and use no Nasdaq data.
+The queue and the timing harness are not written yet.
 
 ## Build and test
 

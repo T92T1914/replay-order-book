@@ -7,6 +7,8 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
+#include <variant>
 #include <vector>
 
 #include "rob/book.hpp"
