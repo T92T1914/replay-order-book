@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.20)
+project(replay_order_book LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(rob_itch INTERFACE)
+target_include_directories(rob_itch INTERFACE include)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(itch_parser_test tests/itch_parser_test.cpp)
+  target_link_libraries(itch_parser_test PRIVATE rob_itch)
+  if(MSVC)
+    target_compile_options(itch_parser_test PRIVATE /W4 /WX)
+  else()
+    target_compile_options(itch_parser_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME itch_parser COMMAND itch_parser_test)
+endif()
