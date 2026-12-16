@@ -3,15 +3,21 @@
 // scripts/fetch_itch.py. Usage: replay_compare <slice file> <stock locate>
 // Exits 0 only if every message gave the same result and the same book state in both.
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
+#include <span>
 #include <vector>
 
 #include "rob/fast_book.hpp"
 #include "rob/reference_book.hpp"
+
+static_assert(static_cast<int>(rob::Applied::Yes) == 0 && static_cast<int>(rob::Applied::Ignored) == 1 &&
+                  static_cast<int>(rob::Applied::Rejected) == 2,
+              "the counts below are indexed by Applied");
 
 int main(int argc, char** argv) {
     if (argc != 3) {
@@ -57,7 +63,7 @@ int main(int argc, char** argv) {
         if (sa.asks.size() > max_ask_levels) max_ask_levels = sa.asks.size();
         if (sa.orders > max_orders) max_orders = sa.orders;
     }
-    if (next == rob::itch::FrameReader::Next::Truncated) {
+    if (next != rob::itch::FrameReader::Next::End) {
         std::fprintf(stderr, "the file ends inside a frame\n");
         return 2;
     }

@@ -74,10 +74,13 @@ def stream(path):
                 break
             yield inflater.decompress(block)
     yield inflater.flush()
+    if not inflater.eof or inflater.unused_data:
+        sys.exit("the gzip stream is truncated or holds more than one member: " + path)
 
 
 def cut(path, symbol, out_path):
     """Write the frames whose stock locate matches the symbol. Return a summary."""
+    symbol = symbol.upper()
     wanted = symbol.ljust(8).encode("ascii")
     locate = None
     total = 0
