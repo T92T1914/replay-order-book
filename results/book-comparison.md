@@ -10,7 +10,7 @@ On December 16, 2026 I replayed one stock from one Nasdaq sample day through the
 
 ## What was checked
 
-`tools/replay_compare.cpp` and `scripts/fetch_itch.py` as committed on `feat/day-replay-20261216` (the parent commit is 00a8c38), built with `cl /std:c++20 /O2 /W4 /WX`, replayed the slice. After each message it compared the result and the whole visible state of both books.
+`tools/replay_compare.cpp` and `scripts/fetch_itch.py` as first committed on top of 00a8c38, the head of pull request 2 that became c24d5d1 on `main`, built with `cl /std:c++20 /O2 /W4 /WX`, replayed the slice. After each message it compared the result and the whole visible state of both books.
 
 | Count | Value |
 |---|---|

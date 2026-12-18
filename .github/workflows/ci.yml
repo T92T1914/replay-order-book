@@ -11,9 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        config: [Debug, Release]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build
-      - run: cmake --build build --config Debug
-      - run: ctest --test-dir build --build-config Debug --output-on-failure
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+      - run: cmake --build build --config ${{ matrix.config }}
+      - run: ctest --test-dir build --build-config ${{ matrix.config }} --output-on-failure

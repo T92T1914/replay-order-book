@@ -4,7 +4,7 @@ A limit order book in C++20, fed by a replayed public market data feed, with its
 
 ## Status
 
-The repository holds the parser for the order messages of Nasdaq TotalView-ITCH 5.0 and its tests. It reads add (`A`, `F`), execute (`E`, `C`), cancel (`X`), delete (`D`) and replace (`U`) messages, and it reads a two byte big endian length before each message. The Nasdaq BinaryFILE specification, version 1.00, section 1.1, describes that framing, and a zero length message marks the end of a session. Prices stay as integers with four implied decimal places. Field offsets follow section 1.3 and 1.4 of the Nasdaq specification.
+The repository holds the parser for the order messages of Nasdaq TotalView-ITCH 5.0 and its tests. It reads add (`A`, `F`), execute (`E`, `C`), cancel (`X`), delete (`D`) and replace (`U`) messages, and it reads a two byte big endian length before each message. The Nasdaq BinaryFILE specification, version 1.00, section 1.1, describes that framing, and a zero length message marks the end of a session. Every frame of the 01302020 sample day followed it, and the file ended on a frame boundary. Prices stay as integers with four implied decimal places. Field offsets follow section 1.3 and 1.4 of the Nasdaq specification.
 
 There are two books for one instrument each. The reference book keeps its price levels and its live orders in `std::map`. It is slow on purpose and easy to read. The fast book keeps each side as one sorted array with the best price at the back, and its live orders in a flat hash table with linear probing and backward shift deletion. Both take the parser's messages and say whether the message changed the book, did not concern it, or could not be applied, such as an order with more shares taken than it has left.
 
@@ -20,4 +20,4 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The code is C++20. CI runs the same three commands on Linux and Windows.
+The code is C++20. CI runs the same three commands on Linux and Windows, once in Debug and once in Release.
