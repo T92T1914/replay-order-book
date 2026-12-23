@@ -125,8 +125,8 @@ def main(argv=None):
     parser.add_argument("--results", type=pathlib.Path, default=ROOT / "results")
     parser.add_argument("--samples", type=pathlib.Path, required=True)
     parser.add_argument("--plan", nargs="+", required=True)
-    parser.add_argument("--repeat", type=int, default=6, help="number of the last repeat of the plan")
-    parser.add_argument("--first-repeat", type=int, default=1, help="set it to go on after a plan that stopped")
+    parser.add_argument("--repeat", type=int, default=6, help="how often each plan entry runs")
+    parser.add_argument("--resume", action="store_true", help="skip the runs of the plan that are recorded already")
     parser.add_argument("--capacity", type=int, default=1024)
     parser.add_argument("--handler-cpu", type=int, required=True)
     parser.add_argument("--book-cpu", type=int, required=True)
@@ -136,6 +136,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", args.machine):
         parser.error("--machine may hold lower case letters, digits, dots and hyphens")
+    if args.repeat < 1:
+        parser.error("--repeat must be at least 1")
     try:
         plan = [parse_entry(entry) for entry in args.plan]
     except ValueError as error:
@@ -146,15 +148,21 @@ def main(argv=None):
         parser.error(refusal)
     setting = f"{args.clock}-q{args.capacity}-cpu{args.handler_cpu}-{args.book_cpu}"
     runs = [(f"{name}-{setting}-r{repeat}", options)
-            for repeat in range(args.first_repeat, args.repeat + 1) for name, options in plan]
+            for repeat in range(1, args.repeat + 1) for name, options in plan]
     if len({run for run, _ in runs}) != len(runs):
         parser.error("the plan names one setting twice")
     results = args.results / args.machine
     results.mkdir(parents=True, exist_ok=True)
     args.samples.mkdir(parents=True, exist_ok=True)
-    taken = [run for run, _ in runs if (results / f"{run}.json").exists() or (args.samples / f"{run}.bin").exists()]
-    if taken:
-        parser.error(f"{taken[0]} was recorded before, and no run is overwritten")
+    missing = []
+    for run, options in runs:
+        files = [path for path in (results / f"{run}.json", args.samples / f"{run}.bin") if path.exists()]
+        if len(files) == 1:
+            parser.error(f"{run} stopped halfway and left only {files[0]}, which has to be moved away first")
+        if files and not args.resume:
+            parser.error(f"{run} was recorded before, and no run is overwritten. --resume goes on after it")
+        if not files:
+            missing.append((run, options))
     common = {
         "operating_system": platform.platform(),
         "power_state": power_state(),
@@ -167,7 +175,7 @@ def main(argv=None):
              "--handler-cpu", str(args.handler_cpu), "--book-cpu", str(args.book_cpu), "--clock", args.clock]
     # The list goes through the whole plan once for each repeat, so a slow spell of the
     # machine does not fall on all runs of one setting.
-    for run, options in runs:
+    for run, options in missing:
         samples = args.samples / f"{run}.bin"
         started = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         record = {"run": run, "started_utc": started, **common, **run_one(args.harness, fixed + options, samples)}

@@ -385,6 +385,7 @@ int main(int argc, char** argv) {
     // leaves the book the run has to end with.
     std::vector<Frame> frames;
     std::size_t first = 0;
+    bool changes = false;  // whether a message in the window changes the book
     rob::FastBook expected(static_cast<std::uint16_t>(o.locate), 1 << 16);
     rob::itch::FrameReader reader(data);
     std::span<const std::uint8_t> bytes;
@@ -398,10 +399,12 @@ int main(int argc, char** argv) {
         if (timestamp >= o.to_ns) break;
         if (timestamp < o.from_ns) first = frames.size() + 1;
         frames.push_back({bytes, timestamp});
-        expected.apply(parsed.message);
+        const rob::Applied result = expected.apply(parsed.message);
+        if (timestamp >= o.from_ns && result == rob::Applied::Yes) changes = true;
     }
     if (next == rob::itch::FrameReader::Next::Truncated) fail("the slice ends inside a frame");
     if (first == frames.size()) fail("no message lies in the window");
+    if (!changes) fail("no message in the window changes the book, so --locate may name another stock");
     const std::span<const Frame> before(frames.data(), first);
     const std::span<const Frame> timed(frames.data() + first, frames.size() - first);
 
@@ -435,6 +438,7 @@ int main(int argc, char** argv) {
     r.text("mode", o.mode);
     if (o.mode == "open") r.value("rate_per_second", o.rate);
     if (o.mode == "paced") r.value("speedup", o.speedup);
+    r.value("stock_locate", o.locate);
     r.value("messages", timed.size());
     r.value("messages_before_window", before.size());
     r.value("first_timestamp_ns", timed.front().timestamp_ns);
@@ -451,6 +455,7 @@ int main(int argc, char** argv) {
     r.value("ticks_per_ns", run.ticks_per_ns);
     r.value("schedule_ticks_per_ns", run.schedule_ticks_per_ns);
     r.value("clock_step_ticks", run.overhead.step);
+    r.value("clock_rounding_ticks", run.overhead.rounding);
     r.value("timer_overhead_min_ticks", run.overhead.min);
     r.value("timer_overhead_median_ticks", run.overhead.median);
     r.value("clock_offset_low_ticks", run.offset.low);
