@@ -80,7 +80,7 @@ class HarnessTest(unittest.TestCase):
         path, = (self.folder / "results" / "test").glob("*.json")
         record = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(path.stem, record["run"])
-        samples = self.folder / "samples" / record["samples_file"]
+        samples = self.folder / "samples" / "test" / record["samples_file"]
         self.assertEqual(run_latency.md5_of(samples), record["samples_md5"])
         self.assertEqual(record["messages"], len(self.stamps))
         return record, self.read_samples(record, samples)
@@ -169,8 +169,18 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(len(after), 8)
         self.assertEqual({name: after[name] for name in before}, before)
 
+        # A run under other conditions or a broken record stops the plan before it starts.
         record = next(name for name in before if name.endswith(".json"))
-        (self.folder / "results" / "test" / record).unlink()
+        path = self.folder / "results" / "test" / record
+        for text in (json.dumps({**json.loads(before[record]), "power_state": "another"}),
+                     json.dumps({**json.loads(before[record]), "git_revision": "another"}),
+                     json.dumps({**json.loads(before[record]), "stock_locate": LOCATE + 1}), "{"):
+            path.write_text(text, encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                self.drive("saturated", "open:1000000", repeat=3, more=["--resume"])
+            self.assertEqual(files().keys(), after.keys())
+
+        path.unlink()
         with self.assertRaises(SystemExit):
             self.drive("saturated", more=["--resume"])
         self.assertEqual(files(), {name: data for name, data in after.items() if name != record})

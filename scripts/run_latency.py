@@ -1,6 +1,6 @@
 """Runs the latency harness and records each run with the machine it ran on.
 
-Each run writes two files. The raw stamps go to <samples>/<run>.bin and stay out of
+Each run writes two files. The raw stamps go to <samples>/<machine>/<run>.bin and stay out of
 the repository. The record goes to <results>/<machine>/<run>.json. It holds what the
 harness reports, the state of the machine and the md5 of the slice and of the stamps.
 It holds no percentile of service or response time.
@@ -96,7 +96,7 @@ def refusal_of(build):
     if build["git_revision"] == "unknown":
         return "the harness does not know the commit it was built from"
     if build["uncommitted_changes"]:
-        return "the harness was built from a tree with uncommitted changes, so no commit names its source"
+        return "the harness was built from files with uncommitted changes, so no commit names its source"
     if build["build_type"] != "Release":
         return f"the harness is a {build['build_type'] or 'plain'} build and not a Release build"
     return None
@@ -106,6 +106,12 @@ def build_of(harness):
     """What the harness says it was built from."""
     done = subprocess.run([str(harness), "--build"], capture_output=True, text=True, check=True, timeout=30)
     return json.loads(done.stdout)
+
+
+def differences(path, now):
+    """The fields in which a recorded run differs from the runs that would follow it."""
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return sorted(key for key, value in now.items() if record.get(key) != value)
 
 
 def run_one(harness, options, samples):
@@ -125,7 +131,7 @@ def main(argv=None):
     parser.add_argument("--results", type=pathlib.Path, default=ROOT / "results")
     parser.add_argument("--samples", type=pathlib.Path, required=True)
     parser.add_argument("--plan", nargs="+", required=True)
-    parser.add_argument("--repeat", type=int, default=6, help="how often each plan entry runs")
+    parser.add_argument("--repeat", type=int, default=6, help="how many times each plan entry runs")
     parser.add_argument("--resume", action="store_true", help="skip the runs of the plan that are recorded already")
     parser.add_argument("--capacity", type=int, default=1024)
     parser.add_argument("--handler-cpu", type=int, required=True)
@@ -143,7 +149,8 @@ def main(argv=None):
     except ValueError as error:
         parser.error(str(error))
 
-    refusal = refusal_of(build_of(args.harness))
+    build = build_of(args.harness)
+    refusal = refusal_of(build)
     if refusal and not args.any_build:
         parser.error(refusal)
     setting = f"{args.clock}-q{args.capacity}-cpu{args.handler_cpu}-{args.book_cpu}"
@@ -152,17 +159,9 @@ def main(argv=None):
     if len({run for run, _ in runs}) != len(runs):
         parser.error("the plan names one setting twice")
     results = args.results / args.machine
+    samples_folder = args.samples / args.machine
     results.mkdir(parents=True, exist_ok=True)
-    args.samples.mkdir(parents=True, exist_ok=True)
-    missing = []
-    for run, options in runs:
-        files = [path for path in (results / f"{run}.json", args.samples / f"{run}.bin") if path.exists()]
-        if len(files) == 1:
-            parser.error(f"{run} stopped halfway and left only {files[0]}, which has to be moved away first")
-        if files and not args.resume:
-            parser.error(f"{run} was recorded before, and no run is overwritten. --resume goes on after it")
-        if not files:
-            missing.append((run, options))
+    samples_folder.mkdir(parents=True, exist_ok=True)
     common = {
         "operating_system": platform.platform(),
         "power_state": power_state(),
@@ -171,12 +170,30 @@ def main(argv=None):
         "slice": args.slice.name,
         "slice_md5": md5_of(args.slice),
     }
+    missing = []
+    for run, options in runs:
+        files = [path for path in (results / f"{run}.json", samples_folder / f"{run}.bin") if path.exists()]
+        if len(files) == 1:
+            parser.error(f"{run} stopped halfway and left only {files[0]}, which has to be moved away first")
+        if files and not args.resume:
+            parser.error(f"{run} was recorded before, and no run is overwritten. --resume goes on after it")
+        if files:
+            try:
+                different = differences(files[0], {**common, **build, "stock_locate": args.locate})
+            except ValueError:
+                parser.error(f"the record {files[0]} cannot be read")
+            if different:
+                parser.error(f"{run} was recorded with another {' and '.join(different)}, so no run can join it")
+        else:
+            missing.append((run, options))
+    if len(missing) < len(runs):
+        print(f"{len(runs) - len(missing)} of {len(runs)} runs are recorded already", flush=True)
     fixed = ["--slice", str(args.slice), "--locate", str(args.locate), "--capacity", str(args.capacity),
              "--handler-cpu", str(args.handler_cpu), "--book-cpu", str(args.book_cpu), "--clock", args.clock]
     # The list goes through the whole plan once for each repeat, so a slow spell of the
     # machine does not fall on all runs of one setting.
     for run, options in missing:
-        samples = args.samples / f"{run}.bin"
+        samples = samples_folder / f"{run}.bin"
         started = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         record = {"run": run, "started_utc": started, **common, **run_one(args.harness, fixed + options, samples)}
         record["samples_file"] = samples.name
