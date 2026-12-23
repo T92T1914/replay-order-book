@@ -21,3 +21,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 The code is C++20. CI runs the same three commands on Linux and Windows, once in Debug and once in Release.
+
+## License
+
+The code is released under the MIT License, in [`LICENSE`](LICENSE).
