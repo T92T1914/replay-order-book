@@ -101,7 +101,8 @@ add_custom_target(rob_revision
   COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}
     -DHEADER=${CMAKE_CURRENT_BINARY_DIR}/revision/rob_revision.hpp
     -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/revision.cmake
-  BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/revision/rob_revision.hpp)
+  BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/revision/rob_revision.hpp
+  VERBATIM)
 add_executable(latency tools/latency.cpp)
 target_link_libraries(latency PRIVATE rob_itch Threads::Threads)
 rob_warnings(latency)

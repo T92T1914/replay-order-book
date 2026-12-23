@@ -132,9 +132,11 @@ struct OffsetBounds {
 };
 
 // Timings of an empty block. The clock may count in larger steps than one tick, and
-// `step` is the largest number that divides every timing.
+// `step` is the largest number that divides every timing. The smallest timing above zero
+// is never shorter than a real step, even where the steps differ by a tick and `step`
+// comes out as 1, so it bounds the rounding of a stamp.
 struct Overhead {
-    std::uint64_t min = 0, median = 0, step = 0;
+    std::uint64_t min = 0, median = 0, step = 0, rounding = 0;
 };
 
 struct Run {
@@ -157,11 +159,15 @@ Overhead empty_block() {
         const std::uint64_t a = Clock::now();
         x = Clock::now() - a;
     }
-    std::uint64_t step = 0;
-    for (const std::uint64_t x : d) step = std::gcd(step, x);
+    std::uint64_t step = 0, rounding = std::numeric_limits<std::uint64_t>::max();
+    for (const std::uint64_t x : d) {
+        step = std::gcd(step, x);
+        if (x != 0) rounding = std::min(rounding, x);
+    }
+    if (step == 0) fail("the clock does not advance", 1);
     std::nth_element(d.begin(), d.begin() + static_cast<std::ptrdiff_t>(d.size() / 2), d.end());
     const std::uint64_t median = d[d.size() / 2];
-    return {*std::min_element(d.begin(), d.end()), median, step};
+    return {*std::min_element(d.begin(), d.end()), median, step, rounding};
 }
 
 // Two readings of the clock against steady_clock, taken as close together as 100 tries
@@ -282,10 +288,9 @@ Run measure(const Options& o, std::span<const Frame> before, std::span<const Fra
         const double others = total - (now_used->idle - used->idle) - (now_used->own - used->own);
         run.others_busy = std::clamp(others / total, 0.0, 1.0);
     }
-    // Every stamp is rounded down to a step of the clock, so the bounds are only good to
-    // one step on either side.
-    run.offset.low -= static_cast<std::int64_t>(run.overhead.step);
-    run.offset.high += static_cast<std::int64_t>(run.overhead.step);
+    // Every stamp is rounded down to a step of the clock, which widens the bounds.
+    run.offset.low -= static_cast<std::int64_t>(run.overhead.rounding);
+    run.offset.high += static_cast<std::int64_t>(run.overhead.rounding);
     const ClockPair end = read_pair<Clock>();
     run.ticks_per_ns = static_cast<double>(end.ticks - start.ticks) / static_cast<double>(end.ns - start.ns);
     run.final_hash = rob::hash_state(rob::kHashStart, book.snapshot());
@@ -295,7 +300,7 @@ Run measure(const Options& o, std::span<const Frame> before, std::span<const Fra
 
 // What every run must satisfy whatever its speed. Returns an empty text when it does.
 std::string broken_rule(const Run& run, bool scheduled) {
-    const std::int64_t earliest = run.offset.low - static_cast<std::int64_t>(run.overhead.step);
+    const std::int64_t earliest = run.offset.low - static_cast<std::int64_t>(run.overhead.rounding);
     std::uint64_t last = 0;
     for (std::size_t i = 0; i < run.samples.size(); ++i) {
         const Sample& s = run.samples[i];

@@ -36,6 +36,14 @@ class PlanTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=entry):
                 run_latency.parse_entry(entry)
 
+    def test_refused_builds(self):
+        good = {"git_revision": "0" * 40, "uncommitted_changes": False, "build_type": "Release"}
+        self.assertIsNone(run_latency.refusal_of(good))
+        for change in ({"git_revision": "unknown"}, {"uncommitted_changes": True}, {"build_type": "Debug"},
+                       {"build_type": ""}):
+            self.assertIsNotNone(run_latency.refusal_of({**good, **change}), msg=change)
+
+
 class HarnessTest(unittest.TestCase):
     def setUp(self):
         if HARNESS is None:
@@ -61,7 +69,7 @@ class HarnessTest(unittest.TestCase):
                               "--machine", "test", "--results", str(self.folder / "results"),
                               "--samples", str(self.folder / "samples"), "--plan", entry, "--repeat", "1",
                               "--capacity", str(capacity), "--handler-cpu", str(self.cpus[0]),
-                              "--book-cpu", str(self.cpus[1]), "--clock", clock, "--allow-dirty"])
+                              "--book-cpu", str(self.cpus[1]), "--clock", clock, "--any-build"])
         except subprocess.CalledProcessError as error:
             if error.returncode == NO_COUNTER:
                 self.skipTest("this processor has no invariant time stamp counter")
@@ -138,9 +146,18 @@ class HarnessTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_plan("saturated")
 
+    def test_a_setting_named_twice(self):
+        with self.assertRaises(SystemExit):
+            run_latency.main(["--harness", str(HARNESS), "--slice", str(SLICE), "--locate", str(LOCATE),
+                              "--machine", "test", "--results", str(self.folder / "results"),
+                              "--samples", str(self.folder / "samples"), "--plan", "saturated", "saturated",
+                              "--handler-cpu", str(self.cpus[0]), "--book-cpu", str(self.cpus[1]), "--any-build"])
+        self.assertFalse((self.folder / "results").exists())
+
     def test_refused_capacity(self):
-        with self.assertRaises(subprocess.CalledProcessError):
+        with self.assertRaises(subprocess.CalledProcessError) as refused:
             self.run_plan("saturated", capacity=1000)
+        self.assertEqual(refused.exception.returncode, 2)
 
     def test_saturated_has_no_intended_time(self):
         _, samples = self.run_plan("saturated")

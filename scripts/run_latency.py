@@ -7,7 +7,7 @@ It holds no percentile of service or response time.
 
     python scripts/run_latency.py --harness build/latency --slice AAPL.itch --locate 13
         --machine ryzen-7800x3d-windows --samples data/samples --handler-cpu 2 --book-cpu 4
-        --plan open:100000 paced:1:09:30:00:09:31:00 saturated --repeat 5
+        --plan open:100000 paced:1:09:30:00:09:31:00 saturated
 
 A plan entry is open:<messages per second>, saturated, or
 paced:<speed up>[:<from>:<to>] with both times as HH:MM:SS.
@@ -91,6 +91,17 @@ def isolated_cpus():
         return None
 
 
+def refusal_of(build):
+    """Why runs of this build should not be recorded, or None."""
+    if build["git_revision"] == "unknown":
+        return "the harness does not know the commit it was built from"
+    if build["uncommitted_changes"]:
+        return "the harness was built from a tree with uncommitted changes, so no commit names its source"
+    if build["build_type"] != "Release":
+        return f"the harness is a {build['build_type'] or 'plain'} build and not a Release build"
+    return None
+
+
 def build_of(harness):
     """What the harness says it was built from."""
     done = subprocess.run([str(harness), "--build"], capture_output=True, text=True, check=True, timeout=30)
@@ -114,12 +125,14 @@ def main(argv=None):
     parser.add_argument("--results", type=pathlib.Path, default=ROOT / "results")
     parser.add_argument("--samples", type=pathlib.Path, required=True)
     parser.add_argument("--plan", nargs="+", required=True)
-    parser.add_argument("--repeat", type=int, default=5)
+    parser.add_argument("--repeat", type=int, default=6, help="number of the last repeat of the plan")
+    parser.add_argument("--first-repeat", type=int, default=1, help="set it to go on after a plan that stopped")
     parser.add_argument("--capacity", type=int, default=1024)
     parser.add_argument("--handler-cpu", type=int, required=True)
     parser.add_argument("--book-cpu", type=int, required=True)
     parser.add_argument("--clock", choices=["tsc", "os"], default="tsc")
-    parser.add_argument("--allow-dirty", action="store_true", help="accept a harness built from a tree with uncommitted changes")
+    parser.add_argument("--any-build", action="store_true",
+                        help="accept a harness without a clean commit or without optimization, for tests")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", args.machine):
         parser.error("--machine may hold lower case letters, digits, dots and hyphens")
@@ -128,12 +141,14 @@ def main(argv=None):
     except ValueError as error:
         parser.error(str(error))
 
-    build = build_of(args.harness)
-    if build["uncommitted_changes"] and not args.allow_dirty:
-        parser.error("the harness was built from a tree with uncommitted changes, so no commit names its source")
+    refusal = refusal_of(build_of(args.harness))
+    if refusal and not args.any_build:
+        parser.error(refusal)
     setting = f"{args.clock}-q{args.capacity}-cpu{args.handler_cpu}-{args.book_cpu}"
     runs = [(f"{name}-{setting}-r{repeat}", options)
-            for repeat in range(1, args.repeat + 1) for name, options in plan]
+            for repeat in range(args.first_repeat, args.repeat + 1) for name, options in plan]
+    if len({run for run, _ in runs}) != len(runs):
+        parser.error("the plan names one setting twice")
     results = args.results / args.machine
     results.mkdir(parents=True, exist_ok=True)
     args.samples.mkdir(parents=True, exist_ok=True)
