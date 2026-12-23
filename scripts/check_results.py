@@ -1,0 +1,318 @@
+"""Computes every latency figure from the raw stamps, and checks the stored ones.
+
+    python scripts/check_results.py --write results
+    python scripts/check_results.py --check results
+
+--write reads the run records in each machine folder, computes the figures from the stamps
+the records name, and writes <machine>/summary.json. It also fills the results table of the
+README between its two marker comments. --check computes everything again and exits 1 when
+a stored figure, a record or a file of stamps does not agree. A missing file of stamps
+fails the check. So does a time with a unit such as ns anywhere else in the README, because
+nothing would recompute it.
+
+A percentile p of n values is the value of rank ceil(n * p) in sorted order. Its 95 percent
+interval runs between two ranks taken from the binomial distribution with n and p, so it
+assumes nothing about the shape of the distribution. It does assume independent values, and
+messages that wait behind each other are not independent. The range over the repeated runs
+stands beside it for that reason. If the runs are independent and alike, the range over k
+of them holds the median over all possible runs with a probability of 1 - 2 ** (1 - k),
+which is 93.8 percent for five and 96.9 percent for six. The maximum is one observation and
+gets no interval.
+"""
+
+import argparse
+import array
+import concurrent.futures
+import functools
+import hashlib
+import json
+import lzma
+import math
+import pathlib
+import re
+import statistics
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from predict_response import predict_response  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PERCENTILES = {"p50": (1, 2), "p99": (99, 100), "p99.9": (999, 1000)}
+BEGIN, END = "<!-- results table begin -->", "<!-- results table end -->"
+LEVEL = 0.95
+FEWEST_RUNS = 5
+# A latency in prose, such as 80 ns or 1.5 microseconds.
+TIME_IN_PROSE = re.compile(r"\d\s*(?:ns|us|\u00b5s|\u03bcs|ms|(?:nano|micro|milli)seconds?)\b")
+# What may differ between the repeated runs of one setting. Everything else in a record
+# has to be equal, or the runs did not repeat the same thing.
+VARIES = {"run", "started_utc", "samples_file", "samples_md5", "pushes_blocked", "ticks_per_ns",
+          "schedule_ticks_per_ns", "clock_step_ticks", "timer_overhead_min_ticks", "timer_overhead_median_ticks",
+          "clock_offset_low_ticks", "clock_offset_high_ticks", "others_busy_fraction"}
+
+
+class Disagreement(Exception):
+    """A stored figure, a record or a file of stamps does not agree with the others."""
+
+
+@functools.lru_cache(maxsize=None)
+def interval_ranks(n, numerator, denominator):
+    """The ranks (from 1) of the interval of a percentile, or None where none exists.
+
+    With B binomial(n, p), the interval from rank low to rank high holds the percentile
+    with probability P(low <= B < high). Each tail gets at most half of what the level
+    leaves.
+    """
+    p = numerator / denominator
+    tail = (1 - LEVEL) / 2
+    mode = min(n, int((n + 1) * p))
+    at_mode = math.exp(math.lgamma(n + 1) - math.lgamma(mode + 1) - math.lgamma(n - mode + 1)
+                       + mode * math.log(p) + (n - mode) * math.log1p(-p))
+    reach = int(12 * math.sqrt(n * p * (1 - p))) + 12
+    first, last = max(0, mode - reach), min(n, mode + reach)
+    mass = {mode: at_mode}
+    for k in range(mode, first, -1):
+        mass[k - 1] = mass[k] * k / (n - k + 1) * (1 - p) / p
+    for k in range(mode, last):
+        mass[k + 1] = mass[k] * (n - k) / (k + 1) * p / (1 - p)
+
+    low, below = None, 0.0  # below is P(B < low)
+    for k in range(first, last + 1):
+        below += mass[k]
+        if below > tail:
+            low = k  # P(B < k) is still within the tail, P(B < k + 1) is not
+            break
+    high, above = None, 0.0
+    for k in range(last, first - 1, -1):
+        above += mass[k]
+        if above > tail:
+            high = k + 1
+            break
+    return (low if low >= 1 else None), (high if high <= n else None)
+
+
+def describe(values, ticks_per_ns):
+    """The figures of one list of times in ticks, in nanoseconds."""
+    ordered = sorted(values)
+    n = len(ordered)
+
+    def ns(ticks):
+        return round(ticks / ticks_per_ns, 1)
+
+    figures = {}
+    for name, (numerator, denominator) in PERCENTILES.items():
+        rank = -(-n * numerator // denominator)
+        low, high = interval_ranks(n, numerator, denominator)
+        figures[name] = {
+            "ns": ns(ordered[rank - 1]),
+            "low_ns": None if low is None else ns(ordered[low - 1]),
+            "high_ns": None if high is None else ns(ordered[high - 1]),
+        }
+    figures["max"] = {"ns": ns(ordered[-1])}
+    figures["sum_ticks"] = sum(ordered)
+    return figures
+
+
+def read_stamps(folder, record):
+    """Reads the stamps a record names and checks them against the record."""
+    path = folder / record["samples_file"]
+    if path.exists():
+        data = path.read_bytes()
+    elif path.with_name(path.name + ".xz").exists():
+        data = lzma.decompress(path.with_name(path.name + ".xz").read_bytes())
+    else:
+        raise Disagreement(f"{record['run']}: the stamps {path} are missing")
+    if hashlib.md5(data).hexdigest() != record["samples_md5"]:
+        raise Disagreement(f"{record['run']}: the stamps do not have the recorded md5")
+    if len(data) != 32 * record["messages"]:
+        raise Disagreement(f"{record['run']}: the stamps do not hold {record['messages']} messages")
+    words = array.array("Q")
+    words.frombytes(data)
+    if sys.byteorder == "big":
+        words.byteswap()
+    index, intended, dequeued, updated = (words[k::4] for k in range(4))
+    if index != array.array("Q", range(len(index))):
+        raise Disagreement(f"{record['run']}: a message is missing or out of order")
+    return intended, dequeued, updated
+
+
+def summarize_run(folder, record):
+    """Every figure of one run."""
+    intended, dequeued, updated = read_stamps(folder, record)
+    rate = record["ticks_per_ns"]
+    service = [u - d for d, u in zip(dequeued, updated)]
+    figures = {"run": record["run"], "record_md5": md5_of_record(record), "messages": record["messages"],
+               "service": describe(service, rate)}
+    if record["mode"] == "saturated":
+        if any(intended):
+            raise Disagreement(f"{record['run']}: a saturated run holds an intended time")
+        seconds = (updated[-1] - dequeued[0]) / rate * 1e-9
+        figures["messages_per_second"] = round(record["messages"] / seconds)
+    else:
+        figures["response"] = describe([u - i for i, u in zip(intended, updated)], rate)
+        figures["predicted_response"] = describe(predict_response(intended, service), rate)
+        figures["prediction_against_interval"] = {
+            name: against(figures["predicted_response"][name]["ns"], figures["response"][name]) for name in PERCENTILES}
+    return figures
+
+
+def md5_of_record(record):
+    """Ties the summary to every field of a record, also those no figure depends on."""
+    return hashlib.md5(json.dumps(record, sort_keys=True).encode()).hexdigest()
+
+
+def against(predicted, measured):
+    """Where a predicted percentile lies against the 95 percent interval of the measured one."""
+    if measured["low_ns"] is not None and predicted < measured["low_ns"]:
+        return "below"
+    if measured["high_ns"] is not None and predicted > measured["high_ns"]:
+        return "above"
+    return "inside"
+
+
+def group_by_setting(records):
+    """Groups the records by setting and refuses a group that does not repeat one thing."""
+    groups = {}
+    for record in records:
+        match = re.fullmatch(r"(.+)-r(\d+)", record["run"])
+        if not match:
+            raise Disagreement(f"the run name {record['run']!r} does not end in its repeat")
+        groups.setdefault(match[1], {})[int(match[2])] = record
+    for name, group in groups.items():
+        if sorted(group) != list(range(1, len(group) + 1)):
+            raise Disagreement(f"{name} lacks one of its repeats")
+        if len(group) < FEWEST_RUNS:
+            raise Disagreement(f"{name} has {len(group)} runs and needs {FEWEST_RUNS}")
+        if len({r["samples_md5"] for r in group.values()}) != len(group):
+            raise Disagreement(f"two runs of {name} hold the same stamps")
+        fixed = [{k: v for k, v in r.items() if k not in VARIES} for r in group.values()]
+        for other in fixed[1:]:
+            different = sorted(k for k in fixed[0].keys() | other.keys() if fixed[0].get(k) != other.get(k))
+            if different:
+                raise Disagreement(f"the runs of {name} differ in {', '.join(different)}")
+    return {name: [group[k]["run"] for k in sorted(group)] for name, group in groups.items()}
+
+
+def combine(runs):
+    """The middle and the range of each figure over the repeated runs of one setting.
+
+    The middle is taken for each figure on its own, so two figures can come from different
+    runs. With an even number of runs it is the lower of the two in the middle.
+    """
+    def spread(values):
+        return {"middle": statistics.median_low(values), "lowest": min(values), "highest": max(values)}
+
+    combined = {"runs": len(runs)}
+    for kind in ("service", "response", "predicted_response"):
+        if kind in runs[0]:
+            combined[kind] = {name: spread([r[kind][name]["ns"] for r in runs]) for name in (*PERCENTILES, "max")}
+    if "response" in combined:
+        combined["runs_with_prediction_inside_interval"] = {
+            name: sum(r["prediction_against_interval"][name] == "inside" for r in runs) for name in PERCENTILES}
+    if "messages_per_second" in runs[0]:
+        combined["messages_per_second"] = spread([r["messages_per_second"] for r in runs])
+    return combined
+
+
+def summarize_machine(folder, samples, jobs):
+    records = []
+    for path in sorted(folder.iterdir()):
+        if path.name == "summary.json":
+            continue
+        if path.suffix != ".json":
+            raise Disagreement(f"{path} is no record of a run")
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if record["run"] != path.stem:
+            raise Disagreement(f"{path} holds the record of {record['run']}")
+        records.append(record)
+    if not records:
+        raise Disagreement(f"{folder} holds no run")
+    groups = group_by_setting(records)
+    if jobs == 1:
+        runs = [summarize_run(samples, record) for record in records]
+    else:
+        with concurrent.futures.ProcessPoolExecutor(jobs) as pool:
+            runs = list(pool.map(summarize_run, [samples] * len(records), records))
+    by_name = {run["run"]: run for run in runs}
+    settings = {name: combine([by_name[run] for run in members]) for name, members in groups.items()}
+    return {"level": LEVEL, "settings": settings, "runs": runs}
+
+
+def results_table(summaries):
+    """The results of the README. Every number in them comes from the summaries."""
+    def cell(spread, digits=1):
+        return f"{spread['middle']:,.{digits}f} ({spread['lowest']:,.{digits}f} to {spread['highest']:,.{digits}f})"
+
+    names = (*PERCENTILES, "max")
+    blocks = []
+    for machine, summary in summaries.items():
+        lines = [f"Times on `{machine}` in nanoseconds. Each cell holds the middle of the repeated runs, with the "
+                 "lowest and the highest run in parentheses. This range is no confidence interval. "
+                 f"`results/{machine}/summary.json` holds the 95 percent interval of every percentile of every run.",
+                 "", "| Setting | Runs | Time | p50 | p99 | p99.9 | max |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for setting, figures in summary["settings"].items():
+            start = f"| `{setting}` | {figures['runs']} |"
+            for kind in ("service", "response", "predicted_response"):
+                if kind in figures:
+                    cells = " | ".join(cell(figures[kind][name]) for name in names)
+                    lines.append(f"{start} {kind.replace('_', ' ')} | {cells} |")
+            if "response" in figures:
+                inside = " | ".join(f"{figures['runs_with_prediction_inside_interval'][name]} of {figures['runs']}"
+                                    for name in PERCENTILES)
+                lines.append(f"{start} runs with the prediction inside the measured interval | {inside} | |")
+        for setting, figures in summary["settings"].items():
+            if "messages_per_second" in figures:
+                lines += ["", f"`{setting}` took {cell(figures['messages_per_second'], 0)} messages a second."]
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
+
+
+def with_table(text, table):
+    """The README text with the table between its markers."""
+    if text.count(BEGIN) != 1 or text.count(END) != 1:
+        raise Disagreement("the README does not hold the two markers of the results table once each")
+    before, rest = text.split(BEGIN)
+    after = rest.split(END)[1]
+    stray = TIME_IN_PROSE.search(before) or TIME_IN_PROSE.search(after)
+    if stray:
+        raise Disagreement(f"the README states a time outside the results table: {stray[0]!r}")
+    return f"{before}{BEGIN}\n{table}\n{END}{after}"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--check", type=pathlib.Path, metavar="RESULTS")
+    action.add_argument("--write", type=pathlib.Path, metavar="RESULTS")
+    parser.add_argument("--samples", type=pathlib.Path, default=ROOT / "data" / "samples")
+    parser.add_argument("--readme", type=pathlib.Path, default=ROOT / "README.md")
+    parser.add_argument("--jobs", type=int, default=4)
+    args = parser.parse_args(argv)
+    results = args.check or args.write
+    machines = sorted(p for p in results.iterdir() if p.is_dir()) if results.is_dir() else []
+    try:
+        if not machines:
+            raise Disagreement(f"{results} holds no machine folder")
+        summaries = {m.name: summarize_machine(m, args.samples, args.jobs) for m in machines}
+        readme = args.readme.read_text(encoding="utf-8")
+        expected_readme = with_table(readme, results_table(summaries))
+        for machine in machines:
+            path = machine / "summary.json"
+            text = json.dumps(summaries[machine.name], indent=2) + "\n"
+            if args.write:
+                path.write_text(text, encoding="utf-8", newline="\n")
+            elif not path.exists() or path.read_text(encoding="utf-8") != text:
+                raise Disagreement(f"{path} does not hold the figures the stamps give")
+        if args.write:
+            args.readme.write_text(expected_readme, encoding="utf-8", newline="\n")
+        elif readme != expected_readme:
+            raise Disagreement(f"the table in {args.readme} does not hold the figures the stamps give")
+    except Disagreement as problem:
+        print(f"check_results: {problem}", file=sys.stderr)
+        return 1
+    count = sum(len(s["runs"]) for s in summaries.values())
+    print(f"{'wrote' if args.write else 'checked'} the figures of {count} runs on {len(machines)} machines")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

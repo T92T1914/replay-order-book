@@ -1,0 +1,8 @@
+{
+  "run": "open-r4",
+  "mode": "open",
+  "messages": 400,
+  "ticks_per_ns": 2.0,
+  "samples_file": "open-r4.bin",
+  "samples_md5": "402fcd2d123b0b9c3ae693c34c9d6547"
+}

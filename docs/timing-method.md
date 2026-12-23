@@ -49,6 +49,24 @@ The stamps are four little endian 64 bit words for each message: index, intended
 
 Every run ends with a check of the book. Its final state must hash to the same value as a replay of the same messages on one thread, or the run is refused.
 
+## The figures
+
+`scripts/check_results.py` computes every figure from the stamps. With `--write` it stores them in `results/<machine>/summary.json` and in the results table of the README. With `--check` it computes them again and fails when a stored figure, a record or a file of stamps does not agree, or when stamps are missing. It also fails when the runs of one setting differ in anything a repeat should keep, such as the commit or the slice, and when the README states a time with a unit outside its results table, where nothing would recompute it.
+
+A percentile p of n messages is the value of rank ceil(n p) in sorted order. The interval, the range over runs and the maximum are reported as follows.
+
+1. **The interval within a run.** The 95 percent interval of a percentile runs between two ranks taken from the binomial distribution with n and p [4]. It assumes nothing about the shape of the distribution, which suits latencies with a long tail. It does assume that the messages are independent of each other.
+2. **The range over repeated runs.** Messages that wait behind the same slow one are not independent, so the interval within a run can be too narrow. Each setting therefore runs at least five times and six by default, and the table gives the middle, the lowest and the highest value. The middle is taken for each percentile on its own. If the runs are independent and alike, the range over k of them holds the median over all possible runs with a probability of 1 - 2^(1 - k), which is 93.8 percent for five and 96.9 percent for six.
+3. **The maximum** is one observation and has no interval.
+
+## The prediction
+
+The book thread takes one message at a time in order, so it is a queue with one server. Lindley's recursion [5] gives the response time of such a queue from the arrivals and the service times alone. A message starts when it has arrived and the one before it is done. `scripts/predict_response.py` applies it to the intended times and the measured service times. Nothing in it is fitted, and it was committed before any run on the recorded day.
+
+The service times come from the same run as the measured response times, so the prediction is no forecast. It says how much of the response time follows from the service times and the schedule alone. The recursion knows nothing of the parser, the handoff between the processors or the work of the book thread between two messages, so apart from the clock offset it cannot lie above the measurement. A delay in one of those parts also holds back every message that waits behind it, and the gap can therefore be far larger than the delay.
+
+For each run the summary says whether the predicted percentile lies below, inside or above the 95 percent interval of the measured one. The results table counts the runs where it lies inside.
+
 ## What the stamps do not cover
 
 There is no network card, no kernel and no network in the path. The messages lie in memory in order. The book holds one symbol.
@@ -57,8 +75,10 @@ The measurement has costs of its own, and none of them is subtracted. For each m
 
 ## Sources
 
-Read on December 23, 2026.
+Read on December 23, 2026, except the two papers, of which only the abstract of the first and the bibliographic record of the second were read.
 
 1. wrk2 README, https://github.com/giltene/wrk2
 2. Microsoft STL, `steady_clock` in `__msvc_chrono.hpp`, https://github.com/microsoft/STL/blob/main/stl/inc/__msvc_chrono.hpp
 3. Microsoft, Acquiring high resolution time stamps, https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps
+4. C. Ialongo, Confidence interval for quantiles and percentiles, Biochemia Medica 29(1), 2019, https://doi.org/10.11613/bm.2019.010101
+5. D. V. Lindley, The theory of queues with a single server, Mathematical Proceedings of the Cambridge Philosophical Society 48(2), 1952, https://doi.org/10.1017/S0305004100027638

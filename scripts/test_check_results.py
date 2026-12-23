@@ -1,0 +1,248 @@
+"""Tests for check_results.py and predict_response.py.
+
+tests/data/latency holds a small sample in the shape run_latency.py writes. It was
+simulated with a fixed seed by `python scripts/test_check_results.py --make` and times
+nothing. The tests plant changes in copies of it and expect the check to fail.
+"""
+
+import array
+import contextlib
+import hashlib
+import io
+import json
+import lzma
+import pathlib
+import random
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import check_results  # noqa: E402
+from predict_response import predict_response  # noqa: E402
+
+SAMPLE = pathlib.Path(__file__).resolve().parent.parent / "tests" / "data" / "latency"
+MACHINE = "simulated"
+MESSAGES = 400
+
+
+def write_run(folder, run, record, stamps):
+    data = array.array("Q", stamps)
+    if sys.byteorder == "big":
+        data.byteswap()
+    (folder / "samples").mkdir(parents=True, exist_ok=True)
+    (folder / "results" / MACHINE).mkdir(parents=True, exist_ok=True)
+    (folder / "samples" / f"{run}.bin").write_bytes(data.tobytes())
+    record = {"run": run, **record, "messages": len(stamps) // 4, "ticks_per_ns": 2.0,
+              "samples_file": f"{run}.bin", "samples_md5": hashlib.md5(data.tobytes()).hexdigest()}
+    (folder / "results" / MACHINE / f"{run}.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8",
+                                                             newline="\n")
+
+
+def make_sample(folder):
+    rng = random.Random(1)
+    for repeat in range(1, 6):
+        for mode in ("open", "saturated"):
+            stamps, free = [], 0
+            for i in range(MESSAGES):
+                due = 1000 + 300 * i if mode == "open" else 0
+                taken = max(due, free) + 40
+                free = taken + 100 + int(rng.random() ** 8 * 2000)
+                stamps += [i, due, taken, free]
+            write_run(folder, f"{mode}-r{repeat}", {"mode": mode}, stamps)
+    (folder / "README.md").write_text(f"{check_results.BEGIN}\n{check_results.END}\n", encoding="utf-8", newline="\n")
+    run_check("--write", folder)
+
+
+def run_check(action, folder):
+    with contextlib.redirect_stderr(io.StringIO()) as problems, contextlib.redirect_stdout(io.StringIO()):
+        code = check_results.main([action, str(folder / "results"), "--samples", str(folder / "samples"),
+                                   "--readme", str(folder / "README.md"), "--jobs", "1"])
+    return code, problems.getvalue()
+
+
+class CheckTest(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.folder = pathlib.Path(scratch.name) / "copy"
+        shutil.copytree(SAMPLE, self.folder)
+
+    def edit_record(self, run, **changes):
+        path = self.folder / "results" / MACHINE / f"{run}.json"
+        path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), **changes}), encoding="utf-8")
+
+    def assert_refused(self, reason):
+        code, problems = run_check("--check", self.folder)
+        self.assertEqual(code, 1)
+        self.assertIn(reason, problems)
+
+    def test_the_committed_sample_agrees(self):
+        self.assertEqual(run_check("--check", SAMPLE), (0, ""))
+
+    def test_one_changed_stamp(self):
+        """Every word of a message counts, also when the record gets the new md5."""
+        reasons = {"open-r2": ["out of order", "does not hold the figures", "does not hold the figures",
+                               "does not hold the figures"],
+                   "saturated-r1": ["out of order", "holds an intended time", "does not hold the figures",
+                                    "does not hold the figures"]}
+        for run, by_word in reasons.items():
+            for word, reason in enumerate(by_word):
+                with self.subTest(run=run, word=word):
+                    shutil.rmtree(self.folder)
+                    shutil.copytree(SAMPLE, self.folder)
+                    path = self.folder / "samples" / f"{run}.bin"
+                    data = bytearray(path.read_bytes())
+                    data[32 * 123 + 8 * word] ^= 1
+                    path.write_bytes(data)
+                    self.assert_refused("do not have the recorded md5")
+                    self.edit_record(run, samples_md5=hashlib.md5(data).hexdigest())
+                    self.assert_refused(reason)
+
+    def test_a_changed_stamp_changes_a_figure(self):
+        # Without the md5 of the stamps and of the record, the sums still notice.
+        path = self.folder / "samples" / "open-r2.bin"
+        record = json.loads((self.folder / "results" / MACHINE / "open-r2.json").read_text(encoding="utf-8"))
+        before = check_results.summarize_run(self.folder / "samples", record)
+        data = bytearray(path.read_bytes())
+        data[32 * 123 + 24] ^= 1
+        path.write_bytes(data)
+        record["samples_md5"] = hashlib.md5(data).hexdigest()
+        after = check_results.summarize_run(self.folder / "samples", record)
+        for kind in ("service", "response"):
+            self.assertEqual(abs(before[kind]["sum_ticks"] - after[kind]["sum_ticks"]), 1)
+
+    def test_a_changed_record(self):
+        # No figure depends on the field, and all runs of the setting agree on it.
+        for repeat in range(1, 6):
+            self.edit_record(f"open-r{repeat}", cpu="another")
+        self.assert_refused("summary.json does not hold the figures")
+
+    def test_runs_that_do_not_repeat_one_setting(self):
+        self.edit_record("open-r4", git_revision="another")
+        self.assert_refused("the runs of open differ in git_revision")
+
+    def test_a_copied_run(self):
+        shutil.copy(self.folder / "samples" / "open-r1.bin", self.folder / "samples" / "open-r2.bin")
+        first = json.loads((self.folder / "results" / MACHINE / "open-r1.json").read_text(encoding="utf-8"))
+        self.edit_record("open-r2", samples_md5=first["samples_md5"])
+        self.assert_refused("two runs of open hold the same stamps")
+
+    def test_a_file_that_is_no_record(self):
+        (self.folder / "results" / MACHINE / "notes.txt").write_text("x", encoding="utf-8")
+        self.assert_refused("is no record of a run")
+
+    def test_a_time_in_prose(self):
+        path = self.folder / "README.md"
+        text = path.read_text(encoding="utf-8")
+        for time in ("80 ns", "1.5 microseconds", "3\u00b5s"):
+            path.write_text(f"The book takes {time}.\n{text}", encoding="utf-8")
+            self.assert_refused("states a time outside the results table")
+        path.write_text(f"The ring has 1,024 slots and 10 million elements pass.\n{text}", encoding="utf-8")
+        self.assertEqual(run_check("--check", self.folder), (0, ""))
+
+    def test_a_changed_figure(self):
+        path = self.folder / "results" / MACHINE / "summary.json"
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        summary["runs"][0]["service"]["p99"]["ns"] += 0.1
+        path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        self.assert_refused("summary.json does not hold the figures")
+
+    def test_a_changed_readme(self):
+        path = self.folder / "README.md"
+        text = path.read_text(encoding="utf-8")
+        digit = text.index("(") + 1
+        path.write_text(f"{text[:digit]}9{text[digit:]}", encoding="utf-8")
+        self.assert_refused("does not hold the figures")
+
+    def test_missing_files(self):
+        (self.folder / "samples" / "open-r3.bin").unlink()
+        self.assert_refused("are missing")
+        (self.folder / "results" / MACHINE / "open-r3.json").unlink()
+        self.assert_refused("open lacks one of its repeats")
+        for run in ("open-r4", "open-r5"):
+            (self.folder / "results" / MACHINE / f"{run}.json").unlink()
+        self.assert_refused("open has 2 runs and needs 5")
+
+    def test_compressed_stamps(self):
+        path = self.folder / "samples" / "open-r1.bin"
+        path.with_name("open-r1.bin.xz").write_bytes(lzma.compress(path.read_bytes()))
+        path.unlink()
+        self.assertEqual(run_check("--check", self.folder), (0, ""))
+
+
+class StatisticsTest(unittest.TestCase):
+    def test_ranks_of_a_known_case(self):
+        # The usual table for the median of 100 values gives ranks 40 and 61.
+        self.assertEqual(check_results.interval_ranks(100, 1, 2), (40, 61))
+        # With 100 values no interval for p99 has an upper end.
+        self.assertIsNone(check_results.interval_ranks(100, 99, 100)[1])
+
+    def test_ranks_against_exact_sums(self):
+        for n, a, b in ((10, 1, 2), (57, 1, 2), (1000, 99, 100), (3000, 999, 1000), (5000, 999, 1000)):
+            with self.subTest(n=n, a=a, b=b):
+                # below[k] is P(B < k) times b ** n, an exact integer.
+                below, mass = [0], (b - a) ** n
+                for i in range(n + 1):
+                    below.append(below[-1] + mass)
+                    mass = mass * (n - i) * a // ((i + 1) * (b - a))
+                whole = b**n
+                self.assertEqual(below[n + 1], whole)
+                low, high = check_results.interval_ranks(n, a, b)
+                # A tail holds at most 1 / 40 of the mass, and one rank further in holds more.
+                self.assertLessEqual(40 * below[low], whole)
+                self.assertGreater(40 * below[low + 1], whole)
+                if high is None:
+                    self.assertGreater(40 * (whole - below[n]), whole)
+                else:
+                    self.assertLessEqual(40 * (whole - below[high]), whole)
+                    self.assertGreater(40 * (whole - below[high - 1]), whole)
+
+    def test_ranks_of_a_long_run(self):
+        # With two million values the normal approximation is good to a rank or two.
+        n = 2_000_000
+        for a, b in ((1, 2), (99, 100), (999, 1000)):
+            p = a / b
+            half = 1.959964 * (n * p * (1 - p)) ** 0.5
+            low, high = check_results.interval_ranks(n, a, b)
+            self.assertAlmostEqual(low, n * p - half, delta=3)
+            self.assertAlmostEqual(high, n * p + half, delta=3)
+
+    def test_prediction_against_an_interval(self):
+        measured = {"ns": 5.0, "low_ns": 4.0, "high_ns": 6.0}
+        self.assertEqual([check_results.against(x, measured) for x in (2.5, 4.0, 6.0, 6.1)],
+                         ["below", "inside", "inside", "above"])
+        self.assertEqual(check_results.against(100.0, {"ns": 5.0, "low_ns": 4.0, "high_ns": None}), "inside")
+
+    def test_percentiles(self):
+        values = list(range(1, 1001))
+        random.Random(2).shuffle(values)
+        figures = check_results.describe(values, 1.0)
+        self.assertEqual([figures[k]["ns"] for k in ("p50", "p99", "p99.9", "max")], [500, 990, 999, 1000])
+        self.assertEqual(figures["sum_ticks"], 500500)
+
+    def test_prediction_by_hand(self):
+        # The second message waits 5 for the first. The third finds the server idle.
+        self.assertEqual(predict_response([0, 5, 40], [10, 10, 3]), [10, 15, 3])
+        with self.assertRaises(ValueError):
+            predict_response([0, 1], [1])
+
+    def test_prediction_of_a_solved_queue(self):
+        # A queue with random arrivals at half the rate it can serve has a mean response
+        # time of two mean service times (M/M/1).
+        rng = random.Random(3)
+        now, arrivals = 0.0, []
+        for _ in range(200000):
+            now += rng.expovariate(0.5)
+            arrivals.append(now)
+        response = predict_response(arrivals, [rng.expovariate(1.0) for _ in arrivals])
+        self.assertAlmostEqual(sum(response) / len(response), 2.0, delta=0.1)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--make"]:
+        shutil.rmtree(SAMPLE, ignore_errors=True)
+        make_sample(SAMPLE)
+    else:
+        unittest.main()

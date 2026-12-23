@@ -1,0 +1,8 @@
+{
+  "run": "saturated-r2",
+  "mode": "saturated",
+  "messages": 400,
+  "ticks_per_ns": 2.0,
+  "samples_file": "saturated-r2.bin",
+  "samples_md5": "2f9aad5fd7bb057917dbff903e589b37"
+}
