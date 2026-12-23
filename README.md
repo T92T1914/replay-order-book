@@ -37,7 +37,7 @@ There are two books for one instrument each. The reference book keeps its price 
 
 `tests/spsc_queue_test.cpp` covers a full and an empty ring, the wrap from the last slot to the first, and an element type that counts its constructions and destructions. `tests/spsc_stress.cpp` sends 10 million numbered elements between two threads and checks their order and a checksum of both ends. ThreadSanitizer checks the same run in CI. Four further builds each relax one of the queue's acquire and release operations, and their tests pass only when ThreadSanitizer reports a data race.
 
-`tools/replay_compare.cpp` replays a slice a second time with the parser on a thread of its own and the queue in between. Both replays fold the state of the fast book after every message into a hash, and the tool fails when the two hashes differ. On December 23, 2026 both replays of the AAPL messages gave the same hash, with no mismatch between the books.
+`tools/replay_compare.cpp` replays a slice a second time with the parser on a thread of its own and the queue in between. Both replays fold the result and the state of the fast book after every message into a hash, and the tool fails when the two hashes differ. On December 23, 2026 both replays of the AAPL messages gave the same hash, with no mismatch between the books.
 
 ### 5. Timing harness
 
