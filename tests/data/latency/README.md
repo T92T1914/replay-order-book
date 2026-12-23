@@ -12,4 +12,6 @@ Times on `simulated` in nanoseconds. Each cell holds the middle of the repeated 
 | `saturated` | 5 | service | 54.5 (54.0 to 56.5) | 950.0 (933.5 to 1,003.0) | 1,040.0 (1,006.0 to 1,041.0) | 1,040.0 (1,006.0 to 1,041.0) |
 
 `saturated` took 5,385,682 (5,338,245 to 5,679,519) messages a second.
+
+Other programs used 3 to 6 percent of the machine's processor time during a run.
 <!-- results table end -->

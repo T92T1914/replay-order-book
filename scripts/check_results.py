@@ -9,7 +9,8 @@ README between its two marker comments. --check computes everything again and ex
 a stored figure, a record or a file of stamps does not agree. A missing file of stamps
 fails the check. So does a time with a unit from ns to seconds anywhere else in the README
 or in a Markdown file of the results folder, because nothing would recompute it. The search
-finds digits before a unit. It does not find a number written as a word or without a unit.
+finds digits before a usual form of a unit, such as us, usec or microseconds. It does not
+find a number written as a word or without a unit.
 
 A percentile p of n values is the value of rank ceil(n * p) in sorted order. Its 95 percent
 interval runs between two ranks taken from the binomial distribution with n and p, so it
@@ -44,12 +45,16 @@ BEGIN, END = "<!-- results table begin -->", "<!-- results table end -->"
 LEVEL = 0.95
 FEWEST_RUNS = 5
 # A time in prose, such as 80 ns, **80** ns or 1.5 microseconds.
-TIME_IN_PROSE = re.compile(r"\d[\s*_`-]*(?:[nu\u00b5\u03bcm]s(?:ecs?)?|(?:nano|micro|milli)?seconds?)\b", re.IGNORECASE)
+TIME_IN_PROSE = re.compile(r"\d[\s*_`-]*(?:[nu\u00b5\u03bcm]|nano|micro|milli)?s(?:ecs?|econds?)?\b", re.IGNORECASE)
 # What may differ between the repeated runs of one setting. Everything else in a record
 # has to be equal, or the runs did not repeat the same thing.
 VARIES = {"run", "started_utc", "samples_file", "samples_md5", "pushes_blocked", "ticks_per_ns",
           "schedule_ticks_per_ns", "clock_step_ticks", "clock_rounding_ticks", "timer_overhead_min_ticks",
           "timer_overhead_median_ticks", "clock_offset_low_ticks", "clock_offset_high_ticks", "others_busy_fraction"}
+# What all runs in the folder of one machine have in common, or one table would mix builds,
+# slices or states of the machine.
+SHARED = ("git_revision", "compiler", "build_type", "build_flags", "cpu", "operating_system", "power_state",
+          "isolated_cpus", "allocator", "slice", "slice_md5", "stock_locate")
 
 
 class Disagreement(Exception):
@@ -219,6 +224,10 @@ def combine(runs):
 
 
 def summarize_machine(folder, samples, jobs):
+    # The driver keeps the stamps of each machine apart. The small sample of the tests
+    # holds one machine and has no folder for it.
+    if (samples / folder.name).is_dir():
+        samples = samples / folder.name
     records = []
     for path in sorted(folder.iterdir()):
         if path.name == "summary.json":
@@ -231,6 +240,9 @@ def summarize_machine(folder, samples, jobs):
         records.append(record)
     if not records:
         raise Disagreement(f"{folder} holds no run")
+    for field in SHARED:
+        if len({json.dumps(record.get(field)) for record in records}) != 1:
+            raise Disagreement(f"the runs in {folder} differ in {field}")
     groups = group_by_setting(records)
     if jobs == 1:
         runs = [summarize_run(samples, record) for record in records]
@@ -239,7 +251,10 @@ def summarize_machine(folder, samples, jobs):
             runs = list(pool.map(summarize_run, [samples] * len(records), records))
     by_name = {run["run"]: run for run in runs}
     settings = {name: combine([by_name[run] for run in members]) for name, members in groups.items()}
-    return {"level": LEVEL, "settings": settings, "runs": runs}
+    # Nothing keeps other programs off the machine, so the table says how busy they were.
+    busy = [record.get("others_busy_fraction") for record in records]
+    others = None if None in busy else {"lowest": min(busy), "highest": max(busy)}
+    return {"level": LEVEL, "others_busy_fraction": others, "settings": settings, "runs": runs}
 
 
 def results_table(summaries):
@@ -254,7 +269,8 @@ def results_table(summaries):
                  "lowest and the highest run in parentheses. For an even number of runs the middle is the lower "
                  "of two. The range is not the 95 percent interval of a percentile within a run, which "
                  f"`results/{machine}/summary.json` holds for every run.",
-                 "", "| Setting | Runs | Time | p50 | p99 | p99.9 | max |", "| --- | --- | --- | --- | --- | --- | --- |"]
+                 "", "| Setting | Runs | Time | p50 | p99 | p99.9 | max |",
+                 "| --- | --- | --- | --- | --- | --- | --- |"]
         for setting, figures in summary["settings"].items():
             start = f"| `{setting}` | {figures['runs']} |"
             for kind in ("service", "response", "predicted_response"):
@@ -268,6 +284,10 @@ def results_table(summaries):
         for setting, figures in summary["settings"].items():
             if "messages_per_second" in figures:
                 lines += ["", f"`{setting}` took {cell(figures['messages_per_second'], 0)} messages a second."]
+        busy = summary["others_busy_fraction"]
+        lines += ["", "The records do not say how busy other programs kept the machine." if busy is None else
+                  f"Other programs used {100 * busy['lowest']:.0f} to {100 * busy['highest']:.0f} percent of the "
+                  "machine's processor time during a run."]
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 

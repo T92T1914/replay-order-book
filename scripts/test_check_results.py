@@ -25,6 +25,7 @@ from predict_response import predict_response  # noqa: E402
 SAMPLE = pathlib.Path(__file__).resolve().parent.parent / "tests" / "data" / "latency"
 MACHINE = "simulated"
 MESSAGES = 400
+BUSY = {"open": 0.031, "saturated": 0.058}
 BUILD = {"git_revision": "0" * 40, "uncommitted_changes": False, "build_type": "Release"}
 
 
@@ -51,7 +52,7 @@ def make_sample(folder):
                 taken = max(due, free) + 40
                 free = taken + 100 + int(rng.random() ** 8 * 2000)
                 stamps += [i, due, taken, free]
-            write_run(folder, f"{mode}-r{repeat}", {"mode": mode, **BUILD}, stamps)
+            write_run(folder, f"{mode}-r{repeat}", {"mode": mode, **BUILD, "others_busy_fraction": BUSY[mode]}, stamps)
     (folder / "README.md").write_text(f"The numbers below are simulated. Nothing was timed.\n\n{check_results.BEGIN}\n"
                                       f"{check_results.END}\n", encoding="utf-8", newline="\n")
     run_check("--write", folder)
@@ -74,6 +75,10 @@ class CheckTest(unittest.TestCase):
     def edit_record(self, run, **changes):
         path = self.folder / "results" / MACHINE / f"{run}.json"
         path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), **changes}), encoding="utf-8")
+
+    def edit_every_record(self, **changes):
+        for path in (self.folder / "results" / MACHINE).glob("*-r*.json"):
+            self.edit_record(path.stem, **changes)
 
     def assert_refused(self, reason):
         code, problems = run_check("--check", self.folder)
@@ -122,21 +127,19 @@ class CheckTest(unittest.TestCase):
                     self.assertEqual(abs(before[kind]["sum_ticks"] - after[kind]["sum_ticks"]), change)
 
     def test_a_changed_record(self):
-        # No figure depends on the field, and all runs of the setting agree on it.
-        for repeat in range(1, 6):
-            self.edit_record(f"open-r{repeat}", cpu="another")
+        # No figure depends on the field, and all runs agree on it.
+        self.edit_every_record(cpu="another")
         self.assert_refused("summary.json does not hold the figures")
 
     def test_runs_that_do_not_repeat_one_setting(self):
-        self.edit_record("open-r4", git_revision="another")
-        self.assert_refused("the runs of open differ in git_revision")
+        self.edit_record("open-r4", queue_capacity=2)
+        self.assert_refused("the runs of open differ in queue_capacity")
 
     def test_a_build_that_may_not_be_reported(self):
         for change, reason in (({"build_type": "Debug"}, "is a Debug build"),
                                ({"uncommitted_changes": True}, "uncommitted changes"),
                                ({"git_revision": "unknown"}, "does not know the commit")):
-            for repeat in range(1, 6):
-                self.edit_record(f"open-r{repeat}", **{**BUILD, **change})
+            self.edit_every_record(**{**BUILD, **change})
             self.assert_refused(reason)
 
     def test_a_time_in_a_document_of_the_results(self):
@@ -145,6 +148,31 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(run_check("--check", self.folder), (0, ""))
         path.write_text("At p99 a message takes 80 ns.\n", encoding="utf-8")
         self.assert_refused("notes.md states a time outside the results table")
+
+    def test_settings_of_different_builds(self):
+        # Each setting agrees with itself, but the two would stand in one table.
+        for repeat in range(1, 6):
+            self.edit_record(f"open-r{repeat}", git_revision="1" * 40)
+        self.assert_refused("differ in git_revision")
+
+    def test_busy_programs_are_reported(self):
+        self.assertIn("Other programs used 3 to 6 percent", (SAMPLE / "README.md").read_text(encoding="utf-8"))
+        self.edit_record("open-r1", others_busy_fraction=None)
+        self.assertEqual(run_check("--write", self.folder)[0], 0)
+        self.assertIn("do not say how busy", (self.folder / "README.md").read_text(encoding="utf-8"))
+
+    def test_stamps_in_a_folder_of_the_machine(self):
+        (self.folder / "samples").rename(self.folder / MACHINE)
+        (self.folder / "samples").mkdir()
+        self.assert_refused("are missing")
+        (self.folder / MACHINE).rename(self.folder / "samples" / MACHINE)
+        self.assertEqual(run_check("--check", self.folder), (0, ""))
+
+    def test_a_refusal_in_another_process(self):
+        (self.folder / "samples" / "open-r1.bin").write_bytes(b"")
+        code, problems = run_check("--check", self.folder, jobs=2)
+        self.assertEqual(code, 1)
+        self.assertIn("do not have the recorded md5", problems)
 
     def test_a_copied_run(self):
         shutil.copy(self.folder / "samples" / "open-r1.bin", self.folder / "samples" / "open-r2.bin")
@@ -159,7 +187,8 @@ class CheckTest(unittest.TestCase):
     def test_a_time_in_prose(self):
         path = self.folder / "README.md"
         text = path.read_text(encoding="utf-8")
-        for time in ("80 ns", "1.5 microseconds", "3\u00b5s", "**80** ns", "80-ns", "80 usec", "80 NS", "0.08 seconds"):
+        for time in ("80 ns", "1.5 microseconds", "3\u00b5s", "**80** ns", "80-ns", "80 usec", "80 NS", "0.08 seconds",
+                     "0.5 s", "3 sec", "80 nanosec"):
             path.write_text(f"The book takes {time}.\n{text}", encoding="utf-8")
             self.assert_refused("states a time outside the results table")
         path.write_text(f"The ring has 1,024 slots and 10 million elements pass.\n{text}", encoding="utf-8")
@@ -265,7 +294,6 @@ class StatisticsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--make"]:
-        shutil.rmtree(SAMPLE, ignore_errors=True)
         make_sample(SAMPLE)
     else:
         unittest.main()

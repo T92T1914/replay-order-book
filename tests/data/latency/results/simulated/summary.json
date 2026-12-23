@@ -1,5 +1,9 @@
 {
   "level": 0.95,
+  "others_busy_fraction": {
+    "lowest": 0.031,
+    "highest": 0.058
+  },
   "settings": {
     "open": {
       "runs": 5,
@@ -109,7 +113,7 @@
   "runs": [
     {
       "run": "open-r1",
-      "record_md5": "e681bdcda6c16b80a283053cbb5d1451",
+      "record_md5": "508f5fc8253e6bae47e9b4b3f0e26ad0",
       "messages": 400,
       "service": {
         "p50": {
@@ -182,7 +186,7 @@
     },
     {
       "run": "open-r2",
-      "record_md5": "930d454271599beb9f1dd9b83502667f",
+      "record_md5": "96a97cb2d9a8fcdeae5962eec1e3bfc1",
       "messages": 400,
       "service": {
         "p50": {
@@ -255,7 +259,7 @@
     },
     {
       "run": "open-r3",
-      "record_md5": "9f8c03aa51a75c259582eba567bca03f",
+      "record_md5": "9cb02fa2e455b834fdf0596b13ca1ac7",
       "messages": 400,
       "service": {
         "p50": {
@@ -328,7 +332,7 @@
     },
     {
       "run": "open-r4",
-      "record_md5": "d7dc596cbfd372cdf39c19ce075eb64d",
+      "record_md5": "d877d2889d646fcc25cda6a099980c1c",
       "messages": 400,
       "service": {
         "p50": {
@@ -401,7 +405,7 @@
     },
     {
       "run": "open-r5",
-      "record_md5": "239c9749dc71572354a161cad34e7982",
+      "record_md5": "905a1d20e3590fa97f5d7370008aae45",
       "messages": 400,
       "service": {
         "p50": {
@@ -474,7 +478,7 @@
     },
     {
       "run": "saturated-r1",
-      "record_md5": "b0fdadd6ea7a889dee946d93f3c81c71",
+      "record_md5": "3ac02d98fbd3bdc8aaf3993a79b3b56e",
       "messages": 400,
       "service": {
         "p50": {
@@ -501,7 +505,7 @@
     },
     {
       "run": "saturated-r2",
-      "record_md5": "98ce2c7fb8c551e690c6f2a09111c43c",
+      "record_md5": "cd7144e4b4bb93d9631026ea40fc3754",
       "messages": 400,
       "service": {
         "p50": {
@@ -528,7 +532,7 @@
     },
     {
       "run": "saturated-r3",
-      "record_md5": "e983bd19810929e0dfd3a677c412f065",
+      "record_md5": "5bdd916aa1946be37629a437c8e8a257",
       "messages": 400,
       "service": {
         "p50": {
@@ -555,7 +559,7 @@
     },
     {
       "run": "saturated-r4",
-      "record_md5": "bba59b1ee7458d20a9a9f9fa46e541e3",
+      "record_md5": "a1669d5da960a35e74242940c63296cb",
       "messages": 400,
       "service": {
         "p50": {
@@ -582,7 +586,7 @@
     },
     {
       "run": "saturated-r5",
-      "record_md5": "e2caedf002a66abff4ddb1ed66e53f72",
+      "record_md5": "79ced8cbb635ddb40a4c260027830cb6",
       "messages": 400,
       "service": {
         "p50": {

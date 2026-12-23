@@ -4,6 +4,7 @@
   "git_revision": "0000000000000000000000000000000000000000",
   "uncommitted_changes": false,
   "build_type": "Release",
+  "others_busy_fraction": 0.058,
   "messages": 400,
   "ticks_per_ns": 2.0,
   "samples_file": "saturated-r2.bin",
