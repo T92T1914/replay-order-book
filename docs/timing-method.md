@@ -35,19 +35,21 @@ Four properties of the clock go into every record.
 1. **Rate.** `ticks_per_ns` compares the clock with `steady_clock` before and after the run. The schedule needs the rate earlier, so it uses a first estimate over a tenth of a second, which the record holds as `schedule_ticks_per_ns`.
 2. **Step.** A counter can report a rate of several ticks a nanosecond and still advance many ticks at a time. The record holds the largest number of ticks that divides every one of a million timings of an empty block. No interval can be resolved more finely than this.
 3. **Overhead.** The same million empty blocks are timed on the book processor, and the record holds their minimum and their median. The overhead is not subtracted from any stamp.
-4. **Offset between the processors.** The intended time comes from the handler's processor and the other two stamps from the book's. The two threads exchange 100,000 round trips. A stamp the book thread takes must lie between the two the handler takes around it, so each round trip bounds the offset from both sides without assuming that the two directions take equally long. The record holds the tightest bounds, widened on each side because every stamp is rounded down to a step. The width added is the smallest timing of an empty block above zero, which is never shorter than a step.
+4. **Offset between the processors.** The intended time comes from the handler's processor and the other two stamps from the book's. The two threads exchange 100,000 round trips. A stamp the book thread takes must lie between the two the handler takes around it, so each round trip bounds the offset from both sides without assuming that the two directions take equally long. The record holds the tightest bounds, widened on each side because every stamp is rounded down to a step. The width added is the smallest timing of an empty block above zero, which is never shorter than a step. The record holds it as `clock_rounding_ticks`.
 
 A run is refused if the book thread's clock runs backward or a message is taken before it was due by more than the offset and that rounding allow.
 
 ## The record
 
-`scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, compiler, flags, allocator and git revision. It also holds the share of the machine's processor time that other processes and interrupts used while the messages ran.
+`scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the stock locate code, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, compiler, flags, allocator and git revision. It also holds the share of the machine's processor time that other processes and interrupts used while the messages ran.
 
-The revision is the commit the harness was built from, read at every build. The script refuses a harness that does not know its commit, that was built from a tree with uncommitted changes, or that is not a Release build. `--any-build` lifts this for tests, and the record still says what the build was. The script never overwrites an earlier run.
+The revision is the commit the harness was built from, read at every build. The script refuses a harness that does not know its commit, that is not a Release build, or whose own files had uncommitted changes when it was built. Those files are `CMakeLists.txt` and the folders `cmake`, `include` and `tools`. `--any-build` lifts this for tests, and the record still says what the build was.
+
+The script never overwrites an earlier run. After a plan that stopped, `--resume` skips the runs that are recorded and makes the missing ones. All repeats of a plan need the same build, because a build from a later commit is another harness.
 
 The stamps are four little endian 64 bit words for each message: index, intended, dequeued and updated, in clock ticks. The intended stamp of a saturated run is 0. The stamps hold no message content, but those of a paced run repeat the spacing of the recorded timestamps, so the files stay out of the repository. The record holds their md5.
 
-Every run ends with a check of the book. Its final state must hash to the same value as a replay of the same messages on one thread, or the run is refused.
+Every run ends with a check of the book. Its final state must hash to the same value as a replay of the same messages on one thread, or the run is refused. A slice in which no timed message changes the book is refused as well, since it most likely belongs to another stock.
 
 ## The figures
 

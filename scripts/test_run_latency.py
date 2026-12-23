@@ -62,14 +62,17 @@ class HarnessTest(unittest.TestCase):
             self.stamps.append(int.from_bytes(data[pos + 7:pos + 13], "big"))
             pos += 2 + length
 
+    def drive(self, *plan, repeat=1, clock="os", capacity=64, more=()):
+        run_latency.main(["--harness", str(HARNESS), "--slice", str(SLICE), "--locate", str(LOCATE),
+                          "--machine", "test", "--results", str(self.folder / "results"),
+                          "--samples", str(self.folder / "samples"), "--plan", *plan, "--repeat", str(repeat),
+                          "--capacity", str(capacity), "--handler-cpu", str(self.cpus[0]),
+                          "--book-cpu", str(self.cpus[1]), "--clock", clock, "--any-build", *more])
+
     def run_plan(self, entry, clock="os", capacity=64):
         """Runs one plan entry through the script and returns its record and its samples."""
         try:
-            run_latency.main(["--harness", str(HARNESS), "--slice", str(SLICE), "--locate", str(LOCATE),
-                              "--machine", "test", "--results", str(self.folder / "results"),
-                              "--samples", str(self.folder / "samples"), "--plan", entry, "--repeat", "1",
-                              "--capacity", str(capacity), "--handler-cpu", str(self.cpus[0]),
-                              "--book-cpu", str(self.cpus[1]), "--clock", clock, "--any-build"])
+            self.drive(entry, clock=clock, capacity=capacity)
         except subprocess.CalledProcessError as error:
             if error.returncode == NO_COUNTER:
                 self.skipTest("this processor has no invariant time stamp counter")
@@ -148,11 +151,40 @@ class HarnessTest(unittest.TestCase):
 
     def test_a_setting_named_twice(self):
         with self.assertRaises(SystemExit):
-            run_latency.main(["--harness", str(HARNESS), "--slice", str(SLICE), "--locate", str(LOCATE),
-                              "--machine", "test", "--results", str(self.folder / "results"),
-                              "--samples", str(self.folder / "samples"), "--plan", "saturated", "saturated",
-                              "--handler-cpu", str(self.cpus[0]), "--book-cpu", str(self.cpus[1]), "--any-build"])
+            self.drive("saturated", "saturated")
+        with self.assertRaises(SystemExit):
+            self.drive("saturated", repeat=0)
         self.assertFalse((self.folder / "results").exists())
+
+    def test_resume(self):
+        """A plan that stopped inside a repeat goes on with the runs that are missing."""
+        def files():
+            return {path.name: path.read_bytes() for path in self.folder.rglob("*") if path.is_file()}
+
+        self.drive("saturated")
+        before = files()
+        self.assertEqual(len(before), 2)
+        self.drive("saturated", "open:1000000", repeat=2, more=["--resume"])
+        after = files()
+        self.assertEqual(len(after), 8)
+        self.assertEqual({name: after[name] for name in before}, before)
+
+        record = next(name for name in before if name.endswith(".json"))
+        (self.folder / "results" / "test" / record).unlink()
+        with self.assertRaises(SystemExit):
+            self.drive("saturated", more=["--resume"])
+        self.assertEqual(files(), {name: data for name, data in after.items() if name != record})
+
+    def test_wrong_locate(self):
+        # A book for another stock ignores every message, and its times would say nothing.
+        # The slice also holds orders under the next code, so this takes the one after it.
+        done = subprocess.run([str(HARNESS), "--slice", str(SLICE), "--locate", str(LOCATE + 2), "--mode", "saturated",
+                               "--clock", "os", "--handler-cpu", str(self.cpus[0]), "--book-cpu", str(self.cpus[1]),
+                               "--samples", str(self.folder / "x.bin"), "--json", str(self.folder / "x.json")],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("no message in the window changes the book", done.stderr)
+        self.assertEqual(list(self.folder.iterdir()), [])
 
     def test_refused_capacity(self):
         with self.assertRaises(subprocess.CalledProcessError) as refused:
