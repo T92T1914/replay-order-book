@@ -43,9 +43,9 @@ A run is refused if the book thread's clock runs backward or a message is taken 
 
 `scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the stock locate code, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, compiler, flags, allocator and git revision. It also holds the share of the machine's processor time that other processes and interrupts used while the messages ran.
 
-The revision is the commit the harness was built from, read at every build. The script refuses a harness that does not know its commit, that is not a Release build, or whose own files had uncommitted changes when it was built. Those files are `CMakeLists.txt` and the folders `cmake`, `include` and `tools`. `--any-build` lifts this for tests, and the record still says what the build was.
+The revision is read at every build. It is the last commit that changed a file the harness is built from, which are `CMakeLists.txt` and the folders `cmake`, `include` and `tools`. The script refuses a harness that does not know its commit, that is not a Release build, or whose files had uncommitted changes when it was built. `--any-build` lifts this for tests, and the record still says what the build was.
 
-The script never overwrites an earlier run. After a plan that stopped, `--resume` skips the runs that are recorded and makes the missing ones. All repeats of a plan need the same build, because a build from a later commit is another harness.
+The script never overwrites an earlier run. After a plan that stopped, `--resume` skips the runs that are recorded and makes the missing ones. It refuses to go on if the build, the slice, the stock or the state of the machine differs from the recorded runs.
 
 The stamps are four little endian 64 bit words for each message: index, intended, dequeued and updated, in clock ticks. The intended stamp of a saturated run is 0. The stamps hold no message content, but those of a paced run repeat the spacing of the recorded timestamps, so the files stay out of the repository. The record holds their md5.
 
