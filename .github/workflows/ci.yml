@@ -18,3 +18,21 @@ jobs:
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }}
       - run: cmake --build build --config ${{ matrix.config }}
       - run: ctest --test-dir build --build-config ${{ matrix.config }} --output-on-failure
+
+  tsan:
+    runs-on: ubuntu-latest
+    env:
+      TSAN_OPTIONS: halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DROB_SANITIZER=thread
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+
+  asan-ubsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DROB_SANITIZER=address
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure

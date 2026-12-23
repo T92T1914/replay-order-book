@@ -1,17 +1,17 @@
 # Replay order book
 
-Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser and the books are written and tested. The queue between them and the timing harness that will measure latency are not yet written, so the project reports no latency figure.
+Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser, the books and the lock free queue that will connect them are written and tested. The replay does not run through the queue yet, and the timing harness that will measure latency is not written, so the project reports no latency figure.
 
 ## Status
 
-The work follows six steps in order. The first three are done.
+The work follows six steps in order. The first four are done.
 
 | Step | State |
 | --- | --- |
 | 1. Data terms | Done |
 | 2. Feed parser | Done |
 | 3. Two books compared | Done |
-| 4. Queue between parser and book | Not written |
+| 4. Lock free queue | Done |
 | 5. Timing harness | Not written |
 | 6. Write up of measured results | Not started |
 
@@ -31,9 +31,15 @@ There are two books for one instrument each. The reference book keeps its price 
 
 `tools/replay_compare.cpp` replays a slice through both books and compares them after every message. On December 16, 2026 the two books agreed on all 2,008,973 AAPL messages of the 01302020 file. [`results/book-comparison.md`](results/book-comparison.md) has the file, its md5 and the counts.
 
-### 4 to 6. Queue, timing and results
+### 4. Lock free queue
 
-None of these is written. Step 4 will add a lock free queue with one producer and one consumer between the parser and the book. Step 5 will measure the latency of each message at p50, p99 and p99.9. Step 6 will report, with a figure, what was measured, on which machine, and what the results do not show.
+`include/rob/spsc_queue.hpp` is a bounded queue for one producer thread and one consumer thread. It is a ring with a power of two capacity and two atomic indices, each on its own 64 byte cache line. Each side keeps a copy of the other side's index and reads the real one only when the copy says the ring is full or empty. [`docs/memory-ordering.md`](docs/memory-ordering.md) lists every atomic operation with its memory order and the reason for it.
+
+`tests/spsc_queue_test.cpp` covers a full and an empty ring, the wrap from the last slot to the first, and an element type that counts its constructions and destructions. `tests/spsc_stress.cpp` sends 10 million numbered elements between two threads and checks their order and a checksum of both ends. ThreadSanitizer checks the same run in CI. Four further builds each relax one of the queue's acquire and release operations, and their tests pass only when ThreadSanitizer reports a data race.
+
+### 5 and 6. Timing and results
+
+Neither is written. Step 5 will put the queue between the parser and the book and measure the latency of each message at p50, p99 and p99.9. Step 6 will report, with a figure, what was measured, on which machine, and what the results do not show.
 
 ## Build and test
 
@@ -43,4 +49,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The code is C++20. CI runs the same three commands on Linux and Windows, once in Debug and once in Release.
+The code is C++20. CI runs the same three commands on Linux and Windows, once in Debug and once in Release. Two more jobs run the whole suite on Linux with Clang, one under ThreadSanitizer and one under AddressSanitizer with UndefinedBehaviorSanitizer. Each needs a build directory of its own, configured with one of these commands and then built and tested as above:
+
+```
+cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DROB_SANITIZER=thread
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DROB_SANITIZER=address
+```
