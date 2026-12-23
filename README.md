@@ -63,3 +63,7 @@ The code is C++20. CI runs the same three commands on Linux and Windows, once in
 cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DROB_SANITIZER=thread
 cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DROB_SANITIZER=address
 ```
+
+## License
+
+The code is released under the MIT License, in [`LICENSE`](LICENSE).
