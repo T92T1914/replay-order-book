@@ -14,9 +14,11 @@ paced:<speed up>[:<from>:<to>] with both times as HH:MM:SS.
 """
 
 import argparse
+import ctypes
 import datetime
 import hashlib
 import json
+import os
 import pathlib
 import platform
 import re
@@ -80,6 +82,18 @@ def power_state():
         except OSError:
             return None
     return "governor " + " and ".join(sorted(governors)) if governors else None
+
+
+def process_priority():
+    """The priority of this process, which the harness inherits."""
+    if sys.platform != "win32":
+        return f"nice {os.nice(0)}"
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.GetPriorityClass.argtypes = [ctypes.c_void_p]
+    names = {0x40: "idle", 0x4000: "below normal", 0x20: "normal", 0x8000: "above normal", 0x80: "high",
+             0x100: "real time"}
+    return names.get(kernel.GetPriorityClass(kernel.GetCurrentProcess()))
 
 
 def isolated_cpus():
@@ -166,6 +180,7 @@ def main(argv=None):
         "operating_system": platform.platform(),
         "power_state": power_state(),
         "isolated_cpus": isolated_cpus(),
+        "process_priority": process_priority(),
         "allocator": "default operator new of the C++ runtime",
         "slice": args.slice.name,
         "slice_md5": md5_of(args.slice),

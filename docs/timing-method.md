@@ -41,7 +41,7 @@ A run is refused if the book thread's clock runs backward or a message is taken 
 
 ## The record
 
-`scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the stock locate code, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, compiler, flags, allocator and git revision. It also holds the share of the machine's processor time that other processes and interrupts used while the messages ran.
+`scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the stock locate code, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, process priority, compiler, flags, allocator and git revision. It also holds the share of the machine's processor time that other processes and interrupts used while the messages ran.
 
 The revision is read at every build. It is the last commit that changed a file the harness is built from, which are `CMakeLists.txt` and the folders `cmake`, `include` and `tools`. The script refuses a harness that does not know its commit, that is not a Release build, or whose files had uncommitted changes when it was built. `--any-build` lifts this for tests, and the record still says what the build was.
 

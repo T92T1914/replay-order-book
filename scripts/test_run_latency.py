@@ -106,6 +106,19 @@ class HarnessTest(unittest.TestCase):
             expected = due * record["ticks_per_ns"]
             self.assertAlmostEqual(sample[1] - start, expected, delta=2 + expected * 1e-3)
 
+    def test_priority_is_recorded(self):
+        # Windows hands a lowered priority on to child processes, and Linux always does.
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import run_latency; "
+                "print(run_latency.process_priority())")
+        command = [sys.executable, "-c", code, str(pathlib.Path(run_latency.__file__).parent)]
+        if sys.platform == "win32":
+            done = subprocess.run(command, capture_output=True, text=True, check=True,
+                                  creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+            self.assertEqual(done.stdout.strip(), "below normal")
+        else:
+            done = subprocess.run(["nice", "-n", "3", *command], capture_output=True, text=True, check=True)
+            self.assertEqual(done.stdout.strip(), f"nice {os.nice(0) + 3}")
+
     def test_open(self):
         record, samples = self.run_plan("open:200000")
         self.check_schedule(record, samples, [i * 5000 for i in range(len(samples))])
