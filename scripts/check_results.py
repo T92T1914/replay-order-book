@@ -7,8 +7,9 @@
 the records name, and writes <machine>/summary.json. It also fills the results table of the
 README between its two marker comments. --check computes everything again and exits 1 when
 a stored figure, a record or a file of stamps does not agree. A missing file of stamps
-fails the check. So does a time with a unit such as ns anywhere else in the README, because
-nothing would recompute it.
+fails the check. So does a time with a unit from ns to seconds anywhere else in the README
+or in a Markdown file of the results folder, because nothing would recompute it. The search
+finds digits before a unit. It does not find a number written as a word or without a unit.
 
 A percentile p of n values is the value of rank ceil(n * p) in sorted order. Its 95 percent
 interval runs between two ranks taken from the binomial distribution with n and p, so it
@@ -35,19 +36,20 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from predict_response import predict_response  # noqa: E402
+from run_latency import refusal_of  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PERCENTILES = {"p50": (1, 2), "p99": (99, 100), "p99.9": (999, 1000)}
 BEGIN, END = "<!-- results table begin -->", "<!-- results table end -->"
 LEVEL = 0.95
 FEWEST_RUNS = 5
-# A latency in prose, such as 80 ns or 1.5 microseconds.
-TIME_IN_PROSE = re.compile(r"\d\s*(?:ns|us|\u00b5s|\u03bcs|ms|(?:nano|micro|milli)seconds?)\b")
+# A time in prose, such as 80 ns, **80** ns or 1.5 microseconds.
+TIME_IN_PROSE = re.compile(r"\d[\s*_`-]*(?:[nu\u00b5\u03bcm]s(?:ecs?)?|(?:nano|micro|milli)?seconds?)\b", re.IGNORECASE)
 # What may differ between the repeated runs of one setting. Everything else in a record
 # has to be equal, or the runs did not repeat the same thing.
 VARIES = {"run", "started_utc", "samples_file", "samples_md5", "pushes_blocked", "ticks_per_ns",
-          "schedule_ticks_per_ns", "clock_step_ticks", "timer_overhead_min_ticks", "timer_overhead_median_ticks",
-          "clock_offset_low_ticks", "clock_offset_high_ticks", "others_busy_fraction"}
+          "schedule_ticks_per_ns", "clock_step_ticks", "clock_rounding_ticks", "timer_overhead_min_ticks",
+          "timer_overhead_median_ticks", "clock_offset_low_ticks", "clock_offset_high_ticks", "others_busy_fraction"}
 
 
 class Disagreement(Exception):
@@ -176,6 +178,9 @@ def group_by_setting(records):
         match = re.fullmatch(r"(.+)-r(\d+)", record["run"])
         if not match:
             raise Disagreement(f"the run name {record['run']!r} does not end in its repeat")
+        refusal = refusal_of(record)
+        if refusal:
+            raise Disagreement(f"{record['run']} may not be reported, {refusal}")
         groups.setdefault(match[1], {})[int(match[2])] = record
     for name, group in groups.items():
         if sorted(group) != list(range(1, len(group) + 1)):
@@ -246,8 +251,9 @@ def results_table(summaries):
     blocks = []
     for machine, summary in summaries.items():
         lines = [f"Times on `{machine}` in nanoseconds. Each cell holds the middle of the repeated runs, with the "
-                 "lowest and the highest run in parentheses. This range is no confidence interval. "
-                 f"`results/{machine}/summary.json` holds the 95 percent interval of every percentile of every run.",
+                 "lowest and the highest run in parentheses. For an even number of runs the middle is the lower "
+                 "of two. The range is not the 95 percent interval of a percentile within a run, which "
+                 f"`results/{machine}/summary.json` holds for every run.",
                  "", "| Setting | Runs | Time | p50 | p99 | p99.9 | max |", "| --- | --- | --- | --- | --- | --- | --- |"]
         for setting, figures in summary["settings"].items():
             start = f"| `{setting}` | {figures['runs']} |"
@@ -266,15 +272,20 @@ def results_table(summaries):
     return "\n\n".join(blocks)
 
 
+def refuse_time(text, where):
+    stray = TIME_IN_PROSE.search(text)
+    if stray:
+        raise Disagreement(f"{where} states a time outside the results table: {stray[0]!r}")
+
+
 def with_table(text, table):
     """The README text with the table between its markers."""
     if text.count(BEGIN) != 1 or text.count(END) != 1:
         raise Disagreement("the README does not hold the two markers of the results table once each")
     before, rest = text.split(BEGIN)
     after = rest.split(END)[1]
-    stray = TIME_IN_PROSE.search(before) or TIME_IN_PROSE.search(after)
-    if stray:
-        raise Disagreement(f"the README states a time outside the results table: {stray[0]!r}")
+    refuse_time(before, "the README")
+    refuse_time(after, "the README")
     return f"{before}{BEGIN}\n{table}\n{END}{after}"
 
 
@@ -292,6 +303,8 @@ def main(argv=None):
     try:
         if not machines:
             raise Disagreement(f"{results} holds no machine folder")
+        for path in sorted(results.rglob("*.md")):
+            refuse_time(path.read_text(encoding="utf-8"), path)
         summaries = {m.name: summarize_machine(m, args.samples, args.jobs) for m in machines}
         readme = args.readme.read_text(encoding="utf-8")
         expected_readme = with_table(readme, results_table(summaries))

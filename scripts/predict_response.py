@@ -15,7 +15,8 @@ the gap between the measured and the predicted time can be far larger than the d
 
 The service times come from the same run as the measured response times. The prediction
 is therefore no forecast. It says how much of the measured time follows from the service
-times and the schedule alone, and apart from the clock offset it cannot lie above it.
+times and the schedule alone. Apart from the clock offset and the rounding of the stamps
+it cannot lie above the measurement.
 """
 
 

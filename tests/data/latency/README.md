@@ -1,5 +1,7 @@
+The numbers below are simulated. Nothing was timed.
+
 <!-- results table begin -->
-Times on `simulated` in nanoseconds. Each cell holds the middle of the repeated runs, with the lowest and the highest run in parentheses. This range is no confidence interval. `results/simulated/summary.json` holds the 95 percent interval of every percentile of every run.
+Times on `simulated` in nanoseconds. Each cell holds the middle of the repeated runs, with the lowest and the highest run in parentheses. For an even number of runs the middle is the lower of two. The range is not the 95 percent interval of a percentile within a run, which `results/simulated/summary.json` holds for every run.
 
 | Setting | Runs | Time | p50 | p99 | p99.9 | max |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -25,6 +25,7 @@ from predict_response import predict_response  # noqa: E402
 SAMPLE = pathlib.Path(__file__).resolve().parent.parent / "tests" / "data" / "latency"
 MACHINE = "simulated"
 MESSAGES = 400
+BUILD = {"git_revision": "0" * 40, "uncommitted_changes": False, "build_type": "Release"}
 
 
 def write_run(folder, run, record, stamps):
@@ -50,15 +51,16 @@ def make_sample(folder):
                 taken = max(due, free) + 40
                 free = taken + 100 + int(rng.random() ** 8 * 2000)
                 stamps += [i, due, taken, free]
-            write_run(folder, f"{mode}-r{repeat}", {"mode": mode}, stamps)
-    (folder / "README.md").write_text(f"{check_results.BEGIN}\n{check_results.END}\n", encoding="utf-8", newline="\n")
+            write_run(folder, f"{mode}-r{repeat}", {"mode": mode, **BUILD}, stamps)
+    (folder / "README.md").write_text(f"The numbers below are simulated. Nothing was timed.\n\n{check_results.BEGIN}\n"
+                                      f"{check_results.END}\n", encoding="utf-8", newline="\n")
     run_check("--write", folder)
 
 
-def run_check(action, folder):
+def run_check(action, folder, jobs=1):
     with contextlib.redirect_stderr(io.StringIO()) as problems, contextlib.redirect_stdout(io.StringIO()):
         code = check_results.main([action, str(folder / "results"), "--samples", str(folder / "samples"),
-                                   "--readme", str(folder / "README.md"), "--jobs", "1"])
+                                   "--readme", str(folder / "README.md"), "--jobs", str(jobs)])
     return code, problems.getvalue()
 
 
@@ -80,6 +82,9 @@ class CheckTest(unittest.TestCase):
 
     def test_the_committed_sample_agrees(self):
         self.assertEqual(run_check("--check", SAMPLE), (0, ""))
+
+    def test_several_processes_agree_with_one(self):
+        self.assertEqual(run_check("--check", SAMPLE, jobs=2), (0, ""))
 
     def test_one_changed_stamp(self):
         """Every word of a message counts, also when the record gets the new md5."""
@@ -105,13 +110,16 @@ class CheckTest(unittest.TestCase):
         path = self.folder / "samples" / "open-r2.bin"
         record = json.loads((self.folder / "results" / MACHINE / "open-r2.json").read_text(encoding="utf-8"))
         before = check_results.summarize_run(self.folder / "samples", record)
-        data = bytearray(path.read_bytes())
-        data[32 * 123 + 24] ^= 1
-        path.write_bytes(data)
-        record["samples_md5"] = hashlib.md5(data).hexdigest()
-        after = check_results.summarize_run(self.folder / "samples", record)
-        for kind in ("service", "response"):
-            self.assertEqual(abs(before[kind]["sum_ticks"] - after[kind]["sum_ticks"]), 1)
+        original = path.read_bytes()
+        for word, service, response in ((1, 0, 1), (2, 1, 0), (3, 1, 1)):
+            with self.subTest(word=word):
+                data = bytearray(original)
+                data[32 * 123 + 8 * word] ^= 1
+                path.write_bytes(data)
+                record["samples_md5"] = hashlib.md5(data).hexdigest()
+                after = check_results.summarize_run(self.folder / "samples", record)
+                for kind, change in (("service", service), ("response", response)):
+                    self.assertEqual(abs(before[kind]["sum_ticks"] - after[kind]["sum_ticks"]), change)
 
     def test_a_changed_record(self):
         # No figure depends on the field, and all runs of the setting agree on it.
@@ -122,6 +130,21 @@ class CheckTest(unittest.TestCase):
     def test_runs_that_do_not_repeat_one_setting(self):
         self.edit_record("open-r4", git_revision="another")
         self.assert_refused("the runs of open differ in git_revision")
+
+    def test_a_build_that_may_not_be_reported(self):
+        for change, reason in (({"build_type": "Debug"}, "is a Debug build"),
+                               ({"uncommitted_changes": True}, "uncommitted changes"),
+                               ({"git_revision": "unknown"}, "does not know the commit")):
+            for repeat in range(1, 6):
+                self.edit_record(f"open-r{repeat}", **{**BUILD, **change})
+            self.assert_refused(reason)
+
+    def test_a_time_in_a_document_of_the_results(self):
+        path = self.folder / "results" / "notes.md"
+        path.write_text("Two books agreed on 2,008,973 messages.\n", encoding="utf-8")
+        self.assertEqual(run_check("--check", self.folder), (0, ""))
+        path.write_text("At p99 a message takes 80 ns.\n", encoding="utf-8")
+        self.assert_refused("notes.md states a time outside the results table")
 
     def test_a_copied_run(self):
         shutil.copy(self.folder / "samples" / "open-r1.bin", self.folder / "samples" / "open-r2.bin")
@@ -136,7 +159,7 @@ class CheckTest(unittest.TestCase):
     def test_a_time_in_prose(self):
         path = self.folder / "README.md"
         text = path.read_text(encoding="utf-8")
-        for time in ("80 ns", "1.5 microseconds", "3\u00b5s"):
+        for time in ("80 ns", "1.5 microseconds", "3\u00b5s", "**80** ns", "80-ns", "80 usec", "80 NS", "0.08 seconds"):
             path.write_text(f"The book takes {time}.\n{text}", encoding="utf-8")
             self.assert_refused("states a time outside the results table")
         path.write_text(f"The ring has 1,024 slots and 10 million elements pass.\n{text}", encoding="utf-8")

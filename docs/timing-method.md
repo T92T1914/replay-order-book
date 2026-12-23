@@ -53,7 +53,7 @@ Every run ends with a check of the book. Its final state must hash to the same v
 
 ## The figures
 
-`scripts/check_results.py` computes every figure from the stamps. With `--write` it stores them in `results/<machine>/summary.json` and in the results table of the README. With `--check` it computes them again and fails when a stored figure, a record or a file of stamps does not agree, or when stamps are missing. It also fails when the runs of one setting differ in anything a repeat should keep, such as the commit or the slice, and when the README states a time with a unit outside its results table, where nothing would recompute it.
+`scripts/check_results.py` computes every figure from the stamps. With `--write` it stores them in `results/<machine>/summary.json` and in the results table of the README. With `--check` it computes them again and fails when a stored figure, a record or a file of stamps does not agree, or when stamps are missing. It also fails when the runs of one setting differ in anything a repeat should keep, such as the commit or the slice, and when a run came from a build that the driver refuses. A time outside the results table, in the README or in a document under `results/`, fails the check as well, because nothing would recompute it. That search finds digits before a unit from ns to seconds and nothing else.
 
 A percentile p of n messages is the value of rank ceil(n p) in sorted order. The interval, the range over runs and the maximum are reported as follows.
 
@@ -65,7 +65,7 @@ A percentile p of n messages is the value of rank ceil(n p) in sorted order. The
 
 The book thread takes one message at a time in order, so it is a queue with one server. Lindley's recursion [5] gives the response time of such a queue from the arrivals and the service times alone. A message starts when it has arrived and the one before it is done. `scripts/predict_response.py` applies it to the intended times and the measured service times. Nothing in it is fitted, and it was committed before any run on the recorded day.
 
-The service times come from the same run as the measured response times, so the prediction is no forecast. It says how much of the response time follows from the service times and the schedule alone. The recursion knows nothing of the parser, the handoff between the processors or the work of the book thread between two messages, so apart from the clock offset it cannot lie above the measurement. A delay in one of those parts also holds back every message that waits behind it, and the gap can therefore be far larger than the delay.
+The service times come from the same run as the measured response times, so the prediction is no forecast. It says how much of the response time follows from the service times and the schedule alone. The recursion knows nothing of the parser, the handoff between the processors or the work of the book thread between two messages, so apart from the clock offset and the rounding of the stamps it cannot lie above the measurement. A delay in one of those parts also holds back every message that waits behind it, and the gap can therefore be far larger than the delay.
 
 For each run the summary says whether the predicted percentile lies below, inside or above the 95 percent interval of the measured one. The results table counts the runs where it lies inside.
 
