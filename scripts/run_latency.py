@@ -1,0 +1,169 @@
+"""Runs the latency harness and records each run with the machine it ran on.
+
+Each run writes two files. The raw stamps go to <samples>/<run>.bin and stay out of
+the repository. The record goes to <results>/<machine>/<run>.json. It holds what the
+harness reports, the state of the machine and the md5 of the slice and of the stamps.
+It holds no percentile of service or response time.
+
+    python scripts/run_latency.py --harness build/latency --slice AAPL.itch --locate 13
+        --machine ryzen-7800x3d-windows --samples data/samples --handler-cpu 2 --book-cpu 4
+        --plan open:100000 paced:1:09:30:00:09:31:00 saturated --repeat 5
+
+A plan entry is open:<messages per second>, saturated, or
+paced:<speed up>[:<from>:<to>] with both times as HH:MM:SS.
+"""
+
+import argparse
+import datetime
+import hashlib
+import json
+import pathlib
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CLOCK = r"(\d\d):(\d\d):(\d\d)"
+
+
+def nanoseconds(hours, minutes, seconds):
+    return (int(hours) * 3600 + int(minutes) * 60 + int(seconds)) * 10**9
+
+
+def parse_entry(entry):
+    """Turns one plan entry into a run name and the harness options for it."""
+    if entry == "saturated":
+        return "saturated", ["--mode", "saturated"]
+    match = re.fullmatch(r"open:(\d+)", entry)
+    if match and int(match[1]) > 0:
+        return f"open-{match[1]}", ["--mode", "open", "--rate", match[1]]
+    match = re.fullmatch(rf"paced:(\d+)(?::{CLOCK}:{CLOCK})?", entry)
+    if match and int(match[1]) > 0:
+        name, options = f"paced-{match[1]}x", ["--mode", "paced", "--speedup", match[1]]
+        if match[2]:
+            start, end = nanoseconds(*match.group(2, 3, 4)), nanoseconds(*match.group(5, 6, 7))
+            if start >= end:
+                raise ValueError(f"{entry!r} ends before it starts")
+            name += "-" + "".join(match.group(2, 3, 4)) + "-" + "".join(match.group(5, 6, 7))
+            options += ["--from-ns", str(start), "--to-ns", str(end)]
+        return name, options
+    raise ValueError(f"cannot read the plan entry {entry!r}")
+
+
+def md5_of(path):
+    digest = hashlib.md5()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def output_of(*command):
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, check=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout.strip()
+
+
+def power_state():
+    if sys.platform == "win32":
+        text = output_of("powercfg", "/getactivescheme")
+        match = re.search(r"\(([^)]*)\)\s*$", text or "")
+        return f"power plan {match[1]}" if match else None
+    governors = set()
+    for path in pathlib.Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpufreq/scaling_governor"):
+        try:
+            governors.add(path.read_text().strip())
+        except OSError:
+            return None
+    return "governor " + " and ".join(sorted(governors)) if governors else None
+
+
+def isolated_cpus():
+    if sys.platform == "win32":
+        return "none"
+    try:
+        return pathlib.Path("/sys/devices/system/cpu/isolated").read_text().strip() or "none"
+    except OSError:
+        return None
+
+
+def build_of(harness):
+    """What the harness says it was built from."""
+    done = subprocess.run([str(harness), "--build"], capture_output=True, text=True, check=True, timeout=30)
+    return json.loads(done.stdout)
+
+
+def run_one(harness, options, samples):
+    """Runs the harness once and returns its record."""
+    with tempfile.TemporaryDirectory() as scratch:
+        record = pathlib.Path(scratch, "run.json")
+        subprocess.run([str(harness), *options, "--samples", str(samples), "--json", str(record)], check=True)
+        return json.loads(record.read_text(encoding="utf-8"))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--harness", type=pathlib.Path, required=True)
+    parser.add_argument("--slice", type=pathlib.Path, required=True)
+    parser.add_argument("--locate", type=int, required=True)
+    parser.add_argument("--machine", required=True, help="folder name for the results, such as ryzen-7800x3d-windows")
+    parser.add_argument("--results", type=pathlib.Path, default=ROOT / "results")
+    parser.add_argument("--samples", type=pathlib.Path, required=True)
+    parser.add_argument("--plan", nargs="+", required=True)
+    parser.add_argument("--repeat", type=int, default=5)
+    parser.add_argument("--capacity", type=int, default=1024)
+    parser.add_argument("--handler-cpu", type=int, required=True)
+    parser.add_argument("--book-cpu", type=int, required=True)
+    parser.add_argument("--clock", choices=["tsc", "os"], default="tsc")
+    parser.add_argument("--allow-dirty", action="store_true", help="accept a harness built from a tree with uncommitted changes")
+    args = parser.parse_args(argv)
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", args.machine):
+        parser.error("--machine may hold lower case letters, digits, dots and hyphens")
+    try:
+        plan = [parse_entry(entry) for entry in args.plan]
+    except ValueError as error:
+        parser.error(str(error))
+
+    build = build_of(args.harness)
+    if build["uncommitted_changes"] and not args.allow_dirty:
+        parser.error("the harness was built from a tree with uncommitted changes, so no commit names its source")
+    setting = f"{args.clock}-q{args.capacity}-cpu{args.handler_cpu}-{args.book_cpu}"
+    runs = [(f"{name}-{setting}-r{repeat}", options)
+            for repeat in range(1, args.repeat + 1) for name, options in plan]
+    results = args.results / args.machine
+    results.mkdir(parents=True, exist_ok=True)
+    args.samples.mkdir(parents=True, exist_ok=True)
+    taken = [run for run, _ in runs if (results / f"{run}.json").exists() or (args.samples / f"{run}.bin").exists()]
+    if taken:
+        parser.error(f"{taken[0]} was recorded before, and no run is overwritten")
+    common = {
+        "operating_system": platform.platform(),
+        "power_state": power_state(),
+        "isolated_cpus": isolated_cpus(),
+        "allocator": "default operator new of the C++ runtime",
+        "slice": args.slice.name,
+        "slice_md5": md5_of(args.slice),
+    }
+    fixed = ["--slice", str(args.slice), "--locate", str(args.locate), "--capacity", str(args.capacity),
+             "--handler-cpu", str(args.handler_cpu), "--book-cpu", str(args.book_cpu), "--clock", args.clock]
+    # The list goes through the whole plan once for each repeat, so a slow spell of the
+    # machine does not fall on all runs of one setting.
+    for run, options in runs:
+        samples = args.samples / f"{run}.bin"
+        started = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        record = {"run": run, "started_utc": started, **common, **run_one(args.harness, fixed + options, samples)}
+        record["samples_file"] = samples.name
+        record["samples_md5"] = md5_of(samples)
+        path = results / f"{run}.json"
+        path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"{run}: {record['messages']} messages, other processes used "
+              f"{record['others_busy_fraction']} of the machine", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
