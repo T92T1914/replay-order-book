@@ -47,7 +47,7 @@ inline sockaddr_in loopback_address(std::uint16_t port) {
     return address;
 }
 
-// A non blocking UDP socket bound to a free port of 127.0.0.1.
+// A UDP socket bound to a free port of 127.0.0.1, whose receive does not wait.
 class LoopbackSocket {
 public:
     LoopbackSocket() {

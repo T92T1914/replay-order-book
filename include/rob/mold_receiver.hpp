@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <optional>
 #include <utility>
@@ -57,7 +58,8 @@ public:
         }
         const bool had_gap = missing();
         known_ = std::max(known_, packet.next_sequence());
-        if (packet.end_of_session()) end_ = packet.header.sequence;
+        // An end of session packet that names a number already passed is stale.
+        if (packet.end_of_session() && packet.header.sequence >= expected_) end_ = packet.header.sequence;
         if (packet.messages() != 0) take(datagram, packet, sink);
         if (!had_gap && missing()) ++counts_.gaps;
     }
@@ -166,8 +168,8 @@ private:
 // Holds every message of a session and answers requests for them.
 class RewindServer {
 public:
-    // Empty when `framed` ends inside a frame. The server keeps views into `framed`,
-    // which has to outlive it.
+    // Empty when `framed` ends inside a frame or its sequence numbers would not fit in
+    // 64 bits. The server keeps views into `framed`, which has to outlive it.
     static std::optional<RewindServer> make(Bytes framed, const Session& session, std::uint64_t first_sequence,
                                             std::size_t max_packet = kDefaultMaxPacket) {
         RewindServer server(session, first_sequence, max_packet);
@@ -176,6 +178,7 @@ public:
         itch::FrameReader::Next next;
         while ((next = reader.next(message)) == itch::FrameReader::Next::Frame) server.messages_.push_back(message);
         if (next == itch::FrameReader::Next::Truncated) return std::nullopt;
+        if (server.messages_.size() > std::numeric_limits<std::uint64_t>::max() - first_sequence) return std::nullopt;
         return server;
     }
 

@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <vector>
 
 #include "rob/packet_replay.hpp"
@@ -96,10 +97,13 @@ void test_duplicates_and_overlap() {
     // Held packets that overlap each other, and two that start at one number.
     c.take(data(8, 2));
     c.take(data(8, 1));
-    c.take(data(9, 3));
     c.take(data(8, 3));
     c.take(data(6, 2));
-    CHECK(c.got == numbers(11));
+    CHECK(c.got == numbers(10));  // only the longest packet at 8 holds message 10
+    c.take(data(13, 2));
+    c.take(data(12, 2));
+    c.take(data(11, 1));
+    CHECK(c.got == numbers(14));
     CHECK(c.receiver.held_bytes() == 0);
 }
 
@@ -133,6 +137,8 @@ void test_end_of_session() {
     Client below;
     below.take(data(1, 4));
     below.take(mold::end_of_session(kSession, 3));
+    CHECK(!below.receiver.complete());
+    below.take(mold::end_of_session(kSession, 5));
     CHECK(below.receiver.complete() && below.got == numbers(4));
 }
 
@@ -208,6 +214,10 @@ void test_rewind_server() {
     CHECK(!server->reply(Buffer(19, 0)).has_value());
     CHECK(!server->reply(mold::encode_request({mold::Session{}, 1, 1})).has_value());
     CHECK(!mold::RewindServer::make(mold::Bytes(framed).first(framed.size() - 1), kSession, 1).has_value());
+    // Nine messages need the number after the ninth to fit in 64 bits.
+    const std::uint64_t last = std::numeric_limits<std::uint64_t>::max();
+    CHECK(mold::RewindServer::make(framed, kSession, last - 9).has_value());
+    CHECK(!mold::RewindServer::make(framed, kSession, last - 8).has_value());
 }
 
 mold::PacketReplayOptions options_for(std::uint64_t seed) {
@@ -230,8 +240,9 @@ struct Totals {
 
 // Stops at the first seed that does not end as the clean replay does.
 template <typename Link>
-void replay_seeds(mold::Bytes stream, const ReplayResult& clean, std::uint64_t seeds, Link& link, Totals& t) {
-    for (std::uint64_t seed = 1; seed <= seeds; ++seed) {
+void replay_seeds(mold::Bytes stream, const ReplayResult& clean, std::uint64_t first, std::uint64_t last,
+                  Link& link, Totals& t) {
+    for (std::uint64_t seed = first; seed <= last; ++seed) {
         const auto options = options_for(seed);
         const auto r = mold::replay_through_packets(stream, synthetic::kLocate, options, link);
         CHECK(r.has_value());
@@ -265,7 +276,7 @@ void test_seeded_replays() {
 
     mold::MemoryLink memory;
     Totals t;
-    replay_seeds(stream, clean, 1000, memory, t);
+    replay_seeds(stream, clean, 1, 1000, memory, t);
     if (failures != 0) return;
     // Every kind of fault and every way of recovering happened somewhere.
     CHECK(t.dropped > 0 && t.duplicated > 0 && t.delayed > 0 && t.requests_dropped > 0);
@@ -279,11 +290,14 @@ void test_seeded_replays() {
 void test_loopback() {
     const Buffer stream = synthetic::Feed(11).make(500);
     const ReplayResult clean = replay_one_thread(stream, synthetic::kLocate);
-    mold::UdpLink link;
-    CHECK(link.ok());
-    if (!link.ok()) return;
     Totals t;
-    replay_seeds(stream, clean, 20, link, t);
+    // New sockets for each seed, so that no datagram of one run reaches the next.
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        mold::UdpLink link;
+        CHECK(link.ok());
+        if (!link.ok()) return;
+        replay_seeds(stream, clean, seed, seed, link, t);
+    }
     CHECK(t.dropped > 0 && t.retransmitted > 0);
 }
 

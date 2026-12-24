@@ -1,9 +1,10 @@
 // Sends a framed ITCH stream as a MoldUDP64 session through seeded faults, lets the
 // receiver recover from a rewind server, and applies what it hands on to both books.
-// Time is counted in ticks and every fault comes from the seed, so a failure can be
-// reproduced.
+// Time is counted in ticks and every fault comes from the seed, so a run through
+// MemoryLink repeats exactly. Arrival times on a socket are not fixed by the seed.
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -22,7 +23,7 @@ struct Faults {
     std::uint32_t drop = 0;
     std::uint32_t duplicate = 0;
     std::uint32_t delay = 0;      // a delayed packet can be overtaken by later ones
-    std::uint32_t max_delay = 8;  // ticks, at least 1
+    std::uint32_t max_delay = 8;  // ticks, and 0 counts as 1
 };
 
 struct FaultCounts {
@@ -47,7 +48,7 @@ public:
         for (int copy = 0; copy < (twice ? 2 : 1); ++copy) {
             std::uint64_t due = now;
             if (below(1000) < faults_.delay) {
-                due += 1 + below(faults_.max_delay);
+                due += 1 + below(std::max(faults_.max_delay, 1u));
                 ++counts_.delayed;
             }
             queue_.emplace(due, packet);
@@ -105,7 +106,7 @@ struct PacketReplayOptions {
     std::size_t max_packet = kDefaultMaxPacket;
     std::size_t buffer_bytes = kDefaultBufferBytes;
     std::uint64_t retry_after = kDefaultRetryAfter;
-    std::uint64_t heartbeat_every = 16;  // one heartbeat after this many data packets
+    std::uint64_t heartbeat_every = 16;  // data packets for each heartbeat, 0 for none
     Faults faults;
     std::uint64_t seed = 1;
 };
@@ -120,7 +121,8 @@ struct PacketReplayResult {
     bool complete = false;
 };
 
-// Empty when the stream ends inside a frame or a message fits in no packet. A run
+// Empty when the stream ends inside a frame, a message fits in no packet or the
+// sequence numbers would not fit in 64 bits. A run
 // that does not finish within its tick limit comes back with complete false.
 template <typename Link>
 std::optional<PacketReplayResult> replay_through_packets(Bytes framed, std::uint16_t locate,
@@ -149,7 +151,7 @@ std::optional<PacketReplayResult> replay_through_packets(Bytes framed, std::uint
             const std::vector<std::uint8_t>& packet = (*packets)[next++];
             next_sequence = parse_packet(packet).packet.next_sequence();
             down.push(packet, now);
-            if (next % options.heartbeat_every == 0) down.push(heartbeat(options.session, next_sequence), now);
+            if (options.heartbeat_every != 0 && next % options.heartbeat_every == 0) down.push(heartbeat(options.session, next_sequence), now);
         } else {
             down.push(end_of_session(options.session, next_sequence), now);
         }
