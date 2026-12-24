@@ -27,7 +27,7 @@ inline constexpr std::uint16_t kHeartbeat = 0;
 inline constexpr std::uint16_t kEndOfSession = 0xFFFF;
 inline constexpr std::uint16_t kMaxMessages = kEndOfSession - 1;
 
-// The UDP payload of a 1500 byte Ethernet frame over IPv4 without options.
+// The UDP payload that fits the 1500 byte Ethernet MTU over IPv4 without options.
 inline constexpr std::size_t kDefaultMaxPacket = 1472;
 
 struct Header {
@@ -43,7 +43,7 @@ enum class Status {
     TooShort,          // fewer bytes than a header
     TruncatedBlock,    // a message block runs past the end of the packet
     TrailingBytes,     // bytes remain after what the header announces
-    SequenceOverflow,  // the message numbers would pass the largest 64 bit number
+    SequenceOverflow,  // the number after the last message does not fit in 64 bits
 };
 
 struct Packet {
@@ -119,7 +119,9 @@ inline std::vector<std::uint8_t> end_of_session(const Session& session, std::uin
     return detail::header_bytes({session, next_sequence, kEndOfSession});
 }
 
-// Fills one data packet at a time. Sequence numbers run on from packet to packet.
+// Fills one data packet at a time. Sequence numbers run on from packet to packet. The
+// builder does not guard the top of the 64 bit range, and parse_packet refuses a
+// packet that reaches it.
 class PacketBuilder {
 public:
     PacketBuilder(const Session& session, std::uint64_t first_sequence,

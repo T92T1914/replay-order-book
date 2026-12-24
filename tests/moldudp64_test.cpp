@@ -171,20 +171,26 @@ void test_packetize() {
     CHECK(wanted.size() == 5000);
 
     for (const std::size_t max_packet : {62u, 100u, 1472u, 9000u}) {
-        const auto packets = mold::packetize(stream, kSession, 1, max_packet);
+        const auto packets = mold::packetize(stream, kSession, kSequence, max_packet);
         CHECK(packets.has_value());
         if (!packets) continue;
         Buffer blocks;
-        std::uint64_t expected = 1;
+        std::uint64_t expected = kSequence;
+        std::size_t previous_size = 0;
         for (const Buffer& packet : *packets) {
             CHECK(packet.size() <= max_packet);
             const auto p = mold::parse_packet(packet);
             CHECK(p.status == mold::Status::Ok && p.packet.messages() > 0);
+            CHECK(p.packet.header.session == kSession);
             CHECK(p.packet.header.sequence == expected);
+            // A packet is closed only when the next message does not fit in it.
+            const std::size_t first_block = 2 + messages_of(p.packet.blocks).front().size();
+            CHECK(previous_size == 0 || previous_size + first_block > max_packet);
+            previous_size = packet.size();
             expected = p.packet.next_sequence();
             blocks.insert(blocks.end(), p.packet.blocks.begin(), p.packet.blocks.end());
         }
-        CHECK(expected == wanted.size() + 1);
+        CHECK(expected == kSequence + wanted.size());
         CHECK(blocks == stream);
     }
 

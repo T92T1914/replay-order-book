@@ -18,9 +18,9 @@ A downstream packet is a 20 byte header followed by message blocks. All numbers 
 
 The messages after the first are numbered one by one from the header's Sequence Number. The specification does not say how a short session name is padded, so the code carries the 10 bytes as they are.
 
-A message block is a two byte Message Length followed by that many bytes of data. The length does not count its own two bytes, and it may be zero. The first block starts at offset 20 and each later block follows the one before it. An ITCH file in the BinaryFILE framing puts the same two byte length before every message, so a message keeps its bytes when it moves from the file into a packet.
+A message block is a two byte Message Length followed by that many bytes of data. The length does not count its own two bytes, and it may be zero. The first block starts at offset 20 and each later block follows the one before it. An ITCH file in the BinaryFILE framing puts the same two byte length before every message, so a message keeps its bytes when it moves from the file into a packet. A frame of length zero is carried as a message of length zero.
 
-The sender chooses the largest packet. The default here is 1472 bytes, which is the UDP payload of a 1500 byte Ethernet frame over IPv4 without options.
+The sender chooses the largest packet. The default here is 1472 bytes, which is the UDP payload that fits the 1500 byte Ethernet MTU over IPv4 without options.
 
 ## Heartbeat and end of session
 
@@ -49,17 +49,17 @@ The specification gives no rule for a damaged packet. As a choice made here, the
 | Fewer than 20 bytes | `TooShort` | `test_refused` |
 | A message block runs past the end of the packet | `TruncatedBlock` | `test_refused` |
 | Bytes remain after the last block, or follow a heartbeat or end of session header | `TrailingBytes` | `test_refused` |
-| The sequence numbers of the messages would pass the largest 64 bit number | `SequenceOverflow` | `test_refused` |
+| The number that follows the last message does not fit in 64 bits | `SequenceOverflow` | `test_refused` |
 
 A request is read only when it is exactly 20 bytes.
 
 ## Gap cases
 
-This section is the plan for the receiver, which is not written yet. The receiver keeps the sequence number it expects next. It starts from a session name and a sequence number given to it. The reader and the builder assume no first number.
+This section is the plan for the receiver, which is not written yet. The receiver keeps the sequence number it expects next. It starts from a session name and a sequence number given to it. The receiver example in the specification takes the session from the first packet instead, and gives a configured session and number only to a restarted client. Starting from given values is a choice made here. The reader and the builder assume no first number.
 
 | Arrival | Planned handling |
 | --- | --- |
-| The packet starts at the expected number | Apply its messages and advance |
+| The packet starts at the expected number | Apply its messages and advance, then apply any held packets that now follow |
 | The packet starts after the expected number | Hold it in a bounded buffer and request the missing range |
 | Every message in the packet was already applied | Drop it as a duplicate |
 | The packet starts before the expected number and ends after it | Skip the applied messages and apply the rest |
@@ -67,6 +67,7 @@ This section is the plan for the receiver, which is not written yet. The receive
 | A heartbeat names a number at or below the expected one | No action |
 | End of session names a number above the expected one | Request the missing messages while these packets continue |
 | End of session names the expected number | The session is complete |
+| End of session names a number below the expected one | No action |
 | A reply holds fewer messages than were asked for | Request the rest |
 | A request or its reply is lost | Ask again after a time limit |
 | The buffer is full | Discard the packet and request its messages later |
