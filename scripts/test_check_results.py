@@ -179,7 +179,7 @@ class CheckTest(unittest.TestCase):
 
     def test_what_a_reader_has_to_know_of_the_threads(self):
         text = (SAMPLE / "README.md").read_text(encoding="utf-8")
-        self.assertIn("between -4.5 and 7.0 nanoseconds ahead of the handler's", text)
+        self.assertIn("book minus handler, lies between -4.5 and 7.0 nanoseconds.", text)
         # The share is rounded down, so 99.796 percent never reads as more than it is.
         self.assertIn("| `open` | 100.00 to 100.00 | 98.99 to 99.79 |", text)
         self.edit_record("open-r1", book_on_cpu_fraction=0.5)

@@ -15,7 +15,7 @@ Times on `simulated` in nanoseconds. Each cell holds the middle of the repeated 
 
 Other programs used 3 to 6 percent of the machine's processor time during a run.
 
-The clock of the book thread's processor ran between -4.5 and 7.0 nanoseconds ahead of the handler's. Every response time is uncertain by that much.
+The offset between the clocks of the two processors, book minus handler, lies between -4.5 and 7.0 nanoseconds. Every response time contains it, and it is not subtracted.
 
 While another program or an interrupt had the processor of a thread, messages waited. The next table gives the percentage of a run in which each thread had its processor, for the lowest and the highest run.
 

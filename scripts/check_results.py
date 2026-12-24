@@ -380,9 +380,9 @@ def results_table(summaries):
                   "machine's processor time during a run."]
         offset = summary["clock_offset_ns"]
         if offset is not None:
-            lines += ["", f"The clock of the book thread's processor ran between {offset['lowest']:,.1f} and "
-                      f"{offset['highest']:,.1f} nanoseconds ahead of the handler's. Every response time is uncertain "
-                      "by that much."]
+            lines += ["", "The offset between the clocks of the two processors, book minus handler, lies between "
+                      f"{offset['lowest']:,.1f} and {offset['highest']:,.1f} nanoseconds. Every response time contains "
+                      "it, and it is not subtracted."]
         lines += ["", "While another program or an interrupt had the processor of a thread, messages waited. The next "
                   "table gives the percentage of a run in which each thread had its processor, for the lowest and the "
                   "highest run.", "", "| Setting | Handler thread | Book thread |", "| --- | --- | --- |"]
