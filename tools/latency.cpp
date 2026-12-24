@@ -147,6 +147,7 @@ struct Run {
     double ticks_per_ns = 0;           // over the whole run
     double schedule_ticks_per_ns = 0;  // the first estimate, which set the schedule
     std::optional<double> others_busy;  // share of the machine other processes used
+    std::optional<double> handler_on_cpu, book_on_cpu;  // share of the run each thread could run
     Overhead overhead;
     OffsetBounds offset;
     bool pinned = true;
@@ -189,6 +190,15 @@ ClockPair read_pair() {
         }
     }
     return best;
+}
+
+// The share of the time since `before` in which this thread had its processor. The rest
+// went to other programs and to interrupts.
+std::optional<double> on_cpu_since(const std::optional<rob::ThreadTime>& before) {
+    const std::optional<rob::ThreadTime> now = rob::thread_time();
+    if (!before || !now || now->elapsed <= before->elapsed) return std::nullopt;
+    return std::min(1.0, static_cast<double>(now->own - before->own) /
+                             static_cast<double>(now->elapsed - before->elapsed));
 }
 
 template <typename Clock>
@@ -245,6 +255,7 @@ Run measure(const Options& o, std::span<const Frame> before, std::span<const Fra
         const std::span<const Frame> messages = timed;
         const std::span<const std::uint64_t> schedule = due;
         const bool wait = scheduled;
+        const std::optional<rob::ThreadTime> begun = rob::thread_time();
         const std::uint64_t t0 = Clock::now() + static_cast<std::uint64_t>(1e6 * ticks_per_ns);
         std::uint64_t blocked = 0;
         for (std::size_t i = 0; i < messages.size(); ++i) {
@@ -258,6 +269,7 @@ Run measure(const Options& o, std::span<const Frame> before, std::span<const Fra
                 while (!queue.try_emplace(parsed.message, intended));
             }
         }
+        run.handler_on_cpu = on_cpu_since(begun);
         run.pushes_blocked = blocked;
     });
 
@@ -271,6 +283,7 @@ Run measure(const Options& o, std::span<const Frame> before, std::span<const Fra
     for (const Frame& f : before) book.apply(rob::itch::parse_message(f.bytes).message);
     while (!handler_ready.load(std::memory_order_acquire)) rob::spin_pause();
     const std::optional<rob::ProcessorTime> used = rob::processor_time();
+    const std::optional<rob::ThreadTime> begun = rob::thread_time();
     book_ready.store(true, std::memory_order_release);
 
     for (std::size_t i = 0; i < timed.size(); ++i) {
@@ -281,6 +294,7 @@ Run measure(const Options& o, std::span<const Frame> before, std::span<const Fra
         run.samples[i] = {i, e.intended, dequeued, updated};
         ++run.applied[static_cast<std::size_t>(result)];
     }
+    run.book_on_cpu = on_cpu_since(begun);
     const std::optional<rob::ProcessorTime> now_used = rob::processor_time();
     handler.join();
     if (used && now_used && now_used->total > used->total) {
@@ -333,6 +347,10 @@ public:
         }
         value(key, escaped + '"');
     }
+    void share(const char* key, const std::optional<double>& v) {
+        if (v) value(key, *v);
+        else value(key, "null");
+    }
     std::string finish() const { return out_.str() + "\n}\n"; }
 
 private:
@@ -358,12 +376,28 @@ std::string compiler() {
 #endif
 }
 
+// The runtime library brings the allocator. CMake passes its flag apart from the others.
+std::string build_flags() {
+    std::string flags = ROB_BUILD_FLAGS;
+#ifdef _MSC_VER
+#ifdef _DLL
+    flags += " /MD";
+#else
+    flags += " /MT";
+#endif
+#ifdef _DEBUG
+    flags += "d";
+#endif
+#endif
+    return flags;
+}
+
 void add_build(Record& r) {
     r.text("git_revision", ROB_REVISION);
     r.value("uncommitted_changes", ROB_UNCOMMITTED_CHANGES);
     r.text("compiler", compiler());
     r.text("build_type", ROB_BUILD_TYPE);
-    r.text("build_flags", ROB_BUILD_FLAGS);
+    r.text("build_flags", build_flags());
 }
 
 }  // namespace
@@ -466,8 +500,9 @@ int main(int argc, char** argv) {
     r.text("book_core_cpus", book_core);
     if (handler_core.empty() || book_core.empty()) r.value("same_physical_core", "null");
     else r.value("same_physical_core", handler_core == book_core);
-    if (run.others_busy) r.value("others_busy_fraction", *run.others_busy);
-    else r.value("others_busy_fraction", "null");
+    r.share("others_busy_fraction", run.others_busy);
+    r.share("handler_on_cpu_fraction", run.handler_on_cpu);
+    r.share("book_on_cpu_fraction", run.book_on_cpu);
     r.text("cpu", rob::cpu_brand());
     add_build(r);
     std::ofstream json(o.json, std::ios::binary);

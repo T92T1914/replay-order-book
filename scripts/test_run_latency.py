@@ -44,6 +44,23 @@ class PlanTest(unittest.TestCase):
             self.assertIsNotNone(run_latency.refusal_of({**good, **change}), msg=change)
 
 
+# Keeps one processor busy after it has said so.
+COMPETITOR = """
+import ctypes, os, sys
+cpu = int(sys.argv[1])
+if sys.platform == "win32":
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    assert kernel.SetProcessAffinityMask(kernel.GetCurrentProcess(), 1 << cpu)
+else:
+    os.sched_setaffinity(0, {cpu})
+print("ready", flush=True)
+while True:
+    pass
+"""
+
+
 class HarnessTest(unittest.TestCase):
     def setUp(self):
         if HARNESS is None:
@@ -118,6 +135,21 @@ class HarnessTest(unittest.TestCase):
         else:
             done = subprocess.run(["nice", "-n", "3", *command], capture_output=True, text=True, check=True)
             self.assertEqual(done.stdout.strip(), f"nice {os.nice(0) + 3}")
+
+    def test_a_competitor_on_the_book_processor_is_recorded(self):
+        # Two busy threads share one processor, so the book thread cannot have all of it.
+        rival = subprocess.Popen([sys.executable, "-c", COMPETITOR, str(self.cpus[1])], stdout=subprocess.PIPE)
+        self.addCleanup(rival.stdout.close)
+        self.addCleanup(rival.wait)
+        self.addCleanup(rival.kill)
+        self.assertEqual(rival.stdout.readline().strip(), b"ready")
+        record, _ = self.run_plan("open:10000")
+        if record["book_on_cpu_fraction"] is None:
+            self.skipTest("this system does not say how long a thread ran")
+        self.assertGreater(record["book_on_cpu_fraction"], 0)
+        self.assertLess(record["book_on_cpu_fraction"], 0.9)
+        self.assertGreater(record["handler_on_cpu_fraction"], 0)
+        self.assertLessEqual(record["handler_on_cpu_fraction"], 1)
 
     def test_open(self):
         record, samples = self.run_plan("open:200000")

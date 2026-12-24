@@ -26,22 +26,27 @@ In the open and paced modes the handler never skips a message when it is late, a
 
 ## The clock
 
-The harness reads the time stamp counter with `rdtscp` followed by `lfence`. `rdtscp` waits until earlier instructions have executed, and `lfence` keeps later ones from starting before the counter was read. The harness refuses this clock on a processor that does not report an invariant counter.
+The harness reads the time stamp counter with `rdtscp` followed by `lfence`. `rdtscp` waits until earlier instructions have executed, and `lfence` keeps later ones from starting before the counter was read. The stores of earlier instructions may still wait in the store buffer at that point, so a small part of their cost can fall after a stamp. The harness refuses this clock on a processor that does not report an invariant counter.
 
 `--clock os` reads `std::chrono::steady_clock` instead. In the Microsoft library that is `QueryPerformanceCounter` [2], which Microsoft recommends over reading the counter directly [3]. The same page gives it a fixed frequency of 10 MHz on some newer versions of Windows. A step is then 100 ns, a coarse unit for one book update, so the time stamp counter is the default here. The record names the clock of each run.
 
 Four properties of the clock go into every record.
 
 1. **Rate.** `ticks_per_ns` compares the clock with `steady_clock` before and after the run. The schedule needs the rate earlier, so it uses a first estimate over a tenth of a second, which the record holds as `schedule_ticks_per_ns`.
-2. **Step.** A counter can report a rate of several ticks a nanosecond and still advance many ticks at a time. The record holds the largest number of ticks that divides every one of a million timings of an empty block. No interval can be resolved more finely than this.
+2. **Step.** A counter can report a rate of several ticks a nanosecond and still advance many ticks at a time. The record holds the largest number of ticks that divides every one of a million timings of an empty block. No interval can be resolved more finely than this. Where the steps differ from each other by a tick, the number comes out as 1 and says little.
 3. **Overhead.** The same million empty blocks are timed on the book processor, and the record holds their minimum and their median. The overhead is not subtracted from any stamp.
-4. **Offset between the processors.** The intended time comes from the handler's processor and the other two stamps from the book's. The two threads exchange 100,000 round trips. A stamp the book thread takes must lie between the two the handler takes around it, so each round trip bounds the offset from both sides without assuming that the two directions take equally long. The record holds the tightest bounds, widened on each side because every stamp is rounded down to a step. The width added is the smallest timing of an empty block above zero, which is never shorter than a step. The record holds it as `clock_rounding_ticks`.
+4. **Offset between the processors.** The intended time comes from the handler's processor and the other two stamps from the book's. The two threads exchange 100,000 round trips. A stamp the book thread takes must lie between the two the handler takes around it, so each round trip bounds the offset from both sides without assuming that the two directions take equally long. The record holds the tightest bounds, widened on each side because every stamp is rounded down to a step. The width added is the smallest timing of an empty block above zero, which is never shorter than a step. The record holds it as `clock_rounding_ticks`. A response time compares stamps of two processors, so every one of them is uncertain by this offset. A service time is not.
 
 A run is refused if the book thread's clock runs backward or a message is taken before it was due by more than the offset and that rounding allow.
 
 ## The record
 
-`scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the stock locate code, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, process priority, compiler, flags, allocator and git revision. It also holds the share of the machine's processor time that other processes and interrupts used while the messages ran.
+`scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the stock locate code, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, process priority, compiler, flags, allocator and git revision. It also holds how much the rest of the machine interfered.
+
+1. `others_busy_fraction` is the share of the machine's processor time that other processes and interrupts used while the messages ran. The system counts this time in coarse steps, 15.6 ms long on the Windows machine used here, so the share is rough for a run of less than a second.
+2. `handler_on_cpu_fraction` and `book_on_cpu_fraction` are the shares of the run in which each thread had its processor. Pinning keeps a thread on one processor and does not keep other programs off it. While another program or an interrupt has the processor, messages wait, and the longest times of a run can come from that alone. The driver records every run whatever these shares are.
+
+On Linux the second pair comes from the processor time clock of the thread. On Windows it is the ratio of `QueryThreadCycleTime` to the time stamp counter. Microsoft says that the timer behind the function differs between processors and warns against converting its cycles to time [4]. On the Ryzen 7 7800X3D used here, a spinning thread was timed 16 times on December 23, 2026 while other programs and interrupts took between 2 and 78 percent of its processor. The ratio agreed with the gaps the thread saw in the counter to 0.3 percentage points each time, so the function counts in ticks of that counter there.
 
 The revision is read at every build. It is the last commit that changed a file the harness is built from, which are `CMakeLists.txt` and the folders `cmake`, `include` and `tools`. The script refuses a harness that does not know its commit, that is not a Release build, or whose files had uncommitted changes when it was built. `--any-build` lifts this for tests, and the record still says what the build was.
 
@@ -55,7 +60,7 @@ Every run ends with a check of the book. Its final state must hash to the same v
 
 There is no network card, no kernel and no network in the path. The messages lie in memory in order. The book holds one symbol.
 
-The measurement has costs of its own, and none of them is subtracted. For each message the book thread reads the clock twice and writes 32 bytes of stamps. This lowers the throughput of a saturated run and lengthens the waits behind a busy book. A waiting thread notices a change up to one `pause` late.
+The measurement has costs of its own, and none of them is subtracted. For each message the book thread reads the clock twice and writes 32 bytes of stamps. This lowers the throughput of a saturated run and lengthens the waits behind a busy book. In the open and paced modes the handler also reads the clock at least once for each message. A saturated run does without that, so an open run may not keep up with the rate a saturated run reaches. A waiting book thread notices a message up to one `pause` late, and a waiting handler notices the due time up to one `pause` and one reading of the clock late. The arrays of price levels start empty and move to larger memory as they grow. In a run that starts with the day this falls inside timed messages.
 
 ## Sources
 
@@ -64,3 +69,4 @@ Read on December 23, 2026.
 1. wrk2 README, https://github.com/giltene/wrk2
 2. Microsoft STL, `steady_clock` in `__msvc_chrono.hpp`, https://github.com/microsoft/STL/blob/main/stl/inc/__msvc_chrono.hpp
 3. Microsoft, Acquiring high resolution time stamps, https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps
+4. Microsoft, QueryThreadCycleTime, https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-querythreadcycletime
