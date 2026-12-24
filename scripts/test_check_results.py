@@ -171,6 +171,11 @@ class CheckTest(unittest.TestCase):
             self.edit_record(f"open-r{repeat}", git_revision="1" * 40)
         self.assert_refused("differ in git_revision")
 
+    def test_settings_of_different_days(self):
+        for repeat in range(1, 6):
+            self.edit_record(f"open-r{repeat}", source_date="2019-12-30")
+        self.assert_refused("differ in source_date")
+
     def test_busy_programs_are_reported(self):
         self.assertIn("Other programs used 3 to 6 percent", (SAMPLE / "README.md").read_text(encoding="utf-8"))
         self.edit_record("open-r1", others_busy_fraction=None)

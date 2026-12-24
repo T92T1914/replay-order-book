@@ -5,6 +5,7 @@ timing, so no test sets a limit on a service or response time."""
 import json
 import os
 import pathlib
+import shutil
 import struct
 import subprocess
 import sys
@@ -44,6 +45,35 @@ class PlanTest(unittest.TestCase):
             self.assertIsNotNone(run_latency.refusal_of({**good, **change}), msg=change)
 
 
+CUT = {"file": "12302019.NASDAQ_ITCH50.gz", "symbol": "AAPL", "slice": "AAPL.itch", "stock_locate": LOCATE}
+
+
+class SourceTest(unittest.TestCase):
+    """The driver takes the file and the date from the record fetch_itch.py writes beside a slice."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.slice = pathlib.Path(scratch.name, "AAPL.itch")
+
+    def cut(self, **changes):
+        self.slice.with_name("AAPL.itch.json").write_text(json.dumps({**CUT, **changes}), encoding="utf-8")
+
+    def test_source(self):
+        self.cut()
+        self.assertEqual(run_latency.source_of(self.slice, LOCATE),
+                         {"source_file": "12302019.NASDAQ_ITCH50.gz", "source_date": "2019-12-30"})
+
+    def test_refused_sources(self):
+        with self.assertRaises(OSError):
+            run_latency.source_of(self.slice, LOCATE)
+        for changes in ({"slice": "MSFT.itch"}, {"stock_locate": LOCATE + 1}, {"file": "13302019.NASDAQ_ITCH50.gz"},
+                        {"file": "130202.gz"}, {"file": "tape.gz"}):
+            self.cut(**changes)
+            with self.assertRaises(ValueError, msg=changes):
+                run_latency.source_of(self.slice, LOCATE)
+
+
 # Keeps one processor busy after it has said so.
 COMPETITOR = """
 import ctypes, os, sys
@@ -72,6 +102,12 @@ class HarnessTest(unittest.TestCase):
         self.scratch = tempfile.TemporaryDirectory()
         self.addCleanup(self.scratch.cleanup)
         self.folder = pathlib.Path(self.scratch.name)
+        # The slice lies outside the folder of the results, with the record of its source beside it.
+        source = tempfile.TemporaryDirectory()
+        self.addCleanup(source.cleanup)
+        self.slice = pathlib.Path(source.name, CUT["slice"])
+        shutil.copy(SLICE, self.slice)
+        self.slice.with_name(self.slice.name + ".json").write_text(json.dumps(CUT), encoding="utf-8")
         self.stamps = []
         data, pos = SLICE.read_bytes(), 0
         while pos < len(data):
@@ -80,7 +116,7 @@ class HarnessTest(unittest.TestCase):
             pos += 2 + length
 
     def drive(self, *plan, repeat=1, clock="os", capacity=64, more=()):
-        run_latency.main(["--harness", str(HARNESS), "--slice", str(SLICE), "--locate", str(LOCATE),
+        run_latency.main(["--harness", str(HARNESS), "--slice", str(self.slice), "--locate", str(LOCATE),
                           "--machine", "test", "--results", str(self.folder / "results"),
                           "--samples", str(self.folder / "samples"), "--plan", *plan, "--repeat", str(repeat),
                           "--capacity", str(capacity), "--handler-cpu", str(self.cpus[0]),
@@ -100,6 +136,8 @@ class HarnessTest(unittest.TestCase):
         samples = self.folder / "samples" / "test" / record["samples_file"]
         self.assertEqual(run_latency.md5_of(samples), record["samples_md5"])
         self.assertEqual(record["messages"], len(self.stamps))
+        self.assertEqual((record["first_message"], record["last_message"]), (1, len(self.stamps)))
+        self.assertEqual((record["source_file"], record["source_date"]), (CUT["file"], "2019-12-30"))
         return record, self.read_samples(record, samples)
 
     def read_samples(self, record, path):
@@ -109,6 +147,9 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual([s[0] for s in samples], list(range(len(samples))))
         self.assertEqual(record["applied"] + record["ignored"] + record["rejected"], len(samples))
         self.assertEqual(record["final_book_hash"], record["one_thread_book_hash"])
+        # The timestamps of the feed stay out of a record. They are far above every other number in it.
+        numbers = [value for value in record.values() if isinstance(value, (int, float))]
+        self.assertEqual([n for n in numbers if self.stamps[0] <= n <= self.stamps[-1]], [])
         self.assertGreater(record["clock_step_ticks"], 0)
         self.assertLess(record["clock_offset_low_ticks"], record["clock_offset_high_ticks"])
         for (_, _, taken, updated), (_, _, following, _) in zip(samples, samples[1:]):
@@ -172,7 +213,6 @@ class HarnessTest(unittest.TestCase):
 
     def test_paced(self):
         record, samples = self.run_plan("paced:2")
-        self.assertEqual(record["first_timestamp_ns"], self.stamps[0])
         self.check_schedule(record, samples, [(t - self.stamps[0]) / 2 for t in self.stamps])
 
     def test_window(self):
@@ -186,8 +226,15 @@ class HarnessTest(unittest.TestCase):
             "--from-ns", str(start), "--to-ns", str(end),
             "--handler-cpu", str(self.cpus[0]), "--book-cpu", str(self.cpus[1])], path)
         self.assertEqual(record["messages"], len(inside))
-        self.assertEqual(record["messages_before_window"], sum(t < start for t in self.stamps))
+        before = sum(t < start for t in self.stamps)
+        self.assertEqual((record["first_message"], record["last_message"]), (before + 1, before + len(inside)))
         self.check_schedule(record, self.read_samples(record, path), [t - start for t in inside])
+
+    def test_a_slice_without_its_source(self):
+        self.slice.with_name(self.slice.name + ".json").unlink()
+        with self.assertRaises(SystemExit):
+            self.drive("saturated")
+        self.assertFalse((self.folder / "results").exists())
 
     def test_no_run_is_overwritten(self):
         self.run_plan("saturated")

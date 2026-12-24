@@ -60,7 +60,8 @@ VARIES = {"run", "started_utc", "samples_file", "samples_md5", "pushes_blocked",
 # What all runs in the folder of one machine have in common, or one table would mix builds,
 # slices or states of the machine.
 SHARED = ("git_revision", "compiler", "build_type", "build_flags", "cpu", "operating_system", "power_state",
-          "isolated_cpus", "process_priority", "allocator", "slice", "slice_md5", "stock_locate")
+          "isolated_cpus", "process_priority", "allocator", "source_file", "source_date", "slice", "slice_md5",
+          "stock_locate")
 
 
 class Disagreement(Exception):
