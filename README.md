@@ -1,6 +1,6 @@
 # Replay order book
 
-Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser, the books, the lock free queue that connects them and the harness that times them are written and tested. The statistics that turn the harness's stamps into percentiles are not written, so the project reports no latency figure.
+Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser, the books, the lock free queue that connects them and the harness that times them are written and tested. No timing run on the recorded day has been made yet, so the project reports no latency figure.
 
 ## Status
 
@@ -12,7 +12,7 @@ The work follows six steps in order. The first four are done, and the fifth has 
 | 2. Feed parser | Done |
 | 3. Two books compared | Done |
 | 4. Lock free queue | Done |
-| 5. Timing harness | Harness written, statistics not written |
+| 5. Timing harness | Written, no run recorded |
 | 6. Write up of measured results | Not started |
 
 ### 1. Data terms
@@ -43,7 +43,11 @@ There are two books for one instrument each. The reference book keeps its price 
 
 `tools/latency.cpp` runs the parser on one pinned thread and the fast book on another, with the queue in between, and stamps every message three times: when it was due, when the book thread took it from the queue, and when the book was updated. Service time is the last minus the second. Response time is the last minus the first, so a message that waits behind a slow one shows its whole wait. The load is a stated rate, the recorded timestamps at a stated speed up, or as fast as the queue takes it. [`docs/timing-method.md`](docs/timing-method.md) describes the clock, the record of each run and what the stamps leave out.
 
-`scripts/run_latency.py` starts the harness and records the machine. The step still needs the statistics: p50, p99 and p99.9 with intervals, and a script that recomputes every figure from the stamps.
+`scripts/run_latency.py` starts the harness and records the machine. `scripts/check_results.py` computes p50, p99 and p99.9 with their intervals from the raw stamps, and its check mode computes them again and fails when a stored figure differs. `scripts/predict_response.py` predicts the response time from the service times and the schedule with Lindley's recursion, so the measurement can be held against a model. `scripts/pack_samples.py` packs the stamps for a release without those of the paced runs, which repeat the spacing of the Nasdaq timestamps. The step still needs its runs on the recorded day.
+
+<!-- results table begin -->
+No run is recorded yet.
+<!-- results table end -->
 
 ### 6. Write up
 

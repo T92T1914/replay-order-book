@@ -44,17 +44,43 @@ A run is refused if the book thread's clock runs backward or a message is taken 
 `scripts/run_latency.py` starts the harness and writes `results/<machine>/<run>.json`. The record holds the mode and rate, the stock locate code, the queue capacity, the number of messages that found the queue full, the processors used and whether they share a physical core, the processor name, operating system, power state, isolated processors, process priority, compiler, flags, allocator and git revision. It also holds how much the rest of the machine interfered.
 
 1. `others_busy_fraction` is the share of the machine's processor time that other processes and interrupts used while the messages ran. The system counts this time in coarse steps, 15.6 ms long on the Windows machine used here, so the share is rough for a run of less than a second.
-2. `handler_on_cpu_fraction` and `book_on_cpu_fraction` are the shares of the run in which each thread had its processor. Pinning keeps a thread on one processor and does not keep other programs off it. While another program or an interrupt has the processor, messages wait, and the longest times of a run can come from that alone. The driver records every run whatever these shares are.
+2. `handler_on_cpu_fraction` and `book_on_cpu_fraction` are the shares of the run in which each thread had its processor. Pinning keeps a thread on one processor and does not keep other programs off it. While another program or an interrupt has the processor, messages wait, and the longest times of a run can come from that alone. The shares do not show a program on the second logical processor of the same core. It slows the thread without taking its processor away. The driver records every run whatever these shares are.
 
-On Linux the second pair comes from the processor time clock of the thread. On Windows it is the ratio of `QueryThreadCycleTime` to the time stamp counter. Microsoft says that the timer behind the function differs between processors and warns against converting its cycles to time [4]. On the Ryzen 7 7800X3D used here, a spinning thread was timed 16 times on December 23, 2026 while other programs and interrupts took between 2 and 78 percent of its processor. The ratio agreed with the gaps the thread saw in the counter to 0.3 percentage points each time, so the function counts in ticks of that counter there. The program of this comparison is not part of the repository. Where a share comes out above 1.01, the two do not count in one unit and the record holds no share.
+On Linux the second pair comes from the processor time clock of the thread. On Windows it is the ratio of `QueryThreadCycleTime` to the time stamp counter. Microsoft says that the timer behind the function differs between processors and warns against converting its cycles to time [6]. On the Ryzen 7 7800X3D used here, a spinning thread was timed 16 times on December 23, 2026 while other programs and interrupts took between 2 and 78 percent of its processor. The ratio agreed with the gaps the thread saw in the counter to 0.3 percentage points each time, so the function counts in ticks of that counter there. The program of this comparison is not part of the repository. Where a share comes out above 1.01, the two do not count in one unit and the record holds no share.
 
 The revision is read at every build. It is the last commit that changed a file the harness is built from, which are `CMakeLists.txt` and the folders `cmake`, `include` and `tools`. The script refuses a harness that does not know its commit, that is not a Release build, or whose files had uncommitted changes when it was built. `--any-build` lifts this for tests, and the record still says what the build was.
 
 The script never overwrites an earlier run. After a plan that stopped, `--resume` skips the runs that are recorded and makes the missing ones. It refuses to go on if the build, the slice, the stock or the state of the machine differs from the recorded runs.
 
-The stamps are four little endian 64 bit words for each message: index, intended, dequeued and updated, in clock ticks. The intended stamp of a saturated run is 0. The stamps hold no message content, but those of a paced run repeat the spacing of the recorded timestamps, so the files stay out of the repository. The record holds their md5.
+The stamps are four little endian 64 bit words for each message: index, intended, dequeued and updated, in clock ticks. The intended stamp of a saturated run is 0. The stamps hold no message content, but those of a paced run repeat the spacing of the recorded timestamps, so the files stay out of the repository. The record holds their md5. The section on the release says which of them can be published.
 
 Every run ends with a check of the book. Its final state must hash to the same value as a replay of the same messages on one thread, or the run is refused. A slice in which no timed message changes the book is refused as well, since it most likely belongs to another stock.
+
+## The figures
+
+`scripts/check_results.py` computes every figure from the stamps. With `--write` it stores them in `results/<machine>/summary.json` and in the results table of the README. With `--check` it computes them again and fails when a stored figure, a record or a file of stamps does not agree, or when stamps are missing. It also fails when the runs of one setting differ in anything a repeat should keep, when the runs of one machine come from different builds, slices or states of the machine, and when a run came from a build that the driver refuses. A time outside the results table, in the README or in a document under `results/`, fails the check as well, because nothing would recompute it. That search finds digits before a unit from ns to seconds and nothing else. The table also gives the bounds of the clock offset, how much processor time other programs took during the runs, and the share of the runs in which each thread had its processor, since nothing keeps other programs off the machine.
+
+A percentile p of n messages is the value of rank ceil(n p) in sorted order. The interval, the range over runs and the maximum are reported as follows.
+
+1. **The interval within a run.** The 95 percent interval of a percentile runs between two ranks taken from the binomial distribution with n and p [4]. It assumes nothing about the shape of the distribution, which suits latencies with a long tail. It does assume that the messages are independent of each other.
+2. **The range over repeated runs.** Messages that wait behind the same slow one are not independent, so the interval within a run can be too narrow. Each setting therefore runs at least five times and six by default, and the table gives the middle, the lowest and the highest value. The middle is taken for each percentile on its own. If the runs are independent and alike, the range over k of them holds the median over all possible runs with a probability of 1 - 2^(1 - k), which is 93.8 percent for five and 96.9 percent for six.
+3. **The maximum** is one observation and has no interval.
+
+## The prediction
+
+The book thread takes one message at a time in order, so it is a queue with one server. Lindley's recursion [5] gives the response time of such a queue from the arrivals and the service times alone. A message starts when it has arrived and the one before it is done. `scripts/predict_response.py` applies it to the intended times and the measured service times. Nothing in it is fitted, and it was committed before any run on the recorded day.
+
+The service times come from the same run as the measured response times, so the prediction is no forecast. It says how much of the response time follows from the service times and the schedule alone. The recursion knows nothing of the parser, the handoff between the processors or the work of the book thread between two messages, so apart from the clock offset and the rounding of the stamps it cannot lie above the measurement. A delay in one of those parts also holds back every message that waits behind it, and the gap can therefore be far larger than the delay.
+
+For each run the summary says whether the predicted percentile lies below, inside or above the 95 percent interval of the measured one. The results table counts the runs where it lies inside.
+
+## The release
+
+The stamps of the open and the saturated runs can be published, because their schedule says nothing about the recorded day. `scripts/pack_samples.py` runs the check, packs these stamps, and computes the figures of these runs again from the packed files.
+
+The stamps of a paced run repeat the spacing of the Nasdaq timestamps. No terms that allow republishing those were found, so a release holds only the record and the summary statistics of a paced run. Lists of its service times and its predicted response times would give the spacing away too. Where the model has a message arrive before the one ahead of it is done, the time between the two arrivals is the service time of the later message minus the change in the predicted response time. The measured response times give the same up to the short work between two messages. Sorted lists hide less of the spacing the further a run falls behind, because the waits then tend to grow in the order of the messages.
+
+A reader of the release therefore cannot recompute the figures of the paced runs. `--check` fails when their stamps are missing. With `--allow-missing-paced` it takes their figures from `summary.json`, checks that the results table follows from them, and prints how many runs it did not recompute. A wrong figure of a paced run passes this form of the check when the table agrees with it, and so does a wrong interval, which the table does not show. Only the check with all stamps rules that out.
 
 ## What the stamps do not cover
 
@@ -64,9 +90,11 @@ The measurement has costs of its own, and none of them is subtracted. For each m
 
 ## Sources
 
-Read on December 23, 2026.
+Read on December 23, 2026, except the two papers, of which only the abstract of the first and the bibliographic record of the second were read.
 
 1. wrk2 README, https://github.com/giltene/wrk2
 2. Microsoft STL, `steady_clock` in `__msvc_chrono.hpp`, https://github.com/microsoft/STL/blob/main/stl/inc/__msvc_chrono.hpp
 3. Microsoft, Acquiring high resolution time stamps, https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps
-4. Microsoft, QueryThreadCycleTime, https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-querythreadcycletime
+4. C. Ialongo, Confidence interval for quantiles and percentiles, Biochemia Medica 29(1), 2019, https://doi.org/10.11613/bm.2019.010101
+5. D. V. Lindley, The theory of queues with a single server, Mathematical Proceedings of the Cambridge Philosophical Society 48(2), 1952, https://doi.org/10.1017/S0305004100027638
+6. Microsoft, QueryThreadCycleTime, https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-querythreadcycletime

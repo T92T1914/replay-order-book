@@ -1,0 +1,639 @@
+{
+  "level": 0.95,
+  "others_busy_fraction": {
+    "lowest": 0.031,
+    "highest": 0.058
+  },
+  "clock_offset_ns": {
+    "lowest": -4.5,
+    "highest": 7.0
+  },
+  "settings": {
+    "open": {
+      "runs": 5,
+      "service": {
+        "p50": {
+          "middle": 53.0,
+          "lowest": 51.5,
+          "highest": 55.5
+        },
+        "p99": {
+          "middle": 973.0,
+          "lowest": 935.0,
+          "highest": 1007.0
+        },
+        "p99.9": {
+          "middle": 1024.5,
+          "lowest": 991.5,
+          "highest": 1044.0
+        },
+        "max": {
+          "middle": 1024.5,
+          "lowest": 991.5,
+          "highest": 1044.0
+        }
+      },
+      "response": {
+        "p50": {
+          "middle": 4957.0,
+          "lowest": 4265.0,
+          "highest": 10971.0
+        },
+        "p99": {
+          "middle": 14676.0,
+          "lowest": 10043.5,
+          "highest": 17945.0
+        },
+        "p99.9": {
+          "middle": 14828.5,
+          "lowest": 10340.5,
+          "highest": 18225.5
+        },
+        "max": {
+          "middle": 14828.5,
+          "lowest": 10340.5,
+          "highest": 18225.5
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "middle": 2875.5,
+          "lowest": 1332.5,
+          "highest": 5357.0
+        },
+        "p99": {
+          "middle": 9098.5,
+          "lowest": 3612.5,
+          "highest": 12197.0
+        },
+        "p99.9": {
+          "middle": 9317.0,
+          "lowest": 3879.0,
+          "highest": 12557.5
+        },
+        "max": {
+          "middle": 9317.0,
+          "lowest": 3879.0,
+          "highest": 12557.5
+        }
+      },
+      "runs_with_prediction_inside_interval": {
+        "p50": 0,
+        "p99": 0,
+        "p99.9": 0
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 1.0,
+          "highest": 1.0
+        },
+        "book": {
+          "lowest": 0.98996,
+          "highest": 0.99796
+        }
+      }
+    },
+    "saturated": {
+      "runs": 5,
+      "service": {
+        "p50": {
+          "middle": 54.5,
+          "lowest": 54.0,
+          "highest": 56.5
+        },
+        "p99": {
+          "middle": 950.0,
+          "lowest": 933.5,
+          "highest": 1003.0
+        },
+        "p99.9": {
+          "middle": 1040.0,
+          "lowest": 1006.0,
+          "highest": 1041.0
+        },
+        "max": {
+          "middle": 1040.0,
+          "lowest": 1006.0,
+          "highest": 1041.0
+        }
+      },
+      "messages_per_second": {
+        "middle": 5385682,
+        "lowest": 5338245,
+        "highest": 5679519
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 1.0,
+          "highest": 1.0
+        },
+        "book": {
+          "lowest": 0.98996,
+          "highest": 0.99796
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "run": "open-r1",
+      "record_md5": "9500a7f7e7bf11bcc7fa36a80f519e4f",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 53.0,
+          "low_ns": 51.0,
+          "high_ns": 57.0
+        },
+        "p99": {
+          "ns": 935.0,
+          "low_ns": 915.0,
+          "high_ns": 991.5
+        },
+        "p99.9": {
+          "ns": 991.5,
+          "low_ns": 950.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 991.5
+        },
+        "sum_ticks": 128616
+      },
+      "response": {
+        "p50": {
+          "ns": 4265.0,
+          "low_ns": 3592.5,
+          "high_ns": 6238.0
+        },
+        "p99": {
+          "ns": 14676.0,
+          "low_ns": 14510.5,
+          "high_ns": 14828.5
+        },
+        "p99.9": {
+          "ns": 14828.5,
+          "low_ns": 14750.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 14828.5
+        },
+        "sum_ticks": 4944014
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 2446.0,
+          "low_ns": 2061.5,
+          "high_ns": 3837.0
+        },
+        "p99": {
+          "ns": 9426.5,
+          "low_ns": 9324.5,
+          "high_ns": 9509.5
+        },
+        "p99.9": {
+          "ns": 9509.5,
+          "low_ns": 9430.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 9509.5
+        },
+        "sum_ticks": 2938702
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-r2",
+      "record_md5": "cc23d5e365ff6cd8c5a8ce3d88bfc53a",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 55.5,
+          "low_ns": 52.5,
+          "high_ns": 58.5
+        },
+        "p99": {
+          "ns": 1007.0,
+          "low_ns": 936.0,
+          "high_ns": 1035.0
+        },
+        "p99.9": {
+          "ns": 1035.0,
+          "low_ns": 1016.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1035.0
+        },
+        "sum_ticks": 132267
+      },
+      "response": {
+        "p50": {
+          "ns": 10971.0,
+          "low_ns": 10408.0,
+          "high_ns": 11227.0
+        },
+        "p99": {
+          "ns": 13999.0,
+          "low_ns": 13812.0,
+          "high_ns": 14506.0
+        },
+        "p99.9": {
+          "ns": 14506.0,
+          "low_ns": 14166.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 14506.0
+        },
+        "sum_ticks": 7221912
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 5357.0,
+          "low_ns": 5124.0,
+          "high_ns": 5598.0
+        },
+        "p99": {
+          "ns": 9098.5,
+          "low_ns": 9004.5,
+          "high_ns": 9317.0
+        },
+        "p99.9": {
+          "ns": 9317.0,
+          "low_ns": 9189.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 9317.0
+        },
+        "sum_ticks": 4061672
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-r3",
+      "record_md5": "fe902e292fa44794702283b570ad127c",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 51.5,
+          "low_ns": 51.0,
+          "high_ns": 54.5
+        },
+        "p99": {
+          "ns": 969.0,
+          "low_ns": 937.0,
+          "high_ns": 1024.5
+        },
+        "p99.9": {
+          "ns": 1024.5,
+          "low_ns": 983.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1024.5
+        },
+        "sum_ticks": 122953
+      },
+      "response": {
+        "p50": {
+          "ns": 4553.0,
+          "low_ns": 3287.0,
+          "high_ns": 5377.5
+        },
+        "p99": {
+          "ns": 10043.5,
+          "low_ns": 9965.5,
+          "high_ns": 10340.5
+        },
+        "p99.9": {
+          "ns": 10340.5,
+          "low_ns": 10191.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 10340.5
+        },
+        "sum_ticks": 3609140
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 1332.5,
+          "low_ns": 1235.5,
+          "high_ns": 1440.5
+        },
+        "p99": {
+          "ns": 3612.5,
+          "low_ns": 3530.0,
+          "high_ns": 3879.0
+        },
+        "p99.9": {
+          "ns": 3879.0,
+          "low_ns": 3679.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 3879.0
+        },
+        "sum_ticks": 1158001
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-r4",
+      "record_md5": "7a54f4fa4206eb624d532d3a2a01e318",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 54.0,
+          "low_ns": 51.0,
+          "high_ns": 58.5
+        },
+        "p99": {
+          "ns": 978.0,
+          "low_ns": 854.0,
+          "high_ns": 1020.5
+        },
+        "p99.9": {
+          "ns": 1020.5,
+          "low_ns": 996.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1020.5
+        },
+        "sum_ticks": 132219
+      },
+      "response": {
+        "p50": {
+          "ns": 5613.5,
+          "low_ns": 5331.0,
+          "high_ns": 7549.0
+        },
+        "p99": {
+          "ns": 14958.0,
+          "low_ns": 14860.0,
+          "high_ns": 15116.5
+        },
+        "p99.9": {
+          "ns": 15116.5,
+          "low_ns": 15005.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 15116.5
+        },
+        "sum_ticks": 5453057
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 2875.5,
+          "low_ns": 2685.5,
+          "high_ns": 3093.5
+        },
+        "p99": {
+          "ns": 7524.0,
+          "low_ns": 7327.5,
+          "high_ns": 7624.0
+        },
+        "p99.9": {
+          "ns": 7624.0,
+          "low_ns": 7553.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 7624.0
+        },
+        "sum_ticks": 2530405
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-r5",
+      "record_md5": "d14f42d04931e44f4d6162bcf17620a6",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 52.5,
+          "low_ns": 50.5,
+          "high_ns": 56.5
+        },
+        "p99": {
+          "ns": 973.0,
+          "low_ns": 885.5,
+          "high_ns": 1044.0
+        },
+        "p99.9": {
+          "ns": 1044.0,
+          "low_ns": 984.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1044.0
+        },
+        "sum_ticks": 136912
+      },
+      "response": {
+        "p50": {
+          "ns": 4957.0,
+          "low_ns": 4001.0,
+          "high_ns": 7040.0
+        },
+        "p99": {
+          "ns": 17945.0,
+          "low_ns": 17738.5,
+          "high_ns": 18225.5
+        },
+        "p99.9": {
+          "ns": 18225.5,
+          "low_ns": 18066.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 18225.5
+        },
+        "sum_ticks": 5784463
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 2977.5,
+          "low_ns": 2491.0,
+          "high_ns": 4532.0
+        },
+        "p99": {
+          "ns": 12197.0,
+          "low_ns": 11897.5,
+          "high_ns": 12557.5
+        },
+        "p99.9": {
+          "ns": 12557.5,
+          "low_ns": 12358.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 12557.5
+        },
+        "sum_ticks": 3827932
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "saturated-r1",
+      "record_md5": "02a59baccbc9bba49548c62a931727e4",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 56.5,
+          "low_ns": 53.0,
+          "high_ns": 66.0
+        },
+        "p99": {
+          "ns": 933.5,
+          "low_ns": 857.0,
+          "high_ns": 1006.0
+        },
+        "p99.9": {
+          "ns": 1006.0,
+          "low_ns": 954.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1006.0
+        },
+        "sum_ticks": 133250
+      },
+      "messages_per_second": 5361571
+    },
+    {
+      "run": "saturated-r2",
+      "record_md5": "bdc3354037d0f4c752268e6bb33b7e55",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 54.0,
+          "low_ns": 52.0,
+          "high_ns": 59.5
+        },
+        "p99": {
+          "ns": 949.0,
+          "low_ns": 911.0,
+          "high_ns": 1040.0
+        },
+        "p99.9": {
+          "ns": 1040.0,
+          "low_ns": 995.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1040.0
+        },
+        "sum_ticks": 133902
+      },
+      "messages_per_second": 5338245
+    },
+    {
+      "run": "saturated-r3",
+      "record_md5": "1628b9336553903c7a19630fd8212304",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 55.0,
+          "low_ns": 52.0,
+          "high_ns": 59.0
+        },
+        "p99": {
+          "ns": 1003.0,
+          "low_ns": 897.5,
+          "high_ns": 1040.0
+        },
+        "p99.9": {
+          "ns": 1040.0,
+          "low_ns": 1019.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1040.0
+        },
+        "sum_ticks": 124897
+      },
+      "messages_per_second": 5679519
+    },
+    {
+      "run": "saturated-r4",
+      "record_md5": "2cf40caa758fa958d5c0baaa12874d06",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 54.5,
+          "low_ns": 51.0,
+          "high_ns": 64.0
+        },
+        "p99": {
+          "ns": 950.0,
+          "low_ns": 843.5,
+          "high_ns": 1041.0
+        },
+        "p99.9": {
+          "ns": 1041.0,
+          "low_ns": 1006.0,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1041.0
+        },
+        "sum_ticks": 130936
+      },
+      "messages_per_second": 5446030
+    },
+    {
+      "run": "saturated-r5",
+      "record_md5": "e9be474b4c2c096e18e023320aa2d094",
+      "messages": 400,
+      "service": {
+        "p50": {
+          "ns": 54.0,
+          "low_ns": 51.5,
+          "high_ns": 59.0
+        },
+        "p99": {
+          "ns": 973.5,
+          "low_ns": 923.0,
+          "high_ns": 1040.5
+        },
+        "p99.9": {
+          "ns": 1040.5,
+          "low_ns": 982.5,
+          "high_ns": null
+        },
+        "max": {
+          "ns": 1040.5
+        },
+        "sum_ticks": 132582
+      },
+      "messages_per_second": 5385682
+    }
+  ]
+}

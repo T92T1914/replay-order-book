@@ -1,0 +1,16 @@
+{
+  "run": "open-r3",
+  "mode": "open",
+  "git_revision": "0000000000000000000000000000000000000000",
+  "uncommitted_changes": false,
+  "build_type": "Release",
+  "others_busy_fraction": 0.031,
+  "clock_offset_low_ticks": -9,
+  "clock_offset_high_ticks": 14,
+  "handler_on_cpu_fraction": 1.0,
+  "book_on_cpu_fraction": 0.99396,
+  "messages": 400,
+  "ticks_per_ns": 2.0,
+  "samples_file": "open-r3.bin",
+  "samples_md5": "b1b4fb44fedf488fcb81e7d5b9352bc7"
+}

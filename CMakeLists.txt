@@ -115,6 +115,7 @@ target_compile_definitions(latency PRIVATE
 find_package(Python3 COMPONENTS Interpreter)
 if(BUILD_TESTING AND Python3_FOUND)
   add_test(NAME fetch_itch COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_fetch_itch.py)
+  add_test(NAME check_results COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_check_results.py)
 endif()
 
 # The command line tools run on a synthetic slice, because no Nasdaq data is stored here.
