@@ -193,12 +193,15 @@ ClockPair read_pair() {
 }
 
 // The share of the time since `before` in which this thread had its processor. The rest
-// went to other programs and to interrupts.
+// went to other programs and to interrupts. A share above 1 by more than the readings can
+// explain means that the two clocks do not count in one unit here, so nothing is reported.
 std::optional<double> on_cpu_since(const std::optional<rob::ThreadTime>& before) {
     const std::optional<rob::ThreadTime> now = rob::thread_time();
     if (!before || !now || now->elapsed <= before->elapsed) return std::nullopt;
-    return std::min(1.0, static_cast<double>(now->own - before->own) /
-                             static_cast<double>(now->elapsed - before->elapsed));
+    const double share =
+        static_cast<double>(now->own - before->own) / static_cast<double>(now->elapsed - before->elapsed);
+    if (share > 1.01) return std::nullopt;
+    return std::min(1.0, share);
 }
 
 template <typename Clock>
