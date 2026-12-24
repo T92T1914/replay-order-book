@@ -27,6 +27,7 @@ SAMPLE = pathlib.Path(__file__).resolve().parent.parent / "tests" / "data" / "la
 MACHINE = "simulated"
 MESSAGES = 400
 BUSY = {"open": 0.031, "saturated": 0.058}
+SHARES = {"clock_offset_low_ticks": -9, "clock_offset_high_ticks": 14, "handler_on_cpu_fraction": 1.0}
 BUILD = {"git_revision": "0" * 40, "uncommitted_changes": False, "build_type": "Release"}
 
 
@@ -53,7 +54,8 @@ def make_sample(folder):
                 taken = max(due, free) + 40
                 free = taken + 100 + int(rng.random() ** 8 * 2000)
                 stamps += [i, due, taken, free]
-            write_run(folder, f"{mode}-r{repeat}", {"mode": mode, **BUILD, "others_busy_fraction": BUSY[mode]}, stamps)
+            write_run(folder, f"{mode}-r{repeat}", {"mode": mode, **BUILD, "others_busy_fraction": BUSY[mode], **SHARES,
+                                                    "book_on_cpu_fraction": round(0.99996 - 0.002 * repeat, 5)}, stamps)
     (folder / "README.md").write_text(f"The numbers below are simulated. Nothing was timed.\n\n{check_results.BEGIN}\n"
                                       f"{check_results.END}\n", encoding="utf-8", newline="\n")
     run_check("--write", folder)
@@ -174,6 +176,21 @@ class CheckTest(unittest.TestCase):
         self.edit_record("open-r1", others_busy_fraction=None)
         self.assertEqual(run_check("--write", self.folder)[0], 0)
         self.assertIn("do not say how busy", (self.folder / "README.md").read_text(encoding="utf-8"))
+
+    def test_what_a_reader_has_to_know_of_the_threads(self):
+        text = (SAMPLE / "README.md").read_text(encoding="utf-8")
+        self.assertIn("between -4.5 and 7.0 nanoseconds ahead of the handler's", text)
+        # The share is rounded down, so 99.796 percent never reads as more than it is.
+        self.assertIn("| `open` | 100.00 to 100.00 | 98.99 to 99.79 |", text)
+        self.edit_record("open-r1", book_on_cpu_fraction=0.5)
+        self.assert_refused("summary.json does not hold the figures")
+        self.assertEqual(run_check("--write", self.folder)[0], 0)
+        self.assertIn("| `open` | 100.00 to 100.00 | 50.00 to 99.59 |",
+                      (self.folder / "README.md").read_text(encoding="utf-8"))
+        self.edit_record("open-r1", book_on_cpu_fraction=None)
+        self.assertEqual(run_check("--write", self.folder)[0], 0)
+        self.assertIn("| `open` | 100.00 to 100.00 | not recorded |",
+                      (self.folder / "README.md").read_text(encoding="utf-8"))
 
     def test_stamps_in_a_folder_of_the_machine(self):
         (self.folder / "samples").rename(self.folder / MACHINE)

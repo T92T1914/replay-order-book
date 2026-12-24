@@ -4,6 +4,10 @@
     "lowest": 0.031,
     "highest": 0.058
   },
+  "clock_offset_ns": {
+    "lowest": -4.5,
+    "highest": 7.0
+  },
   "settings": {
     "open": {
       "runs": 5,
@@ -77,6 +81,16 @@
         "p50": 0,
         "p99": 0,
         "p99.9": 0
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 1.0,
+          "highest": 1.0
+        },
+        "book": {
+          "lowest": 0.98996,
+          "highest": 0.99796
+        }
       }
     },
     "saturated": {
@@ -107,13 +121,23 @@
         "middle": 5385682,
         "lowest": 5338245,
         "highest": 5679519
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 1.0,
+          "highest": 1.0
+        },
+        "book": {
+          "lowest": 0.98996,
+          "highest": 0.99796
+        }
       }
     }
   },
   "runs": [
     {
       "run": "open-r1",
-      "record_md5": "508f5fc8253e6bae47e9b4b3f0e26ad0",
+      "record_md5": "9500a7f7e7bf11bcc7fa36a80f519e4f",
       "messages": 400,
       "service": {
         "p50": {
@@ -186,7 +210,7 @@
     },
     {
       "run": "open-r2",
-      "record_md5": "96a97cb2d9a8fcdeae5962eec1e3bfc1",
+      "record_md5": "cc23d5e365ff6cd8c5a8ce3d88bfc53a",
       "messages": 400,
       "service": {
         "p50": {
@@ -259,7 +283,7 @@
     },
     {
       "run": "open-r3",
-      "record_md5": "9cb02fa2e455b834fdf0596b13ca1ac7",
+      "record_md5": "fe902e292fa44794702283b570ad127c",
       "messages": 400,
       "service": {
         "p50": {
@@ -332,7 +356,7 @@
     },
     {
       "run": "open-r4",
-      "record_md5": "d877d2889d646fcc25cda6a099980c1c",
+      "record_md5": "7a54f4fa4206eb624d532d3a2a01e318",
       "messages": 400,
       "service": {
         "p50": {
@@ -405,7 +429,7 @@
     },
     {
       "run": "open-r5",
-      "record_md5": "905a1d20e3590fa97f5d7370008aae45",
+      "record_md5": "d14f42d04931e44f4d6162bcf17620a6",
       "messages": 400,
       "service": {
         "p50": {
@@ -478,7 +502,7 @@
     },
     {
       "run": "saturated-r1",
-      "record_md5": "3ac02d98fbd3bdc8aaf3993a79b3b56e",
+      "record_md5": "02a59baccbc9bba49548c62a931727e4",
       "messages": 400,
       "service": {
         "p50": {
@@ -505,7 +529,7 @@
     },
     {
       "run": "saturated-r2",
-      "record_md5": "cd7144e4b4bb93d9631026ea40fc3754",
+      "record_md5": "bdc3354037d0f4c752268e6bb33b7e55",
       "messages": 400,
       "service": {
         "p50": {
@@ -532,7 +556,7 @@
     },
     {
       "run": "saturated-r3",
-      "record_md5": "5bdd916aa1946be37629a437c8e8a257",
+      "record_md5": "1628b9336553903c7a19630fd8212304",
       "messages": 400,
       "service": {
         "p50": {
@@ -559,7 +583,7 @@
     },
     {
       "run": "saturated-r4",
-      "record_md5": "a1669d5da960a35e74242940c63296cb",
+      "record_md5": "2cf40caa758fa958d5c0baaa12874d06",
       "messages": 400,
       "service": {
         "p50": {
@@ -586,7 +610,7 @@
     },
     {
       "run": "saturated-r5",
-      "record_md5": "79ced8cbb635ddb40a4c260027830cb6",
+      "record_md5": "e9be474b4c2c096e18e023320aa2d094",
       "messages": 400,
       "service": {
         "p50": {

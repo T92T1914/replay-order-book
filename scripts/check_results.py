@@ -55,7 +55,8 @@ TIME_IN_PROSE = re.compile(r"\d[\s*_`-]*(?:[nu\u00b5\u03bcm]|nano|micro|milli)?s
 # has to be equal, or the runs did not repeat the same thing.
 VARIES = {"run", "started_utc", "samples_file", "samples_md5", "pushes_blocked", "ticks_per_ns",
           "schedule_ticks_per_ns", "clock_step_ticks", "clock_rounding_ticks", "timer_overhead_min_ticks",
-          "timer_overhead_median_ticks", "clock_offset_low_ticks", "clock_offset_high_ticks", "others_busy_fraction"}
+          "timer_overhead_median_ticks", "clock_offset_low_ticks", "clock_offset_high_ticks", "others_busy_fraction",
+          "handler_on_cpu_fraction", "book_on_cpu_fraction"}
 # What all runs in the folder of one machine have in common, or one table would mix builds,
 # slices or states of the machine.
 SHARED = ("git_revision", "compiler", "build_type", "build_flags", "cpu", "operating_system", "power_state",
@@ -247,6 +248,20 @@ def group_by_setting(records):
     return {name: [group[k]["run"] for k in sorted(group)] for name, group in groups.items()}
 
 
+def span(values):
+    """The lowest and the highest value, or None when a record lacks it."""
+    return None if None in values else {"lowest": min(values), "highest": max(values)}
+
+
+def clock_offset(records):
+    """How far the clocks of the two processors may lie apart, in ns, over all runs with a response time."""
+    scheduled = [r for r in records if r["mode"] != "saturated"]
+    if not scheduled or any(f"clock_offset_{end}_ticks" not in r for r in scheduled for end in ("low", "high")):
+        return None
+    return {"lowest": round(min(r["clock_offset_low_ticks"] / r["ticks_per_ns"] for r in scheduled), 1),
+            "highest": round(max(r["clock_offset_high_ticks"] / r["ticks_per_ns"] for r in scheduled), 1)}
+
+
 def combine(runs):
     """The middle and the range of each figure over the repeated runs of one setting.
 
@@ -312,11 +327,24 @@ def summarize_machine(folder, samples, jobs, allow_missing_paced=False):
     by_name = {run["run"]: run for run in computed + [stored_figures(folder, record) for record in stored]}
     runs = [by_name[record["run"]] for record in records]
     settings = {name: combine([by_name[run] for run in members]) for name, members in groups.items()}
-    # Nothing keeps other programs off the machine, so the table says how busy they were.
-    busy = [record.get("others_busy_fraction") for record in records]
-    others = None if None in busy else {"lowest": min(busy), "highest": max(busy)}
-    summary = {"level": LEVEL, "others_busy_fraction": others, "settings": settings, "runs": runs}
+    # Nothing keeps other programs off the machine, so the table says how busy they were
+    # and how much of its processor each of the two threads got.
+    by_run = {record["run"]: record for record in records}
+    for name, members in groups.items():
+        settings[name]["on_cpu_fraction"] = {
+            thread: span([by_run[run].get(f"{thread}_on_cpu_fraction") for run in members])
+            for thread in ("handler", "book")}
+    summary = {"level": LEVEL, "others_busy_fraction": span([r.get("others_busy_fraction") for r in records]),
+               "clock_offset_ns": clock_offset(records), "settings": settings, "runs": runs}
     return summary, [record["run"] for record in stored]
+
+
+def percent(share):
+    """A range of shares in percent, rounded down so that 100 means all of the run."""
+    if share is None:
+        return "not recorded"
+    low, high = (math.floor(share[end] * 10000) / 100 for end in ("lowest", "highest"))
+    return f"{low:.2f} to {high:.2f}"
 
 
 def results_table(summaries):
@@ -350,6 +378,17 @@ def results_table(summaries):
         lines += ["", "The records do not say how busy other programs kept the machine." if busy is None else
                   f"Other programs used {100 * busy['lowest']:.0f} to {100 * busy['highest']:.0f} percent of the "
                   "machine's processor time during a run."]
+        offset = summary["clock_offset_ns"]
+        if offset is not None:
+            lines += ["", f"The clock of the book thread's processor ran between {offset['lowest']:,.1f} and "
+                      f"{offset['highest']:,.1f} nanoseconds ahead of the handler's. Every response time is uncertain "
+                      "by that much."]
+        lines += ["", "While another program or an interrupt had the processor of a thread, messages waited. The next "
+                  "table gives the percentage of a run in which each thread had its processor, for the lowest and the "
+                  "highest run.", "", "| Setting | Handler thread | Book thread |", "| --- | --- | --- |"]
+        for setting, figures in summary["settings"].items():
+            shares = figures["on_cpu_fraction"]
+            lines.append(f"| `{setting}` | {percent(shares['handler'])} | {percent(shares['book'])} |")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 

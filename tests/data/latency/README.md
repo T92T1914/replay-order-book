@@ -14,4 +14,13 @@ Times on `simulated` in nanoseconds. Each cell holds the middle of the repeated 
 `saturated` took 5,385,682 (5,338,245 to 5,679,519) messages a second.
 
 Other programs used 3 to 6 percent of the machine's processor time during a run.
+
+The clock of the book thread's processor ran between -4.5 and 7.0 nanoseconds ahead of the handler's. Every response time is uncertain by that much.
+
+While another program or an interrupt had the processor of a thread, messages waited. The next table gives the percentage of a run in which each thread had its processor, for the lowest and the highest run.
+
+| Setting | Handler thread | Book thread |
+| --- | --- | --- |
+| `open` | 100.00 to 100.00 | 98.99 to 99.79 |
+| `saturated` | 100.00 to 100.00 | 98.99 to 99.79 |
 <!-- results table end -->
