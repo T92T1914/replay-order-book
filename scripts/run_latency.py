@@ -2,10 +2,14 @@
 
 Each run writes two files. The raw stamps go to <samples>/<machine>/<run>.bin and stay out of
 the repository. The record goes to <results>/<machine>/<run>.json. It holds what the
-harness reports, the state of the machine and the md5 of the slice and of the stamps.
-It holds no percentile of service or response time.
+harness reports, the state of the machine, the name and the date of the Nasdaq file, and the
+md5 of the slice and of the stamps. It holds no percentile of service or response time and no
+Nasdaq timestamp.
 
-    python scripts/run_latency.py --harness build/latency --slice AAPL.itch --locate 13
+The name and the date come from the record scripts/fetch_itch.py writes beside a slice. A
+slice without that record is refused.
+
+    python scripts/run_latency.py --harness build/latency --slice data/AAPL.01302020.itch --locate 13
         --machine ryzen-7800x3d-windows --samples data/samples --handler-cpu 2 --book-cpu 4
         --plan open:100000 paced:1:09:30:00:09:31:00 saturated
 
@@ -28,6 +32,20 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLOCK = r"(\d\d):(\d\d):(\d\d)"
+# Every field a record may hold. Records are published, so a harness that reports anything
+# else is refused. Older builds report the Nasdaq timestamps of the first and last message.
+FIELDS = frozenset("""
+    run started_utc operating_system power_state isolated_cpus process_priority allocator
+    source_file source_date slice slice_md5 stock_locate messages first_message last_message
+    mode rate_per_second speedup queue_capacity element_bytes pushes_blocked
+    applied ignored rejected final_book_hash one_thread_book_hash
+    clock ticks_per_ns schedule_ticks_per_ns clock_step_ticks clock_rounding_ticks
+    timer_overhead_min_ticks timer_overhead_median_ticks clock_offset_low_ticks clock_offset_high_ticks
+    handler_cpu book_cpu handler_core_cpus book_core_cpus same_physical_core
+    others_busy_fraction handler_on_cpu_fraction book_on_cpu_fraction
+    cpu git_revision uncommitted_changes compiler build_type build_flags
+    samples_file samples_md5
+""".split())
 
 
 def nanoseconds(hours, minutes, seconds):
@@ -60,6 +78,22 @@ def md5_of(path):
         for block in iter(lambda: f.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def source_of(path, locate):
+    """The Nasdaq file a slice was cut from and the day it holds.
+
+    Both come from the record beside the slice. The Nasdaq directory names a file by its
+    day, such as 01302020.NASDAQ_ITCH50.gz.
+    """
+    cut = json.loads(path.with_name(path.name + ".json").read_text(encoding="utf-8"))
+    if cut["slice"] != path.name or cut["stock_locate"] != locate:
+        raise ValueError(f"it describes {cut['slice']} with the stock locate code {cut['stock_locate']}")
+    match = re.fullmatch(r"(\d\d)(\d\d)(\d{4})\..+", cut["file"])
+    if not match:
+        raise ValueError(f"the file name {cut['file']!r} does not begin with a day")
+    day = datetime.date(int(match[3]), int(match[1]), int(match[2]))
+    return {"source_file": cut["file"], "source_date": day.isoformat()}
 
 
 def output_of(*command):
@@ -170,6 +204,10 @@ def main(argv=None):
     refusal = refusal_of(build)
     if refusal and not args.any_build:
         parser.error(refusal)
+    try:
+        source = source_of(args.slice, args.locate)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.error(f"the record beside the slice does not say which Nasdaq file it was cut from: {error}")
     setting = f"{args.clock}-q{args.capacity}-cpu{args.handler_cpu}-{args.book_cpu}"
     runs = [(f"{name}-{setting}-r{repeat}", options)
             for repeat in range(1, args.repeat + 1) for name, options in plan]
@@ -185,6 +223,7 @@ def main(argv=None):
         "isolated_cpus": isolated_cpus(),
         "process_priority": process_priority(),
         "allocator": "default operator new of the C++ runtime",
+        **source,
         "slice": args.slice.name,
         "slice_md5": md5_of(args.slice),
     }
@@ -214,6 +253,10 @@ def main(argv=None):
         samples = samples_folder / f"{run}.bin"
         started = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         record = {"run": run, "started_utc": started, **common, **run_one(args.harness, fixed + options, samples)}
+        unknown = sorted(record.keys() - FIELDS)
+        if unknown:
+            samples.unlink()
+            sys.exit(f"{run} is not recorded, because this harness reports {' and '.join(unknown)}")
         record["samples_file"] = samples.name
         record["samples_md5"] = md5_of(samples)
         path = results / f"{run}.json"

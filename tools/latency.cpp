@@ -477,9 +477,10 @@ int main(int argc, char** argv) {
     if (o.mode == "paced") r.value("speedup", o.speedup);
     r.value("stock_locate", o.locate);
     r.value("messages", timed.size());
-    r.value("messages_before_window", before.size());
-    r.value("first_timestamp_ns", timed.front().timestamp_ns);
-    r.value("last_timestamp_ns", timed.back().timestamp_ns);
+    // Counted from 1 in the slice. The record names its messages by number, because it is
+    // published and no terms that allow republishing the Nasdaq timestamps were found.
+    r.value("first_message", before.size() + 1);
+    r.value("last_message", frames.size());
     r.value("queue_capacity", o.capacity);
     r.value("element_bytes", sizeof(Element));
     r.value("pushes_blocked", run.pushes_blocked);

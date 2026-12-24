@@ -29,6 +29,8 @@ MESSAGES = 400
 BUSY = {"open": 0.031, "saturated": 0.058}
 SHARES = {"clock_offset_low_ticks": -9, "clock_offset_high_ticks": 14, "handler_on_cpu_fraction": 1.0}
 BUILD = {"git_revision": "0" * 40, "uncommitted_changes": False, "build_type": "Release"}
+SOURCE = {"source_file": "simulated", "source_date": "simulated", "slice": "simulated", "slice_md5": "0" * 32,
+          "stock_locate": 1, "first_message": 1, "last_message": MESSAGES}
 
 
 def write_run(folder, run, record, stamps):
@@ -38,7 +40,7 @@ def write_run(folder, run, record, stamps):
     (folder / "samples").mkdir(parents=True, exist_ok=True)
     (folder / "results" / MACHINE).mkdir(parents=True, exist_ok=True)
     (folder / "samples" / f"{run}.bin").write_bytes(data.tobytes())
-    record = {"run": run, **record, "messages": len(stamps) // 4, "ticks_per_ns": 2.0,
+    record = {"run": run, **record, **SOURCE, "messages": len(stamps) // 4, "ticks_per_ns": 2.0,
               "samples_file": f"{run}.bin", "samples_md5": hashlib.md5(data.tobytes()).hexdigest()}
     (folder / "results" / MACHINE / f"{run}.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8",
                                                              newline="\n")
@@ -171,6 +173,26 @@ class CheckTest(unittest.TestCase):
             self.edit_record(f"open-r{repeat}", git_revision="1" * 40)
         self.assert_refused("differ in git_revision")
 
+    def test_a_field_that_no_record_may_hold(self):
+        for field in ("first_timestamp_ns", "note"):
+            self.edit_record("open-r3", **{field: 34200000000677})
+            self.assert_refused(f"open-r3 holds {field}, which no record may hold")
+            shutil.copy(SAMPLE / "results" / MACHINE / "open-r3.json", self.folder / "results" / MACHINE)
+        self.assertEqual(run_check("--check", self.folder), (0, ""))
+
+    def test_a_record_that_does_not_name_its_messages(self):
+        for field in SOURCE:
+            self.edit_every_record(**SOURCE)
+            self.edit_every_record(**{field: None})
+            self.assert_refused(f"does not hold {field}")
+        self.edit_every_record(**{**SOURCE, "last_message": MESSAGES + 1})
+        self.assert_refused("does not hold as many messages as it names")
+
+    def test_settings_of_different_days(self):
+        for repeat in range(1, 6):
+            self.edit_record(f"open-r{repeat}", source_date="2019-12-30")
+        self.assert_refused("differ in source_date")
+
     def test_busy_programs_are_reported(self):
         self.assertIn("Other programs used 3 to 6 percent", (SAMPLE / "README.md").read_text(encoding="utf-8"))
         self.edit_record("open-r1", others_busy_fraction=None)
@@ -288,6 +310,12 @@ class PackTest(unittest.TestCase):
                                   (self.folder / "samples" / f"{mode}-r{k}.bin").read_bytes()
                                   for mode in ("open", "saturated") for k in range(1, 6)})
 
+    def test_the_summary_holds_no_sum_of_a_paced_run(self):
+        runs = json.loads(self.summary.read_text(encoding="utf-8"))["runs"]
+        with_sums = {run["run"].split("-")[0] for run in runs for kind in ("service", "response", "predicted_response")
+                     if "sum_ticks" in run.get(kind, {})}
+        self.assertEqual(with_sums, {"open", "saturated"})
+
     def test_missing_paced_stamps_need_the_option(self):
         self.assertEqual(self.pack()[0], 0)
         self.assert_release_refused("are missing")
@@ -316,6 +344,11 @@ class PackTest(unittest.TestCase):
                                (lambda s: s["runs"][run]["prediction_against_interval"].update(p50="none"), no_fit),
                                (lambda s: s["runs"][run].update(messages=MESSAGES + 1), no_fit),
                                (lambda s: s["runs"][run].pop("service"), no_fit),
+                               (lambda s: s["runs"][run].update(first_timestamp_ns=1), no_fit),
+                               (lambda s: s["runs"][run]["service"].update(sum_ticks=1), no_fit),
+                               (lambda s: s["runs"][run]["service"]["p50"].update(times=[1, 2]), no_fit),
+                               (lambda s: s["runs"][run]["service"]["p50"].update(low_ns=[1, 2]), no_fit),
+                               (lambda s: s["runs"][run]["service"].update(p50=[1, 2]), no_fit),
                                (lambda s: s["runs"][run]["response"]["max"].update(ns=1e9), no_figure),
                                (lambda s: s["settings"]["paced"]["service"]["p50"].update(middle=1.0), no_figure)):
             summary = json.loads(json.dumps(good))
