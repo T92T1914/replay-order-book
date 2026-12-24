@@ -24,6 +24,8 @@ function(rob_warnings target)
   endif()
 endfunction()
 
+find_package(Threads REQUIRED)
+
 add_library(rob_itch INTERFACE)
 target_include_directories(rob_itch INTERFACE include)
 
@@ -41,7 +43,6 @@ if(BUILD_TESTING)
   rob_warnings(book_test)
   add_test(NAME books COMMAND book_test)
 
-  find_package(Threads REQUIRED)
   add_executable(spsc_queue_test tests/spsc_queue_test.cpp)
   target_link_libraries(spsc_queue_test PRIVATE rob_itch)
   rob_warnings(spsc_queue_test)
@@ -91,10 +92,49 @@ if(BUILD_TESTING)
 endif()
 
 add_executable(replay_compare tools/replay_compare.cpp)
-target_link_libraries(replay_compare PRIVATE rob_itch)
+target_link_libraries(replay_compare PRIVATE rob_itch Threads::Threads)
 rob_warnings(replay_compare)
+
+# The harness writes the commit and the flags it was built from into the record of
+# every run. The commit is read at every build.
+add_custom_target(rob_revision
+  COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}
+    -DHEADER=${CMAKE_CURRENT_BINARY_DIR}/revision/rob_revision.hpp
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/revision.cmake
+  BYPRODUCTS ${CMAKE_CURRENT_BINARY_DIR}/revision/rob_revision.hpp
+  VERBATIM)
+add_executable(latency tools/latency.cpp)
+target_link_libraries(latency PRIVATE rob_itch Threads::Threads)
+rob_warnings(latency)
+add_dependencies(latency rob_revision)
+target_include_directories(latency PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/revision)
+target_compile_definitions(latency PRIVATE
+  "ROB_BUILD_TYPE=\"$<CONFIG>\""
+  "ROB_BUILD_FLAGS=\"${CMAKE_CXX_FLAGS} $<$<CONFIG:Debug>:${CMAKE_CXX_FLAGS_DEBUG}>$<$<CONFIG:Release>:${CMAKE_CXX_FLAGS_RELEASE}>$<$<CONFIG:RelWithDebInfo>:${CMAKE_CXX_FLAGS_RELWITHDEBINFO}>$<$<CONFIG:MinSizeRel>:${CMAKE_CXX_FLAGS_MINSIZEREL}> $<JOIN:$<TARGET_PROPERTY:latency,COMPILE_OPTIONS>, > C++20\"")
 
 find_package(Python3 COMPONENTS Interpreter)
 if(BUILD_TESTING AND Python3_FOUND)
   add_test(NAME fetch_itch COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_fetch_itch.py)
+endif()
+
+# The command line tools run on a synthetic slice, because no Nasdaq data is stored here.
+if(BUILD_TESTING)
+  add_executable(replay_test tests/replay_test.cpp)
+  target_link_libraries(replay_test PRIVATE rob_itch Threads::Threads)
+  rob_warnings(replay_test)
+  add_test(NAME replay COMMAND replay_test)
+
+  add_executable(write_synthetic_slice tests/write_synthetic_slice.cpp)
+  rob_warnings(write_synthetic_slice)
+  set(synthetic_slice ${CMAKE_CURRENT_BINARY_DIR}/synthetic.itch)
+  add_test(NAME write_synthetic_slice COMMAND write_synthetic_slice ${synthetic_slice} 20000)
+  add_test(NAME replay_compare COMMAND replay_compare ${synthetic_slice} 7)
+  set_tests_properties(write_synthetic_slice PROPERTIES FIXTURES_SETUP synthetic_slice)
+  set_tests_properties(replay_compare PROPERTIES FIXTURES_REQUIRED synthetic_slice)
+  set_tests_properties(replay replay_compare PROPERTIES PROCESSORS 2 TIMEOUT 600)
+  if(Python3_FOUND)
+    add_test(NAME latency COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_run_latency.py
+      $<TARGET_FILE:latency> ${synthetic_slice})
+    set_tests_properties(latency PROPERTIES FIXTURES_REQUIRED synthetic_slice PROCESSORS 2 TIMEOUT 600)
+  endif()
 endif()

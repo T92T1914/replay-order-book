@@ -1,10 +1,10 @@
 # Replay order book
 
-Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser, the books and the lock free queue that will connect them are written and tested. The replay does not run through the queue yet, and the timing harness that will measure latency is not written, so the project reports no latency figure.
+Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser, the books, the lock free queue that connects them and the harness that times them are written and tested. The statistics that turn the harness's stamps into percentiles are not written, so the project reports no latency figure.
 
 ## Status
 
-The work follows six steps in order. The first four are done.
+The work follows six steps in order. The first four are done, and the fifth has begun.
 
 | Step | State |
 | --- | --- |
@@ -12,7 +12,7 @@ The work follows six steps in order. The first four are done.
 | 2. Feed parser | Done |
 | 3. Two books compared | Done |
 | 4. Lock free queue | Done |
-| 5. Timing harness | Not written |
+| 5. Timing harness | Harness written, statistics not written |
 | 6. Write up of measured results | Not started |
 
 ### 1. Data terms
@@ -37,9 +37,17 @@ There are two books for one instrument each. The reference book keeps its price 
 
 `tests/spsc_queue_test.cpp` covers a full and an empty ring, the wrap from the last slot to the first, and an element type that counts its constructions and destructions. `tests/spsc_stress.cpp` sends 10 million numbered elements between two threads and checks their order and a checksum of both ends. ThreadSanitizer checks the same run in CI. Four further builds each relax one of the queue's acquire and release operations, and their tests pass only when ThreadSanitizer reports a data race.
 
-### 5 and 6. Timing and results
+`tools/replay_compare.cpp` replays a slice a second time with the parser on a thread of its own and the queue in between. Both replays fold the result and the state of the fast book after every message into a hash, and the tool fails when the two hashes differ. On December 23, 2026 both replays of the AAPL messages gave the same hash, with no mismatch between the books.
 
-Neither is written. Step 5 will put the queue between the parser and the book and measure the latency of each message at p50, p99 and p99.9. Step 6 will report, with a figure, what was measured, on which machine, and what the results do not show.
+### 5. Timing harness
+
+`tools/latency.cpp` runs the parser on one pinned thread and the fast book on another, with the queue in between, and stamps every message three times: when it was due, when the book thread took it from the queue, and when the book was updated. Service time is the last minus the second. Response time is the last minus the first, so a message that waits behind a slow one shows its whole wait. The load is a stated rate, the recorded timestamps at a stated speed up, or as fast as the queue takes it. [`docs/timing-method.md`](docs/timing-method.md) describes the clock, the record of each run and what the stamps leave out.
+
+`scripts/run_latency.py` starts the harness and records the machine. The step still needs the statistics: p50, p99 and p99.9 with intervals, and a script that recomputes every figure from the stamps.
+
+### 6. Write up
+
+Not started. It will report, with a figure, what was measured, on which machine, and what the results do not show.
 
 ## Build and test
 
