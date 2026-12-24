@@ -48,6 +48,45 @@ if(BUILD_TESTING)
   rob_warnings(book_test)
   add_test(NAME books COMMAND book_test)
 
+  # The seeded faults and the replay through UDP on 127.0.0.1.
+  function(rob_packet_test target)
+    add_executable(${target} tests/packet_replay_test.cpp)
+    target_link_libraries(${target} PRIVATE Threads::Threads)
+    rob_warnings(${target})
+    if(WIN32)
+      target_link_libraries(${target} PRIVATE ws2_32)
+    endif()
+  endfunction()
+  rob_packet_test(packet_replay_test)
+  target_link_libraries(packet_replay_test PRIVATE rob_books)
+  add_test(NAME packet_replay COMMAND packet_replay_test)
+  set_tests_properties(packet_replay PROPERTIES TIMEOUT 900)
+
+  # Each planted build breaks one line of the recovery in a copy of the receiver. Its
+  # test passes only when a seeded replay ends unlike the clean replay.
+  set(receiver_header ${CMAKE_CURRENT_SOURCE_DIR}/include/rob/mold_receiver.hpp)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${receiver_header})
+  file(READ ${receiver_header} receiver_source)
+  function(rob_planted_recovery name original planted)
+    string(REPLACE "${original}" "${planted}" planted_source "${receiver_source}")
+    if(planted_source STREQUAL receiver_source)
+      message(FATAL_ERROR "mold_receiver.hpp no longer holds '${original}'")
+    endif()
+    set(planted_dir ${CMAKE_CURRENT_BINARY_DIR}/planted/${name})
+    file(WRITE ${planted_dir}/rob/mold_receiver.hpp "${planted_source}")
+    rob_packet_test(planted_${name})
+    target_include_directories(planted_${name} PRIVATE ${planted_dir})
+    target_link_libraries(planted_${name} PRIVATE rob_books)
+    add_test(NAME planted_${name} COMMAND planted_${name} seeds)
+    set_tests_properties(planted_${name} PROPERTIES
+      TIMEOUT 900
+      PASS_REGULAR_EXPRESSION "the book differs from the clean replay: yes")
+  endfunction()
+  # An overlapping packet is applied from its start.
+  rob_planted_recovery(overlap_skip "skip = expected_ - packet.header.sequence" "skip = 0")
+  # The session ends at the first end of session packet, whatever is still missing.
+  rob_planted_recovery(early_end "end_ && expected_ >= *end_ && !missing()" "end_.has_value()")
+
   add_executable(spsc_queue_test tests/spsc_queue_test.cpp)
   target_link_libraries(spsc_queue_test PRIVATE rob_itch)
   rob_warnings(spsc_queue_test)
