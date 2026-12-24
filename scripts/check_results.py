@@ -62,6 +62,9 @@ VARIES = {"run", "started_utc", "samples_file", "samples_md5", "pushes_blocked",
 SHARED = ("git_revision", "compiler", "build_type", "build_flags", "cpu", "operating_system", "power_state",
           "isolated_cpus", "process_priority", "allocator", "source_file", "source_date", "slice", "slice_md5",
           "stock_locate")
+# What names the messages a run timed.
+NAMING = ("source_file", "source_date", "slice", "slice_md5", "stock_locate", "first_message", "last_message")
+KINDS = ("service", "response", "predicted_response")
 
 
 class Disagreement(Exception):
@@ -180,11 +183,21 @@ def summarize_run(folder, record):
         figures["predicted_response"] = describe(predict_response(intended, service), rate)
         figures["prediction_against_interval"] = compare_prediction(figures)
     if record["mode"] == "paced":
-        # In a run that is late all the way through, the sum of the service times minus the last
-        # predicted response time is the time between the first and the last Nasdaq timestamp.
-        for kind in ("service", "response", "predicted_response"):
+        # The sum of the service times can give back the time between the first and the last
+        # message of the schedule. docs/timing-method.md says when. No figure uses the sums.
+        for kind in KINDS:
             del figures[kind]["sum_ticks"]
     return figures
+
+
+def paced_form(figures):
+    """Whether an entry holds the figures of a paced run and nothing else, such as a list of times."""
+    fields = {**{name: {"ns", "low_ns", "high_ns"} for name in PERCENTILES}, "max": {"ns"}}
+    return (figures.keys() == {"run", "record_md5", "messages", *KINDS, "prediction_against_interval"}
+            and all(figures[kind].keys() == fields.keys() for kind in KINDS)
+            and all(figures[kind][name].keys() == fields[name] for kind in KINDS for name in fields)
+            and all(value is None or isinstance(value, (int, float))
+                    for kind in KINDS for name in fields for value in figures[kind][name].values()))
 
 
 def stored_figures(folder, record):
@@ -192,11 +205,11 @@ def stored_figures(folder, record):
     try:
         runs = json.loads((folder / "summary.json").read_text(encoding="utf-8"))["runs"]
         figures, = (run for run in runs if run["run"] == record["run"])
-        fits = (figures["record_md5"] == md5_of_record(record) and figures["messages"] == record["messages"]
+        fits = (paced_form(figures)
+                and figures["record_md5"] == md5_of_record(record) and figures["messages"] == record["messages"]
                 and figures["prediction_against_interval"] == compare_prediction(figures)
-                and all(figures[kind][name]["ns"] >= 0 for kind in ("service", "response", "predicted_response")
-                        for name in (*PERCENTILES, "max")))
-    except (OSError, ValueError, KeyError, TypeError):
+                and all(figures[kind][name]["ns"] >= 0 for kind in KINDS for name in (*PERCENTILES, "max")))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         fits = False
     if not fits:
         raise Disagreement(f"{record['run']}: summary.json holds no figures that fit its record")
@@ -238,6 +251,11 @@ def group_by_setting(records):
         unknown = sorted(record.keys() - FIELDS)
         if unknown:
             raise Disagreement(f"{record['run']} holds {' and '.join(unknown)}, which no record may hold")
+        missing = [field for field in NAMING if record.get(field) is None]
+        if missing:
+            raise Disagreement(f"{record['run']} does not hold {' and '.join(missing)}")
+        if record["last_message"] - record["first_message"] + 1 != record["messages"]:
+            raise Disagreement(f"{record['run']} does not hold as many messages as it names")
         refusal = refusal_of(record)
         if refusal:
             raise Disagreement(f"{record['run']} may not be reported, {refusal}")

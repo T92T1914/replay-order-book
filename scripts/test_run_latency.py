@@ -148,6 +148,7 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual([s[0] for s in samples], list(range(len(samples))))
         self.assertEqual(record["applied"] + record["ignored"] + record["rejected"], len(samples))
         self.assertEqual(record["final_book_hash"], record["one_thread_book_hash"])
+        self.assertLessEqual(record.keys(), run_latency.FIELDS)
         # The timestamps of the feed stay out of a record. They are far above every other number in it.
         numbers = [value for value in record.values() if isinstance(value, (int, float))]
         self.assertEqual([n for n in numbers if self.stamps[0] <= n <= self.stamps[-1]], [])
