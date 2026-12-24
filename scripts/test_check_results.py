@@ -171,6 +171,13 @@ class CheckTest(unittest.TestCase):
             self.edit_record(f"open-r{repeat}", git_revision="1" * 40)
         self.assert_refused("differ in git_revision")
 
+    def test_a_field_that_no_record_may_hold(self):
+        for field in ("first_timestamp_ns", "note"):
+            self.edit_record("open-r3", **{field: 34200000000677})
+            self.assert_refused(f"open-r3 holds {field}, which no record may hold")
+            shutil.copy(SAMPLE / "results" / MACHINE / "open-r3.json", self.folder / "results" / MACHINE)
+        self.assertEqual(run_check("--check", self.folder), (0, ""))
+
     def test_settings_of_different_days(self):
         for repeat in range(1, 6):
             self.edit_record(f"open-r{repeat}", source_date="2019-12-30")
@@ -292,6 +299,12 @@ class PackTest(unittest.TestCase):
         self.assertEqual(packed, {f"{MACHINE}/{mode}-r{k}.bin.xz":
                                   (self.folder / "samples" / f"{mode}-r{k}.bin").read_bytes()
                                   for mode in ("open", "saturated") for k in range(1, 6)})
+
+    def test_the_summary_holds_no_sum_of_a_paced_run(self):
+        runs = json.loads(self.summary.read_text(encoding="utf-8"))["runs"]
+        with_sums = {run["run"].split("-")[0] for run in runs for kind in ("service", "response", "predicted_response")
+                     if "sum_ticks" in run.get(kind, {})}
+        self.assertEqual(with_sums, {"open", "saturated"})
 
     def test_missing_paced_stamps_need_the_option(self):
         self.assertEqual(self.pack()[0], 0)

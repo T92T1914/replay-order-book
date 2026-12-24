@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import run_latency  # noqa: E402
@@ -235,6 +236,17 @@ class HarnessTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.drive("saturated")
         self.assertFalse((self.folder / "results").exists())
+
+    def test_a_harness_that_reports_more(self):
+        run_one = run_latency.run_one
+
+        def older(*given):
+            return {**run_one(*given), "first_timestamp_ns": self.stamps[0]}
+
+        with mock.patch.object(run_latency, "run_one", older), self.assertRaises(SystemExit) as refused:
+            self.drive("saturated")
+        self.assertIn("reports first_timestamp_ns", str(refused.exception))
+        self.assertEqual([path for path in self.folder.rglob("*") if path.is_file()], [])
 
     def test_no_run_is_overwritten(self):
         self.run_plan("saturated")

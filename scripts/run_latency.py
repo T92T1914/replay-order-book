@@ -9,7 +9,7 @@ Nasdaq timestamp.
 The name and the date come from the record scripts/fetch_itch.py writes beside a slice. A
 slice without that record is refused.
 
-    python scripts/run_latency.py --harness build/latency --slice AAPL.itch --locate 13
+    python scripts/run_latency.py --harness build/latency --slice data/AAPL.01302020.itch --locate 13
         --machine ryzen-7800x3d-windows --samples data/samples --handler-cpu 2 --book-cpu 4
         --plan open:100000 paced:1:09:30:00:09:31:00 saturated
 
@@ -32,6 +32,20 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLOCK = r"(\d\d):(\d\d):(\d\d)"
+# Every field a record may hold. Records are published, so a harness that reports anything
+# else is refused. Older builds report the Nasdaq timestamps of the first and last message.
+FIELDS = frozenset("""
+    run started_utc operating_system power_state isolated_cpus process_priority allocator
+    source_file source_date slice slice_md5 stock_locate messages first_message last_message
+    mode rate_per_second speedup queue_capacity element_bytes pushes_blocked
+    applied ignored rejected final_book_hash one_thread_book_hash
+    clock ticks_per_ns schedule_ticks_per_ns clock_step_ticks clock_rounding_ticks
+    timer_overhead_min_ticks timer_overhead_median_ticks clock_offset_low_ticks clock_offset_high_ticks
+    handler_cpu book_cpu handler_core_cpus book_core_cpus same_physical_core
+    others_busy_fraction handler_on_cpu_fraction book_on_cpu_fraction
+    cpu git_revision uncommitted_changes compiler build_type build_flags
+    samples_file samples_md5
+""".split())
 
 
 def nanoseconds(hours, minutes, seconds):
@@ -239,6 +253,10 @@ def main(argv=None):
         samples = samples_folder / f"{run}.bin"
         started = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         record = {"run": run, "started_utc": started, **common, **run_one(args.harness, fixed + options, samples)}
+        unknown = sorted(record.keys() - FIELDS)
+        if unknown:
+            samples.unlink()
+            sys.exit(f"{run} is not recorded, because this harness reports {' and '.join(unknown)}")
         record["samples_file"] = samples.name
         record["samples_md5"] = md5_of(samples)
         path = results / f"{run}.json"

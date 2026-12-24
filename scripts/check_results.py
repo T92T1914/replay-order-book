@@ -41,7 +41,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from predict_response import predict_response  # noqa: E402
-from run_latency import refusal_of  # noqa: E402
+from run_latency import FIELDS, refusal_of  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PERCENTILES = {"p50": (1, 2), "p99": (99, 100), "p99.9": (999, 1000)}
@@ -179,6 +179,11 @@ def summarize_run(folder, record):
         figures["response"] = describe([u - i for i, u in zip(intended, updated)], rate)
         figures["predicted_response"] = describe(predict_response(intended, service), rate)
         figures["prediction_against_interval"] = compare_prediction(figures)
+    if record["mode"] == "paced":
+        # In a run that is late all the way through, the sum of the service times minus the last
+        # predicted response time is the time between the first and the last Nasdaq timestamp.
+        for kind in ("service", "response", "predicted_response"):
+            del figures[kind]["sum_ticks"]
     return figures
 
 
@@ -230,6 +235,9 @@ def group_by_setting(records):
             raise Disagreement(f"{record['run']} has the mode {record['mode']!r}, which does not fit its name")
         if record["samples_file"] != f"{record['run']}.bin":
             raise Disagreement(f"{record['run']} names the stamps {record['samples_file']!r} of another run")
+        unknown = sorted(record.keys() - FIELDS)
+        if unknown:
+            raise Disagreement(f"{record['run']} holds {' and '.join(unknown)}, which no record may hold")
         refusal = refusal_of(record)
         if refusal:
             raise Disagreement(f"{record['run']} may not be reported, {refusal}")
