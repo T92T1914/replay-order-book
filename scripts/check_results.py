@@ -12,6 +12,10 @@ or in a Markdown file of the results folder, because nothing would recompute it.
 finds digits before a usual form of a unit, such as us, usec or microseconds. It does not
 find a number written as a word or without a unit.
 
+A release leaves out the stamps of the paced runs, because they hold the schedule of the
+recorded day. With --allow-missing-paced the check takes the figures of such a run from
+summary.json, computes everything else, and prints how many runs it did not recompute.
+
 A percentile p of n values is the value of rank ceil(n * p) in sorted order. Its 95 percent
 interval runs between two ranks taken from the binomial distribution with n and p, so it
 assumes nothing about the shape of the distribution. It does assume independent values, and
@@ -42,6 +46,7 @@ from run_latency import refusal_of  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PERCENTILES = {"p50": (1, 2), "p99": (99, 100), "p99.9": (999, 1000)}
 BEGIN, END = "<!-- results table begin -->", "<!-- results table end -->"
+MODES = ("open", "paced", "saturated")
 LEVEL = 0.95
 FEWEST_RUNS = 5
 # A time in prose, such as 80 ns, **80** ns or 1.5 microseconds.
@@ -119,14 +124,24 @@ def describe(values, ticks_per_ns):
     return figures
 
 
+def read_file(path):
+    """The bytes of a file of stamps, plain or compressed, or None when neither form exists."""
+    if path.exists():
+        return path.read_bytes()
+    packed = path.with_name(path.name + ".xz")
+    if not packed.exists():
+        return None
+    try:
+        return lzma.decompress(packed.read_bytes())
+    except lzma.LZMAError as error:
+        raise Disagreement(f"{packed} cannot be unpacked, {error}") from error
+
+
 def read_stamps(folder, record):
     """Reads the stamps a record names and checks them against the record."""
     path = folder / record["samples_file"]
-    if path.exists():
-        data = path.read_bytes()
-    elif path.with_name(path.name + ".xz").exists():
-        data = lzma.decompress(path.with_name(path.name + ".xz").read_bytes())
-    else:
+    data = read_file(path)
+    if data is None:
         raise Disagreement(f"{record['run']}: the stamps {path} are missing")
     if hashlib.md5(data).hexdigest() != record["samples_md5"]:
         raise Disagreement(f"{record['run']}: the stamps do not have the recorded md5")
@@ -155,10 +170,29 @@ def summarize_run(folder, record):
         seconds = (updated[-1] - dequeued[0]) / rate * 1e-9
         figures["messages_per_second"] = round(record["messages"] / seconds)
     else:
+        # An even schedule has gaps that differ by the rounding to whole ticks and no more.
+        gaps = [b - a for a, b in zip(intended, intended[1:])]
+        if record["mode"] == "open" and max(gaps) - min(gaps) > 2:
+            raise Disagreement(f"{record['run']}: an open run holds a schedule that is not even")
         figures["response"] = describe([u - i for i, u in zip(intended, updated)], rate)
         figures["predicted_response"] = describe(predict_response(intended, service), rate)
-        figures["prediction_against_interval"] = {
-            name: against(figures["predicted_response"][name]["ns"], figures["response"][name]) for name in PERCENTILES}
+        figures["prediction_against_interval"] = compare_prediction(figures)
+    return figures
+
+
+def stored_figures(folder, record):
+    """The figures summary.json holds for a run whose stamps are not here."""
+    try:
+        runs = json.loads((folder / "summary.json").read_text(encoding="utf-8"))["runs"]
+        figures, = (run for run in runs if run["run"] == record["run"])
+        fits = (figures["record_md5"] == md5_of_record(record) and figures["messages"] == record["messages"]
+                and figures["prediction_against_interval"] == compare_prediction(figures)
+                and all(figures[kind][name]["ns"] >= 0 for kind in ("service", "response", "predicted_response")
+                        for name in (*PERCENTILES, "max")))
+    except (OSError, ValueError, KeyError, TypeError):
+        fits = False
+    if not fits:
+        raise Disagreement(f"{record['run']}: summary.json holds no figures that fit its record")
     return figures
 
 
@@ -176,6 +210,11 @@ def against(predicted, measured):
     return "inside"
 
 
+def compare_prediction(figures):
+    return {name: against(figures["predicted_response"][name]["ns"], figures["response"][name])
+            for name in PERCENTILES}
+
+
 def group_by_setting(records):
     """Groups the records by setting and refuses a group that does not repeat one thing."""
     groups = {}
@@ -183,6 +222,12 @@ def group_by_setting(records):
         match = re.fullmatch(r"(.+)-r(\d+)", record["run"])
         if not match:
             raise Disagreement(f"the run name {record['run']!r} does not end in its repeat")
+        # The mode decides whether the stamps of a run may leave the machine, so it is
+        # held against the name the driver gave the run.
+        if record["mode"] not in MODES or match[1].split("-")[0] != record["mode"]:
+            raise Disagreement(f"{record['run']} has the mode {record['mode']!r}, which does not fit its name")
+        if record["samples_file"] != f"{record['run']}.bin":
+            raise Disagreement(f"{record['run']} names the stamps {record['samples_file']!r} of another run")
         refusal = refusal_of(record)
         if refusal:
             raise Disagreement(f"{record['run']} may not be reported, {refusal}")
@@ -223,11 +268,16 @@ def combine(runs):
     return combined
 
 
-def summarize_machine(folder, samples, jobs):
-    # The driver keeps the stamps of each machine apart. The small sample of the tests
-    # holds one machine and has no folder for it.
-    if (samples / folder.name).is_dir():
-        samples = samples / folder.name
+def samples_of(folder, samples):
+    """The folder that holds the stamps of one machine.
+
+    The driver keeps the stamps of each machine apart. The small sample of the tests holds
+    one machine and has no folder for it.
+    """
+    return samples / folder.name if (samples / folder.name).is_dir() else samples
+
+
+def read_records(folder):
     records = []
     for path in sorted(folder.iterdir()):
         if path.name == "summary.json":
@@ -240,21 +290,33 @@ def summarize_machine(folder, samples, jobs):
         records.append(record)
     if not records:
         raise Disagreement(f"{folder} holds no run")
+    return records
+
+
+def summarize_machine(folder, samples, jobs, allow_missing_paced=False):
+    """The summary of one machine, and the runs whose figures were not computed again."""
+    samples = samples_of(folder, samples)
+    records = read_records(folder)
     for field in SHARED:
         if len({json.dumps(record.get(field)) for record in records}) != 1:
             raise Disagreement(f"the runs in {folder} differ in {field}")
     groups = group_by_setting(records)
+    stored = [record for record in records if allow_missing_paced and record["mode"] == "paced"
+              and not any((samples / f"{record['samples_file']}{end}").exists() for end in ("", ".xz"))]
+    present = [record for record in records if record not in stored]
     if jobs == 1:
-        runs = [summarize_run(samples, record) for record in records]
+        computed = [summarize_run(samples, record) for record in present]
     else:
         with concurrent.futures.ProcessPoolExecutor(jobs) as pool:
-            runs = list(pool.map(summarize_run, [samples] * len(records), records))
-    by_name = {run["run"]: run for run in runs}
+            computed = list(pool.map(summarize_run, [samples] * len(present), present))
+    by_name = {run["run"]: run for run in computed + [stored_figures(folder, record) for record in stored]}
+    runs = [by_name[record["run"]] for record in records]
     settings = {name: combine([by_name[run] for run in members]) for name, members in groups.items()}
     # Nothing keeps other programs off the machine, so the table says how busy they were.
     busy = [record.get("others_busy_fraction") for record in records]
     others = None if None in busy else {"lowest": min(busy), "highest": max(busy)}
-    return {"level": LEVEL, "others_busy_fraction": others, "settings": settings, "runs": runs}
+    summary = {"level": LEVEL, "others_busy_fraction": others, "settings": settings, "runs": runs}
+    return summary, [record["run"] for record in stored]
 
 
 def results_table(summaries):
@@ -317,7 +379,11 @@ def main(argv=None):
     parser.add_argument("--samples", type=pathlib.Path, default=ROOT / "data" / "samples")
     parser.add_argument("--readme", type=pathlib.Path, default=ROOT / "README.md")
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--allow-missing-paced", action="store_true",
+                        help="with --check, take the figures of paced runs without stamps from summary.json")
     args = parser.parse_args(argv)
+    if args.write and args.allow_missing_paced:
+        parser.error("--write needs the stamps of every run")
     results = args.check or args.write
     machines = sorted(p for p in results.iterdir() if p.is_dir()) if results.is_dir() else []
     try:
@@ -325,7 +391,11 @@ def main(argv=None):
             raise Disagreement(f"{results} holds no machine folder")
         for path in sorted(results.rglob("*.md")):
             refuse_time(path.read_text(encoding="utf-8"), path)
-        summaries = {m.name: summarize_machine(m, args.samples, args.jobs) for m in machines}
+        summaries, not_computed = {}, []
+        for machine in machines:
+            summaries[machine.name], stored = summarize_machine(machine, args.samples, args.jobs,
+                                                                args.allow_missing_paced)
+            not_computed += stored
         readme = args.readme.read_text(encoding="utf-8")
         expected_readme = with_table(readme, results_table(summaries))
         for machine in machines:
@@ -342,8 +412,10 @@ def main(argv=None):
     except Disagreement as problem:
         print(f"check_results: {problem}", file=sys.stderr)
         return 1
-    count = sum(len(s["runs"]) for s in summaries.values())
+    count = sum(len(s["runs"]) for s in summaries.values()) - len(not_computed)
     print(f"{'wrote' if args.write else 'checked'} the figures of {count} runs on {len(machines)} machines")
+    if not_computed:
+        print(f"did not recompute {len(not_computed)} paced runs, whose stamps are not here")
     return 0
 
 

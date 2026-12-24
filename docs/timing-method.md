@@ -47,7 +47,7 @@ The revision is read at every build. It is the last commit that changed a file t
 
 The script never overwrites an earlier run. After a plan that stopped, `--resume` skips the runs that are recorded and makes the missing ones. It refuses to go on if the build, the slice, the stock or the state of the machine differs from the recorded runs.
 
-The stamps are four little endian 64 bit words for each message: index, intended, dequeued and updated, in clock ticks. The intended stamp of a saturated run is 0. The stamps hold no message content, but those of a paced run repeat the spacing of the recorded timestamps, so the files stay out of the repository. The record holds their md5.
+The stamps are four little endian 64 bit words for each message: index, intended, dequeued and updated, in clock ticks. The intended stamp of a saturated run is 0. The stamps hold no message content, but those of a paced run repeat the spacing of the recorded timestamps, so the files stay out of the repository. The record holds their md5. The section on the release says which of them can be published.
 
 Every run ends with a check of the book. Its final state must hash to the same value as a replay of the same messages on one thread, or the run is refused. A slice in which no timed message changes the book is refused as well, since it most likely belongs to another stock.
 
@@ -68,6 +68,14 @@ The book thread takes one message at a time in order, so it is a queue with one 
 The service times come from the same run as the measured response times, so the prediction is no forecast. It says how much of the response time follows from the service times and the schedule alone. The recursion knows nothing of the parser, the handoff between the processors or the work of the book thread between two messages, so apart from the clock offset and the rounding of the stamps it cannot lie above the measurement. A delay in one of those parts also holds back every message that waits behind it, and the gap can therefore be far larger than the delay.
 
 For each run the summary says whether the predicted percentile lies below, inside or above the 95 percent interval of the measured one. The results table counts the runs where it lies inside.
+
+## The release
+
+The stamps of the open and the saturated runs can be published, because their schedule says nothing about the recorded day. `scripts/pack_samples.py` runs the check, packs these stamps, and computes the figures of these runs again from the packed files.
+
+The stamps of a paced run repeat the spacing of the Nasdaq timestamps. No terms that allow republishing those were found, so a release holds only the record and the summary statistics of a paced run. Lists of its service times and its predicted response times would give the spacing away too. Where the model has a message arrive before the one ahead of it is done, the time between the two arrivals is the service time of the later message minus the change in the predicted response time. The measured response times give the same up to the short work between two messages. Sorted lists hide less of the spacing the further a run falls behind, because the waits then tend to grow in the order of the messages.
+
+A reader of the release therefore cannot recompute the figures of the paced runs. `--check` fails when their stamps are missing. With `--allow-missing-paced` it takes their figures from `summary.json`, checks that the results table follows from them, and prints how many runs it did not recompute. A wrong figure of a paced run passes this form of the check when the table agrees with it, and so does a wrong interval, which the table does not show. Only the check with all stamps rules that out.
 
 ## What the stamps do not cover
 

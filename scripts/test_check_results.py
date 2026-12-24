@@ -20,6 +20,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_results  # noqa: E402
+import pack_samples  # noqa: E402
 from predict_response import predict_response  # noqa: E402
 
 SAMPLE = pathlib.Path(__file__).resolve().parent.parent / "tests" / "data" / "latency"
@@ -58,11 +59,24 @@ def make_sample(folder):
     run_check("--write", folder)
 
 
-def run_check(action, folder, jobs=1):
+def run_check(action, folder, *more, jobs=1, samples="samples"):
     with contextlib.redirect_stderr(io.StringIO()) as problems, contextlib.redirect_stdout(io.StringIO()):
-        code = check_results.main([action, str(folder / "results"), "--samples", str(folder / "samples"),
-                                   "--readme", str(folder / "README.md"), "--jobs", str(jobs)])
+        code = check_results.main([action, str(folder / "results"), "--samples", str(folder / samples),
+                                   "--readme", str(folder / "README.md"), "--jobs", str(jobs), *more])
     return code, problems.getvalue()
+
+
+def add_paced_runs(folder):
+    """Adds five simulated paced runs with an uneven schedule."""
+    rng = random.Random(4)
+    for repeat in range(1, 6):
+        stamps, due, free = [], 1000, 0
+        for i in range(MESSAGES):
+            due += int(rng.expovariate(1 / 300))
+            taken = max(due, free) + 40
+            free = taken + 100 + int(rng.random() ** 8 * 2000)
+            stamps += [i, due, taken, free]
+        write_run(folder, f"paced-r{repeat}", {"mode": "paced", **BUILD, "others_busy_fraction": 0.04}, stamps)
 
 
 class CheckTest(unittest.TestCase):
@@ -222,6 +236,119 @@ class CheckTest(unittest.TestCase):
         path.with_name("open-r1.bin.xz").write_bytes(lzma.compress(path.read_bytes()))
         path.unlink()
         self.assertEqual(run_check("--check", self.folder), (0, ""))
+
+
+class PackTest(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.folder = pathlib.Path(scratch.name) / "copy"
+        shutil.copytree(SAMPLE, self.folder)
+        add_paced_runs(self.folder)
+        self.assertEqual(run_check("--write", self.folder), (0, ""))
+        self.summary = self.folder / "results" / MACHINE / "summary.json"
+
+    def pack(self):
+        with contextlib.redirect_stderr(io.StringIO()) as problems, contextlib.redirect_stdout(io.StringIO()) as said:
+            code = pack_samples.main(["--results", str(self.folder / "results"), "--samples",
+                                      str(self.folder / "samples"), "--out", str(self.folder / "release"),
+                                      "--readme", str(self.folder / "README.md"), "--jobs", "1"])
+        return code, problems.getvalue(), said.getvalue()
+
+    def assert_release_refused(self, reason, *more):
+        code, problems = run_check("--check", self.folder, *more, samples="release")
+        self.assertEqual(code, 1)
+        self.assertIn(reason, problems)
+
+    def test_a_release_holds_the_stamps_of_open_and_saturated_runs(self):
+        code, problems, said = self.pack()
+        self.assertEqual((code, problems), (0, ""))
+        self.assertIn("checked the figures of 10 runs", said)
+        self.assertIn("did not recompute 5 paced runs", said)
+        packed = {p.relative_to(self.folder / "release").as_posix(): lzma.decompress(p.read_bytes())
+                  for p in (self.folder / "release").rglob("*") if p.is_file()}
+        self.assertEqual(packed, {f"{MACHINE}/{mode}-r{k}.bin.xz":
+                                  (self.folder / "samples" / f"{mode}-r{k}.bin").read_bytes()
+                                  for mode in ("open", "saturated") for k in range(1, 6)})
+
+    def test_missing_paced_stamps_need_the_option(self):
+        self.assertEqual(self.pack()[0], 0)
+        self.assert_release_refused("are missing")
+        # The option covers no other mode.
+        (self.folder / "release" / MACHINE / "open-r1.bin.xz").unlink()
+        self.assert_release_refused("are missing", "--allow-missing-paced")
+
+    def test_the_option_recomputes_paced_runs_that_are_here(self):
+        path = self.folder / "samples" / "paced-r1.bin"
+        path.write_bytes(path.read_bytes()[:-1] + b"\1")
+        code, problems = run_check("--check", self.folder, "--allow-missing-paced")
+        self.assertEqual(code, 1)
+        self.assertIn("do not have the recorded md5", problems)
+
+    def test_figures_need_every_stamp(self):
+        with self.assertRaises(SystemExit):
+            run_check("--write", self.folder, "--allow-missing-paced")
+
+    def test_stored_figures_that_do_not_fit(self):
+        self.assertEqual(self.pack()[0], 0)
+        good = json.loads(self.summary.read_text(encoding="utf-8"))
+        run = next(k for k, r in enumerate(good["runs"]) if r["run"] == "paced-r3")
+        no_fit, no_figure = "no figures that fit its record", "does not hold the figures"
+        for change, reason in ((lambda s: s["runs"].pop(run), no_fit),
+                               (lambda s: s["runs"][run].update(record_md5="0" * 32), no_fit),
+                               (lambda s: s["runs"][run]["prediction_against_interval"].update(p50="none"), no_fit),
+                               (lambda s: s["runs"][run].update(messages=MESSAGES + 1), no_fit),
+                               (lambda s: s["runs"][run].pop("service"), no_fit),
+                               (lambda s: s["runs"][run]["response"]["max"].update(ns=1e9), no_figure),
+                               (lambda s: s["settings"]["paced"]["service"]["p50"].update(middle=1.0), no_figure)):
+            summary = json.loads(json.dumps(good))
+            change(summary)
+            self.summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
+            self.assert_release_refused(reason, "--allow-missing-paced")
+        self.summary.unlink()
+        self.assert_release_refused(no_fit, "--allow-missing-paced")
+
+    def test_a_mode_that_does_not_fit_the_name(self):
+        # Under another mode the stamps of a paced run would go into a release.
+        for mode in ("Paced", "open"):
+            for repeat in range(1, 6):
+                path = self.folder / "results" / MACHINE / f"paced-r{repeat}.json"
+                record = {**json.loads(path.read_text(encoding="utf-8")), "mode": mode}
+                path.write_text(json.dumps(record), encoding="utf-8")
+            code, problems = run_check("--write", self.folder)
+            self.assertEqual(code, 1)
+            self.assertIn("does not fit its name", problems)
+            self.assertEqual(self.pack()[0], 1)
+            self.assertFalse((self.folder / "release").exists())
+
+    def test_paced_stamps_under_the_name_of_an_open_run(self):
+        path = self.folder / "results" / MACHINE / "open-r1.json"
+        stamps = (self.folder / "samples" / "paced-r1.bin").read_bytes()
+        record = {**json.loads(path.read_text(encoding="utf-8")), "samples_md5": hashlib.md5(stamps).hexdigest()}
+        path.write_text(json.dumps({**record, "samples_file": "paced-r1.bin"}), encoding="utf-8")
+        code, problems = run_check("--write", self.folder)
+        self.assertEqual(code, 1)
+        self.assertIn("names the stamps 'paced-r1.bin' of another run", problems)
+        path.write_text(json.dumps(record), encoding="utf-8")
+        (self.folder / "samples" / "open-r1.bin").write_bytes(stamps)
+        code, problems = run_check("--write", self.folder)
+        self.assertEqual(code, 1)
+        self.assertIn("a schedule that is not even", problems)
+        self.assertEqual(self.pack()[0], 1)
+        self.assertFalse((self.folder / "release").exists())
+
+    def test_nothing_is_packed_when_the_check_fails(self):
+        (self.folder / "samples" / "paced-r1.bin").unlink()
+        code, problems, _ = self.pack()
+        self.assertEqual(code, 1)
+        self.assertIn("are missing", problems)
+        self.assertFalse((self.folder / "release").exists())
+
+    def test_a_broken_packed_file(self):
+        self.assertEqual(self.pack()[0], 0)
+        path = self.folder / "release" / MACHINE / "open-r1.bin.xz"
+        path.write_bytes(path.read_bytes()[:-20])
+        self.assert_release_refused("cannot be unpacked", "--allow-missing-paced")
 
 
 class StatisticsTest(unittest.TestCase):
