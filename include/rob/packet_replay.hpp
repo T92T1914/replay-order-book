@@ -104,6 +104,7 @@ struct PacketReplayOptions {
     Session session{'R', 'E', 'P', 'L', 'A', 'Y', '0', '0', '0', '1'};
     std::uint64_t first_sequence = 1;
     std::size_t max_packet = kDefaultMaxPacket;
+    std::size_t rewind_max_packet = kDefaultMaxPacket;  // the server cuts its replies to its own size
     std::size_t buffer_bytes = kDefaultBufferBytes;
     std::uint64_t retry_after = kDefaultRetryAfter;
     std::uint64_t heartbeat_every = 16;  // data packets for each heartbeat, 0 for none
@@ -128,7 +129,7 @@ template <typename Link>
 std::optional<PacketReplayResult> replay_through_packets(Bytes framed, std::uint16_t locate,
                                                          const PacketReplayOptions& options, Link& link) {
     const auto packets = packetize(framed, options.session, options.first_sequence, options.max_packet);
-    const auto server = RewindServer::make(framed, options.session, options.first_sequence, options.max_packet);
+    const auto server = RewindServer::make(framed, options.session, options.first_sequence, options.rewind_max_packet);
     if (!packets || !server) return std::nullopt;
 
     PacketReplayResult result;

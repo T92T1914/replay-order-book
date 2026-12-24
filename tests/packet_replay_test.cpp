@@ -224,6 +224,8 @@ mold::PacketReplayOptions options_for(std::uint64_t seed) {
     mold::PacketReplayOptions o;
     o.seed = seed;
     o.max_packet = 100 + 50 * (seed % 4);
+    // Replies cut to another size than the data lead to packets that overlap.
+    o.rewind_max_packet = 60 + 40 * (seed % 5);
     // Every third seed has a buffer of a few packets, so that it fills.
     if (seed % 3 == 0) o.buffer_bytes = 600;
     o.faults.drop = static_cast<std::uint32_t>(seed * 37 % 301);

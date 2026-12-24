@@ -85,7 +85,7 @@ The receiver holds the packets that arrived ahead of a gap, up to 1 MiB of packe
 
 ## Rewind server
 
-`RewindServer` holds every message of the session and answers a request with one packet of as many of the messages asked for as fit whole. The specification states no rule for a request it cannot serve. As a choice made here, a malformed request, another session, a count of zero and a number the server does not hold get no reply.
+`RewindServer` holds every message of the session and answers a request with one packet of as many of the messages asked for as fit whole. Its largest packet is set apart from the sender's, so a reply can end in the middle of a packet that was lost or delayed. The specification states no rule for a request it cannot serve. As a choice made here, a malformed request, another session, a count of zero and a number the server does not hold get no reply.
 
 ## Faults and links
 
