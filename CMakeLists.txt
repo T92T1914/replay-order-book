@@ -36,6 +36,11 @@ if(BUILD_TESTING)
   rob_warnings(itch_parser_test)
   add_test(NAME itch_parser COMMAND itch_parser_test)
 
+  add_executable(moldudp64_test tests/moldudp64_test.cpp)
+  target_link_libraries(moldudp64_test PRIVATE rob_itch)
+  rob_warnings(moldudp64_test)
+  add_test(NAME moldudp64 COMMAND moldudp64_test)
+
   add_library(rob_books INTERFACE)
   target_link_libraries(rob_books INTERFACE rob_itch)
   add_executable(book_test tests/book_test.cpp)
