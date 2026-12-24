@@ -85,15 +85,18 @@ def power_state():
 
 
 def process_priority():
-    """The priority of this process, which the harness inherits."""
+    """The priority the harness gets from this process.
+
+    Windows hands only the two lowest classes on to a child. Under any other the harness
+    runs at normal priority.
+    """
     if sys.platform != "win32":
         return f"nice {os.nice(0)}"
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.GetCurrentProcess.restype = ctypes.c_void_p
     kernel.GetPriorityClass.argtypes = [ctypes.c_void_p]
-    names = {0x40: "idle", 0x4000: "below normal", 0x20: "normal", 0x8000: "above normal", 0x80: "high",
-             0x100: "real time"}
-    return names.get(kernel.GetPriorityClass(kernel.GetCurrentProcess()))
+    found = kernel.GetPriorityClass(kernel.GetCurrentProcess())
+    return {0x40: "idle", 0x4000: "below normal"}.get(found, "normal") if found else None
 
 
 def isolated_cpus():

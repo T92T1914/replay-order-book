@@ -1,11 +1,14 @@
 // Pins the calling thread to one logical processor, says which physical core a logical
-// processor belongs to, and reads how much processor time the machine has used.
+// processor belongs to, and reads how much processor time the machine and the calling
+// thread have used.
 #pragma once
 
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+
+#include "rob/clock.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -20,6 +23,7 @@
 #elif defined(__linux__)
 #include <sched.h>
 #include <sys/resource.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <fstream>
@@ -109,6 +113,32 @@ inline std::optional<ProcessorTime> processor_time() {
     const auto seconds = [](const timeval& v) { return static_cast<double>(v.tv_sec) + static_cast<double>(v.tv_usec) * 1e-6; };
     t.own = seconds(own.ru_utime) + seconds(own.ru_stime);
     return t;
+#else
+    return std::nullopt;
+#endif
+}
+
+// How long the calling thread has had a processor, and a clock that also runs while it
+// has none, in the same unit. The ratio of two differences is the share of the time in
+// which the thread could run at all.
+struct ThreadTime {
+    std::uint64_t own = 0, elapsed = 0;
+};
+
+inline std::optional<ThreadTime> thread_time() {
+#if defined(_WIN32) && ROB_HAS_TSC
+    // Microsoft does not document the unit. docs/timing-method.md says how it was checked.
+    ULONG64 cycles = 0;
+    if (!tsc_is_usable() || !QueryThreadCycleTime(GetCurrentThread(), &cycles)) return std::nullopt;
+    return ThreadTime{cycles, TscClock::now()};
+#elif defined(__linux__)
+    timespec own{}, now{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &own) != 0 || clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+        return std::nullopt;
+    const auto ns = [](const timespec& t) {
+        return static_cast<std::uint64_t>(t.tv_sec) * 1000000000 + static_cast<std::uint64_t>(t.tv_nsec);
+    };
+    return ThreadTime{ns(own), ns(now)};
 #else
     return std::nullopt;
 #endif
