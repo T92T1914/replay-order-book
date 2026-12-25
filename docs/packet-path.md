@@ -4,7 +4,7 @@ A market data feed arrives as network packets, and a packet can be lost, repeate
 
 The source is the [MoldUDP64 Protocol Specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/moldudp64.pdf), version 1.00, whose last revision is dated August 2, 2024. It was read on December 24, 2026. Where the specification states no rule, the text below says that the rule is a choice made here.
 
-The packets, the receiver and the rewind server are written and tested on synthetic messages. The recorded day has not been run through the packet path, and no time it takes is measured.
+The packets, the receiver and the rewind server are written and tested on synthetic messages. [`results/packet-recovery.md`](../results/packet-recovery.md) records the recorded day run through them with packets lost. No time the packet path takes is measured.
 
 ## Downstream packet
 
