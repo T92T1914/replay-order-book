@@ -176,6 +176,18 @@ if(BUILD_TESTING)
   add_test(NAME replay_compare COMMAND replay_compare ${synthetic_slice} 7)
   set_tests_properties(write_synthetic_slice PROPERTIES FIXTURES_SETUP synthetic_slice)
   set_tests_properties(replay_compare PROPERTIES FIXTURES_REQUIRED synthetic_slice)
+
+  # A run that compares nothing must fail. The slice holds stock 7, so 9 names no
+  # stock in it and 65543 is 7 past the range of a locate.
+  function(rob_compare_refuses name locate)
+    add_test(NAME replay_compare_${name} COMMAND replay_compare ${synthetic_slice} ${locate})
+    set_tests_properties(replay_compare_${name} PROPERTIES
+      FIXTURES_REQUIRED synthetic_slice PROCESSORS 2 TIMEOUT 600 WILL_FAIL TRUE)
+  endfunction()
+  rob_compare_refuses(other_stock 9)
+  rob_compare_refuses(not_a_number abc)
+  rob_compare_refuses(trailing_text 7x)
+  rob_compare_refuses(out_of_range 65543)
   set_tests_properties(replay replay_compare PROPERTIES PROCESSORS 2 TIMEOUT 600)
   if(Python3_FOUND)
     add_test(NAME latency COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_run_latency.py

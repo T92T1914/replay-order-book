@@ -3,15 +3,18 @@
 // with the parser on a second thread and the queue in between, and compares the two
 // replays. The file is a slice written by scripts/fetch_itch.py.
 // Usage: replay_compare <slice file> <stock locate> [queue capacity]
-// Exits 0 only if every message gave the same result and the same book state in both
-// books, and both replays went through the same states.
+// Exits 0 only if at least one message changed the book, every message gave the same
+// result and the same book state in both books, and both replays went through the same
+// states. A locate that names no stock in the file would otherwise compare empty books.
 #include <bit>
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
+#include <string_view>
 #include <vector>
 
 #include "rob/replay.hpp"
@@ -40,7 +43,13 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "usage: replay_compare <slice file> <stock locate> [queue capacity]\n");
         return 2;
     }
-    const auto locate = static_cast<std::uint16_t>(std::strtoul(argv[2], nullptr, 10));
+    const std::string_view text = argv[2];
+    std::uint16_t locate = 0;
+    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), locate);
+    if (error != std::errc{} || end != text.data() + text.size()) {
+        std::fprintf(stderr, "the stock locate must be a whole number from 0 to 65535\n");
+        return 2;
+    }
     const std::size_t capacity = argc == 4 ? static_cast<std::size_t>(std::strtoull(argv[3], nullptr, 10)) : 1024;
     if (!std::has_single_bit(capacity)) {
         std::fprintf(stderr, "the queue capacity must be a power of two\n");
@@ -58,5 +67,9 @@ int main(int argc, char** argv) {
     const rob::ReplayResult two = rob::replay_through_queue(data, locate, capacity);
     print("two threads", two);
     std::printf("same replay %s\n", one == two ? "yes" : "no");
+    if (one.applied[0] == 0) {
+        std::fprintf(stderr, "no message changed the book, so the stock locate may name another stock\n");
+        return 1;
+    }
     return clean(one) && clean(two) && one == two ? 0 : 1;
 }
