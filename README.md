@@ -1,6 +1,6 @@
 # Replay order book
 
-Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser, the books, the lock free queue that connects them and the harness that times them are written and tested. No timing run on the recorded day has been made yet, so the project reports no latency figure.
+Replay order book is a study of data structures and measurement in C++20. It builds a limit order book, the record of an instrument's resting buy and sell orders by price, from a replayed public market data feed. It is not a trading system. The parser, the books, the lock free queue that connects them and the harness that times them are written and tested. So is a packet path that recovers lost packets. No timing run on the recorded day has been made yet, so the project reports no latency figure.
 
 ## Status
 
@@ -52,6 +52,18 @@ No run is recorded yet.
 ### 6. Write up
 
 Not started. It will report, with a figure, what was measured, on which machine, and what the results do not show.
+
+## Packet path
+
+A market data feed arrives in network packets, and a packet can be lost, repeated or overtaken by a later one. Nasdaq's MoldUDP64 protocol numbers every message, so a receiver can notice a gap and ask for the missing messages again. This part of the project puts that protocol in front of the parser.
+
+`include/rob/moldudp64.hpp` builds and reads the packets. The receiver in `include/rob/mold_receiver.hpp` hands each message on once and in order, holds packets that arrive ahead of a gap, up to 1 MiB by default, and requests what is missing from a rewind server. [`docs/packet-path.md`](docs/packet-path.md) lists each way the sequence can break, what the receiver does and the test that covers it.
+
+`tests/packet_replay_test.cpp` sends a synthetic stream of 500 messages through the packet path under 1,000 seeds of lost, repeated and delayed packets, and requires each run to end with the book hash of the single thread replay. It also runs 20 seeds through UDP sockets on 127.0.0.1. Two further builds each break one line of the receiver, and their tests pass only when a seeded replay ends with a different book.
+
+On December 24, 2026 the AAPL messages went through the packet path inside one process in five runs, with loss rates from 0.1 to 10 percent and, in one run, repeated and delayed packets as well. Each ended with the book hash of the single thread replay and no mismatch between the two books. [`results/packet-recovery.md`](results/packet-recovery.md) has the rates, seeds and counts.
+
+The receiver reads one feed line and does not arbitrate between two. Nothing was sent beyond one machine, and no time the packet path takes is measured.
 
 ## Build and test
 
