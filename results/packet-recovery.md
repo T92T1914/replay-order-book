@@ -22,7 +22,7 @@ Each rate is the chance that one packet is lost, sent twice or delayed, drawn fo
 | 10% | 0% | 0% | 4 | 4,966 | 549 | 3,132 | 5,269 | 4,720 | 62,610 |
 | 1% | 1% | 1% | 5 | 465 | 5 | 794 | 814 | 819 | 13,221 |
 
-A gap is counted each time the receiver goes from having every message named so far to missing one. Packets lost toward the receiver include heartbeats, end of session packets and replies as well as data packets. The receiver discarded no packet for lack of buffer space in any run. The second and fifth runs lost the same numbers of packets and requests by chance, since their seeds differ.
+A gap is counted each time the receiver goes from having every message named so far to missing one. Packets lost toward the receiver include heartbeats, end of session packets and replies as well as data packets. The receiver discarded no packet for lack of buffer space in any run. Retransmits are the reply packets the rewind server sent. The second and fifth runs have different seeds, and their equal counts of lost packets and lost requests are a coincidence.
 
 ## Build
 
