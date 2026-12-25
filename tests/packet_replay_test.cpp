@@ -194,6 +194,43 @@ void test_refused_and_other_session() {
     CHECK(c.got == numbers(1) && !c.receiver.complete() && !c.receiver.poll(0).has_value());
 }
 
+void test_request_delay() {
+    mold::Receiver receiver(kSession, 1, mold::kDefaultBufferBytes, 8, 3);
+    Buffer got;
+    const auto take = [&](const Buffer& d) { receiver.receive(d, [&](mold::Bytes m) { got.push_back(m[0]); }); };
+    const auto asks = [&](std::uint64_t now, std::uint64_t first, std::uint16_t count) {
+        const auto request = receiver.poll(now);
+        return request && *request == mold::Header{kSession, first, count};
+    };
+    // The other line brings message 1 inside the delay, so nothing is asked for.
+    take(data(2, 1));
+    CHECK(!receiver.poll(10).has_value());
+    CHECK(!receiver.poll(12).has_value());
+    take(data(1, 1));
+    CHECK(got == numbers(2) && !receiver.poll(13).has_value());
+    CHECK(receiver.counts().requests == 0);
+    // Neither line brings message 3. The delay counts from the poll that first saw it.
+    take(data(4, 1));
+    CHECK(!receiver.poll(20).has_value());
+    CHECK(!receiver.poll(22).has_value());
+    CHECK(asks(23, 3, 1));
+    // Asked for again after the retry limit, with no second delay added.
+    CHECK(!receiver.poll(30).has_value());
+    CHECK(asks(31, 3, 1));
+    CHECK(receiver.counts().requests == 2 && receiver.counts().repeats == 1);
+
+    // Two holes. When the first is filled, the second waits the whole delay again.
+    take(data(3, 1));
+    take(data(6, 1));
+    take(data(8, 1));
+    CHECK(!receiver.poll(40).has_value());
+    CHECK(!receiver.poll(42).has_value());
+    take(data(5, 1));
+    CHECK(!receiver.poll(43).has_value());
+    CHECK(!receiver.poll(45).has_value());
+    CHECK(asks(46, 7, 1));
+}
+
 // The framed stream of the one byte messages 1 to 9.
 void test_rewind_server() {
     Buffer framed;
@@ -289,6 +326,66 @@ void test_seeded_replays() {
                 static_cast<unsigned long long>(t.retransmitted), static_cast<unsigned long long>(t.discarded));
 }
 
+void test_two_lines() {
+    const Buffer stream = synthetic::Feed(11).make(500);
+    const ReplayResult clean = replay_one_thread(stream, synthetic::kLocate);
+    mold::MemoryLink memory;
+
+    // One line loses everything and the other nothing, so nothing is asked for.
+    for (const bool first_dead : {true, false}) {
+        mold::PacketReplayOptions o;
+        o.max_packet = 100;
+        o.second_line = true;
+        (first_dead ? o.faults : o.second_faults).drop = 1000;
+        const auto r = mold::replay_through_packets(stream, synthetic::kLocate, o, memory);
+        CHECK(r && r->complete && r->book == clean);
+        CHECK(r && r->receiver.requests == 0 && r->retransmitted == 0);
+    }
+
+    // Nothing is lost and packets only run late, on both lines. A delay longer than
+    // the latest packet asks for nothing, and no delay asks for what is on its way.
+    for (const std::uint64_t request_delay : {std::uint64_t{9}, std::uint64_t{0}}) {
+        mold::PacketReplayOptions o;
+        o.max_packet = 100;
+        o.second_line = true;
+        o.faults.delay = o.second_faults.delay = 400;
+        o.request_delay = request_delay;
+        const auto r = mold::replay_through_packets(stream, synthetic::kLocate, o, memory);
+        CHECK(r && r->complete && r->book == clean);
+        CHECK(r && (r->receiver.requests == 0) == (request_delay != 0));
+    }
+
+    // The same losses with one line and with two. The second line draws its own.
+    std::uint64_t one = 0, two = 0, undelayed = 0, second_dropped = 0;
+    for (std::uint64_t seed = 1; seed <= 1000; ++seed) {
+        mold::PacketReplayOptions o = options_for(seed);
+        o.request_delay = o.faults.max_delay + 1;
+        const auto single = mold::replay_through_packets(stream, synthetic::kLocate, o, memory);
+        o.second_line = true;
+        o.second_faults = o.faults;
+        const auto both = mold::replay_through_packets(stream, synthetic::kLocate, o, memory);
+        o.request_delay = 0;
+        const auto at_once = mold::replay_through_packets(stream, synthetic::kLocate, o, memory);
+        CHECK(at_once && at_once->complete && at_once->book == clean);
+        if (!at_once) return;
+        const bool equal = single && both && single->complete && both->complete && single->book == clean &&
+                           both->book == clean && both->receiver.max_held_bytes <= o.buffer_bytes;
+        CHECK(equal);
+        if (!equal) {
+            std::fprintf(stderr, "two lines: seed %llu\n", static_cast<unsigned long long>(seed));
+            return;
+        }
+        one += single->receiver.requests;
+        two += both->receiver.requests;
+        undelayed += at_once->receiver.requests;
+        second_dropped += both->second.dropped;
+    }
+    CHECK(second_dropped > 0 && two > 0 && two < one);
+    std::printf("1000 seeds: %llu requests with one line, %llu with two, %llu with two and no delay\n",
+                static_cast<unsigned long long>(one), static_cast<unsigned long long>(two),
+                static_cast<unsigned long long>(undelayed));
+}
+
 void test_loopback() {
     const Buffer stream = synthetic::Feed(11).make(500);
     const ReplayResult clean = replay_one_thread(stream, synthetic::kLocate);
@@ -316,7 +413,9 @@ int main(int argc, char** argv) {
         test_requests();
         test_buffer_limit();
         test_refused_and_other_session();
+        test_request_delay();
         test_rewind_server();
+        test_two_lines();
         test_loopback();
     }
     if (failures == 0) test_seeded_replays();
