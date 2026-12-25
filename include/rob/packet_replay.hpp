@@ -110,12 +110,18 @@ struct PacketReplayOptions {
     std::uint64_t heartbeat_every = 16;  // data packets for each heartbeat, 0 for none
     Faults faults;
     std::uint64_t seed = 1;
+    // A second line carries the same data, heartbeat and end of session packets with
+    // faults of its own, and one receiver reads both. Replies use the first line.
+    bool second_line = false;
+    Faults second_faults;
+    std::uint64_t request_delay = 0;  // ticks a number is missing before it is asked for
 };
 
 struct PacketReplayResult {
     ReplayResult book;  // what replay_one_thread fills, from the messages handed on
     ReceiverCounts receiver;
     FaultCounts downstream;  // data, heartbeats, end of session and replies
+    FaultCounts second;      // the second line, all zero without one
     FaultCounts requests;
     std::uint64_t data_packets = 0;
     std::uint64_t retransmitted = 0;  // reply packets the server sent
@@ -134,8 +140,11 @@ std::optional<PacketReplayResult> replay_through_packets(Bytes framed, std::uint
 
     PacketReplayResult result;
     result.data_packets = packets->size();
-    Receiver receiver(options.session, options.first_sequence, options.buffer_bytes, options.retry_after);
+    Receiver receiver(options.session, options.first_sequence, options.buffer_bytes, options.retry_after,
+                      options.request_delay);
     LossyChannel down(options.seed * 2, options.faults);
+    // A seed scrambled so that its draws do not follow those of the other channels.
+    LossyChannel second((options.seed * 2) ^ 0x5851F42D4C957F2DULL, options.second_faults);
     LossyChannel up(options.seed * 2 + 1, options.faults);
     rob::detail::ComparedBooks books(locate);
     const auto apply = [&](Bytes message) {
@@ -147,16 +156,21 @@ std::optional<PacketReplayResult> replay_through_packets(Bytes framed, std::uint
     std::size_t next = 0;
     std::uint64_t next_sequence = options.first_sequence;
     const std::uint64_t ticks = 100 * static_cast<std::uint64_t>(packets->size()) + 100000;
+    const auto publish = [&](const std::vector<std::uint8_t>& packet, std::uint64_t now) {
+        down.push(packet, now);
+        if (options.second_line) second.push(packet, now);
+    };
     for (std::uint64_t now = 0; now < ticks && !receiver.complete() && !receiver.wrong_session(); ++now) {
         if (next < packets->size()) {
             const std::vector<std::uint8_t>& packet = (*packets)[next++];
             next_sequence = parse_packet(packet).packet.next_sequence();
-            down.push(packet, now);
-            if (options.heartbeat_every != 0 && next % options.heartbeat_every == 0) down.push(heartbeat(options.session, next_sequence), now);
+            publish(packet, now);
+            if (options.heartbeat_every != 0 && next % options.heartbeat_every == 0) publish(heartbeat(options.session, next_sequence), now);
         } else {
-            down.push(end_of_session(options.session, next_sequence), now);
+            publish(end_of_session(options.session, next_sequence), now);
         }
         down.deliver(now, [&](Bytes b) { link.send_to_client(b); });
+        second.deliver(now, [&](Bytes b) { link.send_to_client(b); });
         link.receive_at_client([&](Bytes b) { receiver.receive(b, apply); });
         if (const auto request = receiver.poll(now)) up.push(encode_request(*request), now);
         up.deliver(now, [&](Bytes b) { link.send_to_server(b); });
@@ -171,6 +185,7 @@ std::optional<PacketReplayResult> replay_through_packets(Bytes framed, std::uint
     result.complete = receiver.complete();
     result.receiver = receiver.counts();
     result.downstream = down.counts();
+    result.second = second.counts();
     result.requests = up.counts();
     return result;
 }

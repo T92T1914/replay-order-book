@@ -73,6 +73,7 @@ Each test below is a function in `tests/packet_replay_test.cpp`.
 | End of session names a number below the expected one | No action, since the packet is stale | `test_end_of_session` |
 | A reply holds fewer messages than were asked for | Request the rest | `test_requests` |
 | A request or its reply is lost | Ask again after a time limit | `test_requests` |
+| The other line brings a missing message before its request is due | Apply it and ask for nothing | `test_request_delay` |
 | The buffer is full | Discard the packet and request its messages later | `test_buffer_limit` |
 | The packet names another session | Stop and report it | `test_refused_and_other_session` |
 | The reader refuses the packet | Count it and treat it as lost | `test_refused_and_other_session` |
@@ -82,6 +83,14 @@ The receiver example in the specification sends a request when a number does not
 ## Recovery buffer
 
 The receiver holds the packets that arrived ahead of a gap, up to 1 MiB of packet bytes by default. A packet that would pass the limit is discarded. A packet that starts at or before the expected number is applied without being held, so a full buffer cannot stop progress. One request is open at a time. It covers the messages from the expected number up to the first held packet, or up to the last number any packet has named, and at most 65534 of them. If the expected number has not moved after a time limit, the request is sent again.
+
+## Two lines
+
+One receiver can read two lines that carry the same packets. It takes whichever copy of a message comes first and drops the other as a duplicate, so it needs no separate arbiter. Reading two lines this way is a choice made here. A request sent the moment one line shows a gap can be wasted, because the other line may be about to fill it. The receiver therefore takes a request delay: it first asks for a number only once it has been missing for that long. The delay is zero by default, and it starts again each time the expected number moves and leaves another number missing, so recovering a long run that needs several replies waits once for each.
+
+In `include/rob/packet_replay.hpp` the second line draws its own faults from the same seed. The replies to requests use the first line. The delay saves a request only when a copy is late and not lost. When both lines lose a message, waiting puts the request off and packets keep arriving behind the gap.
+
+`test_two_lines` checks that nothing is requested while one line loses everything and the other nothing. With packets late on both lines and none lost, it checks that a delay longer than the latest packet asks for nothing and that no delay does ask. It then runs 1,000 seeds with one line and with two, requires every run to end with the clean book hash, and requires fewer requests in total with two. In a run of the test on December 25, 2026, those seeds, with losses of up to 30 percent and a 600 byte buffer on every third one, made 140,008 requests with one line, 86,339 with two and the delay, and 80,806 with two and no delay, so under that much loss the delay cost requests. Both lines are simulated in one process. The recorded day has not been run with two lines.
 
 ## Rewind server
 

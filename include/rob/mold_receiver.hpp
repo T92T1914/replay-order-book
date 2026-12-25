@@ -38,9 +38,10 @@ struct ReceiverCounts {
 class Receiver {
 public:
     Receiver(const Session& session, std::uint64_t first_sequence,
-             std::size_t buffer_bytes = kDefaultBufferBytes, std::uint64_t retry_after = kDefaultRetryAfter)
+             std::size_t buffer_bytes = kDefaultBufferBytes, std::uint64_t retry_after = kDefaultRetryAfter,
+             std::uint64_t request_delay = 0)
         : session_(session), expected_(first_sequence), known_(first_sequence),
-          buffer_bytes_(buffer_bytes), retry_after_(retry_after) {}
+          buffer_bytes_(buffer_bytes), retry_after_(retry_after), request_delay_(request_delay) {}
 
     // Takes one UDP payload. Calls `sink` with each message that is now next in order.
     template <typename Sink>
@@ -64,12 +65,18 @@ public:
         if (!had_gap && missing()) ++counts_.gaps;
     }
 
-    // The request to send now, if any. A gap is asked for at once, and asked for
-    // again when the next number has not moved for `retry_after`.
+    // The request to send now, if any. A number is first asked for once polls have
+    // found it missing for `request_delay`, which gives a second feed line the time
+    // to bring it, and asked for again when it has not come for `retry_after`.
     std::optional<Header> poll(std::uint64_t now) {
         if (wrong_session_ || !missing()) return std::nullopt;
+        if (noticed_ != expected_) {
+            noticed_ = expected_;
+            noticed_at_ = now;
+        }
         const bool same = asked_from_ == expected_;
         if (same && now - asked_at_ < retry_after_) return std::nullopt;
+        if (!same && now - noticed_at_ < request_delay_) return std::nullopt;
         asked_from_ = expected_;
         asked_at_ = now;
         ++counts_.requests;
@@ -157,6 +164,9 @@ private:
     std::optional<std::uint64_t> end_;
     std::size_t buffer_bytes_;
     std::uint64_t retry_after_;
+    std::uint64_t request_delay_;
+    std::optional<std::uint64_t> noticed_;  // the missing number the last poll saw
+    std::uint64_t noticed_at_ = 0;
     std::optional<std::uint64_t> asked_from_;
     std::uint64_t asked_at_ = 0;
     std::map<std::uint64_t, std::vector<std::uint8_t>> held_;
