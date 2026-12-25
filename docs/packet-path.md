@@ -1,10 +1,10 @@
 # The packet path
 
-A market data feed arrives as network packets, and a packet can be lost, repeated or overtaken by a later one. Nasdaq's MoldUDP64 protocol numbers every message so that a receiver can notice this and ask for the messages again. This document describes the packets, what `include/rob/moldudp64.hpp` builds and reads, and how a receiver is to handle each way a sequence can break.
+A market data feed arrives as network packets, and a packet can be lost, repeated or overtaken by a later one. Nasdaq's MoldUDP64 protocol numbers every message so that a receiver can notice this and ask for the messages again. This document describes the packets, what `include/rob/moldudp64.hpp` builds and reads, and how the receiver in `include/rob/mold_receiver.hpp` handles each way a sequence can break.
 
 The source is the [MoldUDP64 Protocol Specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/moldudp64.pdf), version 1.00, whose last revision is dated August 2, 2024. It was read on December 24, 2026. Where the specification states no rule, the text below says that the rule is a choice made here.
 
-The packet format is written and tested. The receiver that handles gaps is not written yet.
+The packets, the receiver and the rewind server are written and tested on synthetic messages. The recorded day has not been run through the packet path, and no time it takes is measured.
 
 ## Downstream packet
 
@@ -55,23 +55,40 @@ A request is read only when it is exactly 20 bytes.
 
 ## Gap cases
 
-This section is the plan for the receiver, which is not written yet. The receiver keeps the sequence number it expects next. It starts from a session name and a sequence number given to it. The receiver example in the specification takes the session from the first packet instead, and gives a configured session and number only to a restarted client. Starting from given values is a choice made here. The reader and the builder assume no first number.
+The receiver keeps the sequence number it expects next. It starts from a session name and a sequence number given to it. The receiver example in the specification takes the session from the first packet instead, and gives a configured session and number only to a restarted client. Starting from given values is a choice made here. The reader and the builder assume no first number.
 
-| Arrival | Planned handling |
-| --- | --- |
-| The packet starts at the expected number | Apply its messages and advance, then apply any held packets that now follow |
-| The packet starts after the expected number | Hold it in a bounded buffer and request the missing range |
-| Every message in the packet was already applied | Drop it as a duplicate |
-| The packet starts before the expected number and ends after it | Skip the applied messages and apply the rest |
-| A heartbeat names a number above the expected one | Messages were lost with no later data to show it, so request them |
-| A heartbeat names a number at or below the expected one | No action |
-| End of session names a number above the expected one | Request the missing messages while these packets continue |
-| End of session names the expected number | The session is complete |
-| End of session names a number below the expected one | No action |
-| A reply holds fewer messages than were asked for | Request the rest |
-| A request or its reply is lost | Ask again after a time limit |
-| The buffer is full | Discard the packet and request its messages later |
-| The packet names another session | Stop and report an error |
-| The reader refuses the packet | Treat it as lost |
+Each test below is a function in `tests/packet_replay_test.cpp`.
+
+| Arrival | Handling | Test |
+| --- | --- | --- |
+| The packet starts at the expected number | Apply its messages, then any held packets that now follow | `test_in_order`, `test_gap_and_fill` |
+| The packet starts after the expected number | Hold it in the recovery buffer and request the missing range | `test_gap_and_fill` |
+| Every message in the packet was already applied | Drop it as a duplicate | `test_duplicates_and_overlap` |
+| The packet starts before the expected number and ends after it | Skip the applied messages and apply the rest | `test_duplicates_and_overlap` |
+| Two held packets start at one number | Keep the one with more messages | `test_duplicates_and_overlap` |
+| A heartbeat names a number above the expected one | Messages were lost with no later data to show it, so request them | `test_heartbeat` |
+| A heartbeat names a number at or below the expected one | No action | `test_heartbeat` |
+| End of session names a number above the expected one | Request the missing messages while these packets continue | `test_end_of_session` |
+| End of session names the expected number | The session is complete if no named message is missing | `test_end_of_session` |
+| End of session names a number below the expected one | No action, since the packet is stale | `test_end_of_session` |
+| A reply holds fewer messages than were asked for | Request the rest | `test_requests` |
+| A request or its reply is lost | Ask again after a time limit | `test_requests` |
+| The buffer is full | Discard the packet and request its messages later | `test_buffer_limit` |
+| The packet names another session | Stop and report it | `test_refused_and_other_session` |
+| The reader refuses the packet | Count it and treat it as lost | `test_refused_and_other_session` |
 
 The receiver example in the specification sends a request when a number does not match and then waits for a new packet. Holding the later packets is a choice made here, so that one lost packet does not mean requesting again everything that arrived after it.
+
+## Recovery buffer
+
+The receiver holds the packets that arrived ahead of a gap, up to 1 MiB of packet bytes by default. A packet that would pass the limit is discarded. A packet that starts at or before the expected number is applied without being held, so a full buffer cannot stop progress. One request is open at a time. It covers the messages from the expected number up to the first held packet, or up to the last number any packet has named, and at most 65534 of them. If the expected number has not moved after a time limit, the request is sent again.
+
+## Rewind server
+
+`RewindServer` holds every message of the session and answers a request with one packet of as many of the messages asked for as fit whole. Its largest packet is set apart from the sender's, so a reply can end in the middle of a packet that was lost or delayed. The specification states no rule for a request it cannot serve. As a choice made here, a malformed request, another session, a count of zero and a number the server does not hold get no reply.
+
+## Faults and links
+
+`include/rob/packet_replay.hpp` sends a framed stream through the packet path. Each packet in either direction can be dropped, sent twice or delayed, so that later ones overtake it. The draws come from a stated seed, and time is counted in ticks, so a run through `MemoryLink` in one process repeats exactly. `UdpLink` in `include/rob/udp_loopback.hpp` carries the same packets between two UDP sockets bound to 127.0.0.1. Unicast on loopback stands in for the multicast of a real feed. Nothing is sent beyond the machine, and arrival times on a socket are not fixed by the seed.
+
+`test_seeded_replays` runs a synthetic stream of 500 messages under 1,000 seeds, with losses of up to 30 percent, and requires each run to end with the same counts and book hash as the single thread replay. Every third seed limits the buffer to 600 bytes. `test_loopback` runs 20 seeds through the sockets. Two further builds each break one line of the receiver, and their tests pass only when a seeded replay ends with a different book.
