@@ -178,7 +178,7 @@ if(BUILD_TESTING)
   set_tests_properties(replay_compare PROPERTIES FIXTURES_REQUIRED synthetic_slice)
 
   # A run that compares nothing must fail. The slice holds stock 7, so 9 names no
-  # stock in it and 65543 is 7 past the range of a locate.
+  # stock in it and 65543 would wrap to 7 if it were cut to 16 bits.
   function(rob_compare_refuses name locate)
     add_test(NAME replay_compare_${name} COMMAND replay_compare ${synthetic_slice} ${locate})
     set_tests_properties(replay_compare_${name} PROPERTIES
