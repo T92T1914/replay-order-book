@@ -139,6 +139,10 @@ add_executable(replay_compare tools/replay_compare.cpp)
 target_link_libraries(replay_compare PRIVATE rob_itch Threads::Threads)
 rob_warnings(replay_compare)
 
+add_executable(packet_recovery tools/packet_recovery.cpp)
+target_link_libraries(packet_recovery PRIVATE rob_itch Threads::Threads)
+rob_warnings(packet_recovery)
+
 # The harness writes the commit and the flags it was built from into the record of
 # every run. The commit is read at every build.
 add_custom_target(rob_revision
@@ -189,6 +193,8 @@ if(BUILD_TESTING)
   rob_compare_refuses(trailing_text 7x)
   rob_compare_refuses(out_of_range 65543)
   set_tests_properties(replay replay_compare PROPERTIES PROCESSORS 2 TIMEOUT 600)
+  add_test(NAME packet_recovery COMMAND packet_recovery ${synthetic_slice} 7)
+  set_tests_properties(packet_recovery PROPERTIES FIXTURES_REQUIRED synthetic_slice TIMEOUT 600)
   if(Python3_FOUND)
     add_test(NAME latency COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_run_latency.py
       $<TARGET_FILE:latency> ${synthetic_slice})
