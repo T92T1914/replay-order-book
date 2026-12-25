@@ -62,6 +62,16 @@ The stamps are four little endian 64 bit words for each message: index, intended
 
 Every run ends with a check of the book. Its final state must hash to the same value as a replay of the same messages on one thread, or the run is refused. A slice in which no timed message changes the book is refused as well, since it most likely belongs to another stock.
 
+## The runs of the recorded day
+
+The runs of the AAPL messages of January 30, 2020 follow five rules, written down on December 25, 2026, before the first run. The script that applies the rules for the rates and the start of a round is not part of the repository.
+
+1. **Settings.** There are six, or fewer when two of the rates come out equal. The open mode runs at three rates. The paced mode runs from 09:30 to 09:31 at the recorded speed and from 09:30 to 10:30 at 100 times that speed. The saturated mode has no schedule.
+2. **Rates.** One rate is 100,000 messages a second. The other two are a tenth and a half of the middle throughput of three saturated probe runs, each rounded down to one significant digit. The probe runs are made once, at the start of the first round, and are not recorded.
+3. **Rounds.** One round runs every setting once, and there are six rounds. A slow spell of the machine then does not fall on all runs of one setting.
+4. **Start of a round.** A round starts only when two games that keep the processor busy are closed, the whole machine was less than 20 percent busy over five seconds, and each logical processor of the two cores that run the threads was less than 10 percent busy over the next five. The load is not checked again during a round, so a program that wakes up in the middle of one is part of its results.
+5. **Kept runs.** Every run that passes the checks of the harness is kept, however slow it was. A run that fails them is made again after a new look at the machine.
+
 ## The figures
 
 `scripts/check_results.py` computes every figure from the stamps. With `--write` it stores them in `results/<machine>/summary.json` and in the results table of the README. With `--check` it computes them again and fails when a stored figure, a record or a file of stamps does not agree, or when stamps are missing. It also fails when the runs of one setting differ in anything a repeat should keep, when the runs of one machine come from different builds, slices or states of the machine, and when a run came from a build that the driver refuses. A time outside the results table, in the README or in a document under `results/`, fails the check as well, because nothing would recompute it. That search finds digits before a unit from ns to seconds and nothing else. The table also gives the bounds of the clock offset, how much processor time other programs took during the runs, and the share of the runs in which each thread had its processor, since nothing keeps other programs off the machine.
