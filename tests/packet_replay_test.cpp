@@ -1,17 +1,22 @@
 // Tests for the MoldUDP64 receiver, the rewind server and the whole packet path.
 // Every case in the gap table of docs/packet-path.md has a test here.
 //
-//   packet_replay_test          every test
-//   packet_replay_test seeds    only the seeded replays, for the planted faults
+//   packet_replay_test                      every test
+//   packet_replay_test seeds                only the seeded replays, for the planted faults
+//   packet_replay_test day <slice> <locate> [seed]
+//                                           one and two lines on a file, run by hand
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <limits>
 #include <vector>
 
 #include "rob/packet_replay.hpp"
 #include "rob/udp_loopback.hpp"
+#include "packet_day.hpp"
 #include "synthetic_feed.hpp"
 
 namespace {
@@ -386,6 +391,42 @@ void test_two_lines() {
                 static_cast<unsigned long long>(undelayed));
 }
 
+// The run that results/packet-recovery.md records, on a synthetic stream long enough
+// that packets are lost and asked for again. A locate that names no stock must fail,
+// since it would compare nothing.
+void test_day_runs() {
+    const Buffer stream = synthetic::Feed(11).make(5000);
+    std::uint64_t requests = 0;
+    CHECK(day::replay_with_two_lines(stream, synthetic::kLocate, 0, &requests));
+    CHECK(requests > 0);
+    CHECK(!day::replay_with_two_lines(stream, synthetic::kLocate + 2));
+    CHECK(day::replay_with_two_lines(stream, synthetic::kLocate, 5));
+    CHECK(!day::replay_with_two_lines(stream, synthetic::kLocate, 6));
+}
+
+int run_day(int argc, char** argv) {
+    const char* const usage = "usage: packet_replay_test day <slice file> <stock locate> [seed]\n";
+    if (argc != 4 && argc != 5) {
+        std::fputs(usage, stderr);
+        return 2;
+    }
+    const char* const path = argv[2];
+    const char* const locate_text = argv[3];
+    const char* const seed_text = argc == 5 ? argv[4] : "0";
+    char* seed_end = nullptr;
+    const unsigned long long seed = std::strtoull(seed_text, &seed_end, 10);
+    char* end = nullptr;
+    const unsigned long locate = std::strtoul(locate_text, &end, 10);
+    std::ifstream in(path, std::ios::binary);
+    if (!in || end == locate_text || *end != '\0' || locate > 65535 || seed_end == seed_text ||
+        *seed_end != '\0') {
+        std::fputs(usage, stderr);
+        return 2;
+    }
+    const Buffer bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    return day::replay_with_two_lines(bytes, static_cast<std::uint16_t>(locate), seed) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 void test_loopback() {
     const Buffer stream = synthetic::Feed(11).make(500);
     const ReplayResult clean = replay_one_thread(stream, synthetic::kLocate);
@@ -403,6 +444,7 @@ void test_loopback() {
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (argc > 1 && std::strcmp(argv[1], "day") == 0) return run_day(argc, argv);
     const bool only_seeds = argc > 1 && std::strcmp(argv[1], "seeds") == 0;
     if (!only_seeds) {
         test_in_order();
@@ -416,6 +458,7 @@ int main(int argc, char** argv) {
         test_request_delay();
         test_rewind_server();
         test_two_lines();
+        test_day_runs();
         test_loopback();
     }
     if (failures == 0) test_seeded_replays();
