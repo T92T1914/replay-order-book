@@ -3,7 +3,8 @@
 //
 //   packet_replay_test                      every test
 //   packet_replay_test seeds                only the seeded replays, for the planted faults
-//   packet_replay_test day <slice> <locate> one and two lines on a file, run by hand
+//   packet_replay_test day <slice> <locate> [seed]
+//                                           one and two lines on a file, run by hand
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -396,18 +397,23 @@ void test_day_runs() {
     const Buffer stream = synthetic::Feed(11).make(500);
     CHECK(day::replay_with_two_lines(stream, synthetic::kLocate));
     CHECK(!day::replay_with_two_lines(stream, synthetic::kLocate + 2));
+    CHECK(day::replay_with_two_lines(stream, synthetic::kLocate, 5));
+    CHECK(!day::replay_with_two_lines(stream, synthetic::kLocate, 6));
 }
 
-int run_day(const char* path, const char* locate_text) {
+int run_day(const char* path, const char* locate_text, const char* seed_text) {
+    char* seed_end = nullptr;
+    const unsigned long long seed = std::strtoull(seed_text, &seed_end, 10);
     char* end = nullptr;
     const unsigned long locate = std::strtoul(locate_text, &end, 10);
     std::ifstream in(path, std::ios::binary);
-    if (!in || end == locate_text || *end != '\0' || locate > 65535) {
-        std::fprintf(stderr, "usage: packet_replay_test day <slice file> <stock locate>\n");
+    if (!in || end == locate_text || *end != '\0' || locate > 65535 || seed_end == seed_text ||
+        *seed_end != '\0') {
+        std::fprintf(stderr, "usage: packet_replay_test day <slice file> <stock locate> [seed]\n");
         return 2;
     }
     const Buffer bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-    return day::replay_with_two_lines(bytes, static_cast<std::uint16_t>(locate)) ? EXIT_SUCCESS : EXIT_FAILURE;
+    return day::replay_with_two_lines(bytes, static_cast<std::uint16_t>(locate), seed) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 void test_loopback() {
@@ -427,7 +433,8 @@ void test_loopback() {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 4 && std::strcmp(argv[1], "day") == 0) return run_day(argv[2], argv[3]);
+    if ((argc == 4 || argc == 5) && std::strcmp(argv[1], "day") == 0)
+        return run_day(argv[2], argv[3], argc == 5 ? argv[4] : "0");
     const bool only_seeds = argc > 1 && std::strcmp(argv[1], "seeds") == 0;
     if (!only_seeds) {
         test_in_order();

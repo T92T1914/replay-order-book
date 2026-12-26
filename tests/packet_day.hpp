@@ -10,9 +10,11 @@
 
 namespace day {
 
-// True only when the file holds messages for the stock and every run completes with
-// the counts and book hash of the single thread replay and no mismatch.
-inline bool replay_with_two_lines(rob::mold::Bytes data, std::uint16_t locate) {
+// True only when the file holds messages for the stock, at least one rate was run and
+// every run completes with the counts and book hash of the single thread replay and no
+// mismatch. A seed other than 0 runs only the rate that has that seed, so the rates
+// can run side by side.
+inline bool replay_with_two_lines(rob::mold::Bytes data, std::uint16_t locate, std::uint64_t only_seed = 0) {
     const auto u = [](std::uint64_t v) { return static_cast<unsigned long long>(v); };
     const rob::ReplayResult clean = rob::replay_one_thread(data, locate);
     std::printf("single thread: messages %llu, parse errors %llu, mismatches %llu, book hash %016llx\n",
@@ -27,11 +29,14 @@ inline bool replay_with_two_lines(rob::mold::Bytes data, std::uint16_t locate) {
                 "| Largest buffer, bytes | Discarded | Mismatches | Book hash |\n");
     std::printf("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
     bool all_equal = true;
+    bool ran = false;
     std::uint64_t seed = 0;
     for (const rob::mold::Faults& faults : runs) {
         rob::mold::PacketReplayOptions options;
         options.faults = faults;
         options.seed = ++seed;
+        if (only_seed != 0 && seed != only_seed) continue;
+        ran = true;
         // One line, then two that ask at once, then two that wait one tick longer
         // than the latest packet can be.
         const struct {
@@ -64,7 +69,7 @@ inline bool replay_with_two_lines(rob::mold::Bytes data, std::uint16_t locate) {
             }
         }
     }
-    return all_equal;
+    return ran && all_equal;
 }
 
 }  // namespace day
