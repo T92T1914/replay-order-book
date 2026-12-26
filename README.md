@@ -63,7 +63,7 @@ A market data feed arrives in network packets, and a packet can be lost, repeate
 
 On December 24, 2026 the AAPL messages went through the packet path inside one process in five runs, with loss rates from 0.1 to 10 percent and, in one run, repeated and delayed packets as well. Each ended with the book hash of the single thread replay and no mismatch between the two books. [`results/packet-recovery.md`](results/packet-recovery.md) has the rates, seeds and counts.
 
-The receiver can also read a second line that carries the same packets, taking whichever copy of a message comes first. It can also wait a set time before it asks for a missing message, which saves a request when the other copy is only late. On December 26, 2026 the AAPL messages went over two simulated lines at the same five rates, with and without that wait, and all ten runs ended with the same book hash and no mismatch. In the runs that lost 10 percent of the packets the receiver sent 5,269 requests with one line and 453 with two and no wait. Nothing was sent beyond one machine, and no time the packet path takes is measured.
+The receiver can also read a second line that carries the same packets, taking whichever copy of a message comes first. It can also wait a set time before it asks for a missing message, which saves a request when the other copy is only late. On December 26, 2026 the AAPL messages went over two simulated lines at the same five sets of rates, with and without that wait, and all ten runs ended with the same book hash and no mismatch. In the runs that lost 10 percent of the packets the receiver sent 5,269 requests with one line and 453 with two and no wait. Nothing was sent beyond one machine, and no time the packet path takes is measured.
 
 ## Build and test
 

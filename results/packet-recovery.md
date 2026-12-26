@@ -28,7 +28,7 @@ A gap is counted each time the receiver goes from having every message named so 
 
 The test program `tests/packet_replay_test.cpp` has a `day` mode that repeats the five runs and adds two runs with a second line at each rate. The second line carried the same data, heartbeat and end of session packets as the first. It lost, repeated and delayed them at the same rates, with draws of its own from the same seed. Both lines and their losses are simulated inside one process. The receiver took whichever copy of a message came first, and the replies to its requests came over the first line.
 
-In one of the two runs the receiver asked for a missing message at once. In the other it waited 9 ticks before the first request, one more than the longest delay of a packet, so that a late copy could still arrive on the other line.
+In one of the two runs the receiver asked for a missing message at once. In the other it first asked for a message once it had been missing for 9 ticks, one more than the longest delay of a packet, so that a late copy on either line could still arrive.
 
 | Lost | Sent twice | Delayed | Seed | Lines | Request delay, ticks | Packets lost, first line | Packets lost, second line | Requests lost | Gaps | Requests sent | Retransmits | Largest recovery buffer, bytes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -50,7 +50,7 @@ In one of the two runs the receiver asked for a missing message at once. In the 
 
 The one line runs gave the counts of the first table again. No run discarded a packet for lack of buffer space, and all 15 ended with no mismatch and the book hash `733d0fba82725911`.
 
-With two lines and no wait the receiver sent between 1 and 453 requests, against 36 to 5,269 with one line. The wait saved requests only in the runs with delayed packets, 2 against 17. In the runs that only lost packets it saved none and sent 118 against 112 and 517 against 453 at the two highest rates. The largest recovery buffer was larger with the wait at every rate, because packets keep arriving behind the gap. A gap that the second line fills within the same tick is counted and needs no request, so the two line runs count more gaps than requests.
+With two lines and no wait the receiver sent between 1 and 453 requests, against 36 to 5,269 with one line. The wait saved requests only in the runs with delayed packets, 2 against 17. In the runs that only lost packets it saved none and sent 118 against 112 and 517 against 453 at the two highest rates. The largest recovery buffer was larger with the wait at every rate, because packets keep arriving behind the gap. A gap that closes within the same tick, or before the wait ends, is counted and needs no request, so the two line runs count more gaps than requests.
 
 ## Build
 
@@ -59,6 +59,6 @@ Commit 8eae79e, built with CMake in Release with `cl` on Windows. The build pass
 ## Limits
 
 1. One stock on one day, one seed for each set of rates. The 1,000 seed test uses a synthetic stream.
-2. The packets stayed inside one process, on one line and on two. The day was not sent through sockets, and nothing here describes a real network.
+2. The packets stayed inside one process. The day was not sent through sockets, and nothing here describes a real network.
 3. Loss is drawn independently for each packet. Real loss can come in bursts, and one cause can hit both lines at once. These runs model neither.
 4. No time was measured. The result says that recovery gave the same books, and nothing about how long it took.
