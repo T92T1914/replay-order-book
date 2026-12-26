@@ -10,7 +10,7 @@ The name and the date come from the record scripts/fetch_itch.py writes beside a
 slice without that record is refused.
 
     python scripts/run_latency.py --harness build/latency --slice data/AAPL.01302020.itch --locate 13
-        --machine ryzen-7800x3d-windows --samples data/samples --handler-cpu 2 --book-cpu 4
+        --machine ryzen-7800x3d-windows --samples data/samples --handler-cpu 8 --book-cpu 12
         --plan open:100000 paced:1:09:30:00:09:31:00 saturated
 
 A plan entry is open:<messages per second>, saturated, or
