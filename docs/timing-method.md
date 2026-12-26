@@ -64,13 +64,14 @@ Every run ends with a check of the book. Its final state must hash to the same v
 
 ## The runs of the recorded day
 
-The runs of the AAPL messages of January 30, 2020 follow five rules, written down on December 25, 2026, before the first run. The script that applies the rules for the rates and the start of a round is not part of the repository.
+The runs of the AAPL messages of January 30, 2020 follow six rules. The cores were chosen on December 26, 2026 and the other rules were written down on December 25, all before the first run. The script that applies the rules for the rates and the start of a round is not part of the repository.
 
 1. **Settings.** There are six, or fewer when two of the rates come out equal. The open mode runs at three rates. The paced mode runs from 09:30 to 09:31 at the recorded speed and from 09:30 to 10:30 at 100 times that speed. The saturated mode has no schedule.
 2. **Rates.** One rate is 100,000 messages a second. The other two are a tenth and a half of the middle throughput of three saturated probe runs, each rounded down to one significant digit. The probe runs are made once, at the start of the first round, and are not recorded.
 3. **Rounds.** One round runs every setting once, and there are six rounds. A slow spell of the machine then does not fall on all runs of one setting.
 4. **Start of a round.** A round starts only when two games that keep the processor busy are closed, the whole machine was less than 20 percent busy over five seconds, and each logical processor of the two cores that run the threads was less than 10 percent busy over the next five. The load is not checked again during a round, so a program that wakes up in the middle of one is part of its results.
-5. **Kept runs.** Every run that passes the checks of the harness is kept, however slow it was. A run that fails them is made again after a new look at the machine.
+5. **Cores.** The handler thread runs on logical processor 8 and the book thread on logical processor 12, which belong to the fifth and the seventh of the eight physical cores. On December 26, 2026, with no game open, the load of all 16 logical processors was read over 20 windows of five seconds. The second and the third core, which an earlier plan used, never met the limit of rule 4, although other programs used only 10 to 23 percent of the whole machine. The fifth and the seventh met it in 14 of the 20 windows, more often than any other pair.
+6. **Kept runs.** Every run that passes the checks of the harness is kept, however slow it was. A run that fails them is made again after a new look at the machine.
 
 ## The figures
 
