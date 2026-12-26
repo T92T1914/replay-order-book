@@ -10,11 +10,12 @@
 
 namespace day {
 
-// True only when the file holds messages for the stock, at least one rate was run and
+// True only when the file has messages for the stock, at least one rate was run and
 // every run completes with the counts and book hash of the single thread replay and no
 // mismatch. A seed other than 0 runs only the rate that has that seed, so the rates
-// can run side by side.
-inline bool replay_with_two_lines(rob::mold::Bytes data, std::uint16_t locate, std::uint64_t only_seed = 0) {
+// can run side by side. `requests` takes the requests of all runs together.
+inline bool replay_with_two_lines(rob::mold::Bytes data, std::uint16_t locate, std::uint64_t only_seed = 0,
+                                  std::uint64_t* requests = nullptr) {
     const auto u = [](std::uint64_t v) { return static_cast<unsigned long long>(v); };
     const rob::ReplayResult clean = rob::replay_one_thread(data, locate);
     std::printf("single thread: messages %llu, parse errors %llu, mismatches %llu, book hash %016llx\n",
@@ -61,6 +62,7 @@ inline bool replay_with_two_lines(rob::mold::Bytes data, std::uint16_t locate, s
                         u(r->retransmitted), r->receiver.max_held_bytes, u(r->receiver.discarded),
                         u(r->book.mismatches), u(r->book.book_hash));
             std::fflush(stdout);
+            if (requests) *requests += r->receiver.requests;
             if (!r->complete || r->book != clean) {
                 std::fprintf(stderr, "seed %llu, %d lines: %s and differs from the single thread replay: %s\n",
                              u(seed), setup.second_line ? 2 : 1, r->complete ? "complete" : "not complete",
