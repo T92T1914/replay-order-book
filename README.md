@@ -68,12 +68,14 @@ The receiver can also read a second line that carries the same packets, taking w
 ## Build and test
 
 ```
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build --build-config Release --output-on-failure
 ```
 
-The code is C++20. CI runs the same three commands on Linux and Windows, once in Debug and once in Release. Two more jobs run the whole suite on Linux with Clang, one under ThreadSanitizer and one under AddressSanitizer with UndefinedBehaviorSanitizer. Each needs a build directory of its own, configured with one of these commands and then built and tested as above:
+The code is C++20. A Visual Studio generator, the usual default on Windows, takes the build type from `--config` and `--build-config`, and `ctest` runs no test there without `--build-config`. Makefile generators and the single configuration Ninja generator take it from `CMAKE_BUILD_TYPE`. CI runs these commands on Linux and Windows, and runs them again with Debug in place of Release.
+
+Two more CI jobs run the whole suite on Linux with Clang, one under ThreadSanitizer and one under AddressSanitizer with UndefinedBehaviorSanitizer. Each needs a build directory of its own, configured with one of these commands. The build and test steps are then `cmake --build` and `ctest --test-dir` on that directory:
 
 ```
 cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=clang++ -DROB_SANITIZER=thread
