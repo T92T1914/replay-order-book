@@ -202,8 +202,7 @@ if(BUILD_TESTING)
   set_tests_properties(replay replay_compare PROPERTIES PROCESSORS 2 TIMEOUT 600)
   add_test(NAME packet_recovery COMMAND packet_recovery ${synthetic_slice} 7)
   set_tests_properties(packet_recovery PROPERTIES FIXTURES_REQUIRED synthetic_slice TIMEOUT 600)
-  # The operating system clock, so that a machine without a usable processor counter
-  # gets as far as the locate.
+  # Every option but the locate is valid, so the locate is the only reason to refuse.
   add_test(NAME latency_out_of_range COMMAND ${CMAKE_COMMAND} "-DEXPECT=${no_number}"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/refuses.cmake --
     $<TARGET_FILE:latency> --slice ${synthetic_slice} --locate 65543
