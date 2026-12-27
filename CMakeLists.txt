@@ -195,6 +195,23 @@ if(BUILD_TESTING)
   set_tests_properties(replay replay_compare PROPERTIES PROCESSORS 2 TIMEOUT 600)
   add_test(NAME packet_recovery COMMAND packet_recovery ${synthetic_slice} 7)
   set_tests_properties(packet_recovery PROPERTIES FIXTURES_REQUIRED synthetic_slice TIMEOUT 600)
+  function(rob_recovery_refuses name locate)
+    add_test(NAME packet_recovery_${name} COMMAND packet_recovery ${synthetic_slice} ${locate})
+    set_tests_properties(packet_recovery_${name} PROPERTIES
+      FIXTURES_REQUIRED synthetic_slice TIMEOUT 600 WILL_FAIL TRUE)
+  endfunction()
+  rob_recovery_refuses(other_stock 9)
+  rob_recovery_refuses(not_a_number abc)
+  rob_recovery_refuses(trailing_text 7x)
+  rob_recovery_refuses(out_of_range 65543)
+
+  # The operating system clock, so that a machine without a usable processor counter
+  # still reaches the locate and the case cannot pass for that reason.
+  add_test(NAME latency_out_of_range COMMAND latency --slice ${synthetic_slice} --locate 65543
+    --mode saturated --clock os --handler-cpu 0 --book-cpu 1
+    --samples ${CMAKE_CURRENT_BINARY_DIR}/refused.bin --json ${CMAKE_CURRENT_BINARY_DIR}/refused.json)
+  set_tests_properties(latency_out_of_range PROPERTIES
+    FIXTURES_REQUIRED synthetic_slice PROCESSORS 2 TIMEOUT 600 WILL_FAIL TRUE)
   if(Python3_FOUND)
     add_test(NAME latency COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_run_latency.py
       $<TARGET_FILE:latency> ${synthetic_slice})
