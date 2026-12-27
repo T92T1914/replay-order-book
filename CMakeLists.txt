@@ -182,36 +182,35 @@ if(BUILD_TESTING)
   set_tests_properties(replay_compare PROPERTIES FIXTURES_REQUIRED synthetic_slice)
 
   # A run that compares nothing must fail. The slice holds stock 7, so 9 names no
-  # stock in it and 65543 would wrap to 7 if it were cut to 16 bits.
-  function(rob_compare_refuses name locate)
-    add_test(NAME replay_compare_${name} COMMAND replay_compare ${synthetic_slice} ${locate})
-    set_tests_properties(replay_compare_${name} PROPERTIES
-      FIXTURES_REQUIRED synthetic_slice PROCESSORS 2 TIMEOUT 600 WILL_FAIL TRUE)
+  # stock in it and 65543 would wrap to 7 if it were cut to 16 bits. Each case also
+  # requires the message of its own refusal.
+  set(no_book "no message changed the book")
+  set(no_number "locate must be a whole number")
+  function(rob_refuses program name locate expect)
+    add_test(NAME ${program}_${name} COMMAND ${CMAKE_COMMAND} -DEXPECT=${expect}
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/refuses.cmake --
+      $<TARGET_FILE:${program}> ${synthetic_slice} ${locate})
+    set_tests_properties(${program}_${name} PROPERTIES
+      FIXTURES_REQUIRED synthetic_slice PROCESSORS 2 TIMEOUT 600)
   endfunction()
-  rob_compare_refuses(other_stock 9)
-  rob_compare_refuses(not_a_number abc)
-  rob_compare_refuses(trailing_text 7x)
-  rob_compare_refuses(out_of_range 65543)
+  foreach(program replay_compare packet_recovery)
+    rob_refuses(${program} other_stock 9 "${no_book}")
+    rob_refuses(${program} not_a_number abc "${no_number}")
+    rob_refuses(${program} trailing_text 7x "${no_number}")
+    rob_refuses(${program} out_of_range 65543 "${no_number}")
+  endforeach()
   set_tests_properties(replay replay_compare PROPERTIES PROCESSORS 2 TIMEOUT 600)
   add_test(NAME packet_recovery COMMAND packet_recovery ${synthetic_slice} 7)
   set_tests_properties(packet_recovery PROPERTIES FIXTURES_REQUIRED synthetic_slice TIMEOUT 600)
-  function(rob_recovery_refuses name locate)
-    add_test(NAME packet_recovery_${name} COMMAND packet_recovery ${synthetic_slice} ${locate})
-    set_tests_properties(packet_recovery_${name} PROPERTIES
-      FIXTURES_REQUIRED synthetic_slice TIMEOUT 600 WILL_FAIL TRUE)
-  endfunction()
-  rob_recovery_refuses(other_stock 9)
-  rob_recovery_refuses(not_a_number abc)
-  rob_recovery_refuses(trailing_text 7x)
-  rob_recovery_refuses(out_of_range 65543)
-
   # The operating system clock, so that a machine without a usable processor counter
-  # still reaches the locate and the case cannot pass for that reason.
-  add_test(NAME latency_out_of_range COMMAND latency --slice ${synthetic_slice} --locate 65543
+  # gets as far as the locate.
+  add_test(NAME latency_out_of_range COMMAND ${CMAKE_COMMAND} "-DEXPECT=${no_number}"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/refuses.cmake --
+    $<TARGET_FILE:latency> --slice ${synthetic_slice} --locate 65543
     --mode saturated --clock os --handler-cpu 0 --book-cpu 1
     --samples ${CMAKE_CURRENT_BINARY_DIR}/refused.bin --json ${CMAKE_CURRENT_BINARY_DIR}/refused.json)
   set_tests_properties(latency_out_of_range PROPERTIES
-    FIXTURES_REQUIRED synthetic_slice PROCESSORS 2 TIMEOUT 600 WILL_FAIL TRUE)
+    FIXTURES_REQUIRED synthetic_slice PROCESSORS 2 TIMEOUT 600)
   if(Python3_FOUND)
     add_test(NAME latency COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/scripts/test_run_latency.py
       $<TARGET_FILE:latency> ${synthetic_slice})

@@ -1,0 +1,21 @@
+# Passes only when a command exits non zero and prints the expected refusal to standard
+# error. A non zero exit alone could come from another cause.
+# Usage: cmake -DEXPECT=<text> -P refuses.cmake -- <program> <arguments>
+set(command)
+set(after FALSE)
+math(EXPR last "${CMAKE_ARGC} - 1")
+foreach(i RANGE ${last})
+  if(after)
+    list(APPEND command "${CMAKE_ARGV${i}}")
+  elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
+    set(after TRUE)
+  endif()
+endforeach()
+execute_process(COMMAND ${command} RESULT_VARIABLE code OUTPUT_QUIET ERROR_VARIABLE errors)
+if("${code}" STREQUAL "0")
+  message(FATAL_ERROR "the command exited 0")
+endif()
+string(FIND "${errors}" "${EXPECT}" at)
+if(at EQUAL -1)
+  message(FATAL_ERROR "exit ${code} without \"${EXPECT}\": ${errors}")
+endif()
