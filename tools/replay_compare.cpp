@@ -7,17 +7,16 @@
 // result and the same book state in both books, and both replays went through the same
 // states. A locate that names no stock in the file would otherwise compare empty books.
 #include <bit>
-#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
-#include <string_view>
-#include <system_error>
+#include <optional>
 #include <vector>
 
+#include "rob/locate.hpp"
 #include "rob/replay.hpp"
 
 namespace {
@@ -44,13 +43,12 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "usage: replay_compare <slice file> <stock locate> [queue capacity]\n");
         return 2;
     }
-    const std::string_view text = argv[2];
-    std::uint16_t locate = 0;
-    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), locate);
-    if (error != std::errc{} || end != text.data() + text.size()) {
+    const std::optional<std::uint16_t> parsed = rob::parse_locate(argv[2]);
+    if (!parsed) {
         std::fprintf(stderr, "the stock locate must be a whole number from 0 to 65535\n");
         return 2;
     }
+    const std::uint16_t locate = *parsed;
     const std::size_t capacity = argc == 4 ? static_cast<std::size_t>(std::strtoull(argv[3], nullptr, 10)) : 1024;
     if (!std::has_single_bit(capacity)) {
         std::fprintf(stderr, "the queue capacity must be a power of two\n");

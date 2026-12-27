@@ -37,6 +37,7 @@
 
 #include "rob/clock.hpp"
 #include "rob/fast_book.hpp"
+#include "rob/locate.hpp"
 #include "rob/replay.hpp"
 #include "rob/spsc_queue.hpp"
 #include "rob/threads.hpp"
@@ -81,7 +82,11 @@ Options parse_options(int argc, char** argv) {
         const char* v = argv[i + 1];
         const auto whole = [&] { return static_cast<std::uint64_t>(std::strtoull(v, nullptr, 10)); };
         if (key == "--slice") o.slice = v;
-        else if (key == "--locate") o.locate = static_cast<unsigned>(whole());
+        else if (key == "--locate") {
+            const std::optional<std::uint16_t> locate = rob::parse_locate(v);
+            if (!locate) fail("--locate must be a whole number from 0 to 65535");
+            o.locate = *locate;
+        }
         else if (key == "--mode") o.mode = v;
         else if (key == "--rate") o.rate = std::strtod(v, nullptr);
         else if (key == "--speedup") o.speedup = std::strtod(v, nullptr);
