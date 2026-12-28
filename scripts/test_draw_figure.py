@@ -29,12 +29,24 @@ class Marks(unittest.TestCase):
             draw_figure.points(summary)
 
 
+class Footer(unittest.TestCase):
+    def test_it_states_the_machine_compiler_flag_and_timer(self):
+        summary = json.loads((ROOT / draw_figure.SUMMARY).read_text(encoding="utf-8"))
+        record = json.loads((ROOT / draw_figure.RECORD).read_text(encoding="utf-8"))
+        text = draw_figure.footer(summary, record)
+        for part in ("7800X3D", "MSVC 19.44", "/O2", "20 ns"):
+            self.assertIn(part, text)
+        record["build_flags"] = "/Od"
+        with self.assertRaises(draw_figure.Disagreement):
+            draw_figure.footer(summary, record)
+
+
 class Check(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name)
-        files = [draw_figure.SUMMARY, "scripts/draw_figure.py"]
+        files = [draw_figure.SUMMARY, draw_figure.RECORD, "scripts/draw_figure.py"]
         files += [f"{draw_figure.FIGURES}/{name}" for name in (*draw_figure.OUTPUTS, draw_figure.RECEIPT)]
         for name in files:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)

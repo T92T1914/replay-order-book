@@ -120,7 +120,7 @@ What was measured, on which machine, and what the results do not show is under s
   <img alt="Six panels of p50, p99 and p99.9 on a log axis, one for each setting, with a mark for every run. The service time stays low in all six. In the five settings with a schedule the response time at p99 and p99.9 lies far above it. The setting that runs as fast as the queue takes the messages has no response time." src="docs/figures/latency-wide.png">
 </picture>
 
-Each bar is the 95 percent interval of a percentile within one run, and most are smaller than their mark. The maximum is not drawn, since it is one observation without an interval. The pauses described under step 5 are part of the response time shown here. The same figure is in SVG in [`docs/figures`](docs/figures).
+Each bar is the 95 percent interval of a percentile within one run, and most are smaller than their mark. Messages that wait behind the same slow one are not independent, so a bar can be too narrow. The maximum is not drawn, since it is one observation without an interval. The pauses described under step 5 are part of the response time shown here. The same figure is in SVG in [`docs/figures`](docs/figures).
 
 `scripts/draw_figure.py` draws it with matplotlib and Inter. `python scripts/draw_figure.py --check` needs neither, and fails when the summary, the script or a picture differs from the receipt in `docs/figures/latency.json`. CI runs that comparison as a test.
 

@@ -4,8 +4,9 @@
   python scripts/draw_figure.py --fonts FOLDER   draw docs/figures (needs matplotlib and Inter)
   python scripts/draw_figure.py --check          compare the files with their receipt
 
-The figure reads nothing but the stored percentiles, so it holds nothing about the times of
-single messages. --check needs the standard library only. It fails when the summary, this
+The figure reads the stored percentiles, and from one run record the processor and the build,
+which check_results.py requires to be the same in every record. So it holds nothing about the
+times of single messages. --check needs the standard library only. It fails when the summary, this
 script or a drawn file differs from what the receipt records.
 """
 
@@ -17,6 +18,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUMMARY = "results/ryzen-7800x3d-windows/summary.json"
+RECORD = "results/ryzen-7800x3d-windows/open-100000-tsc-q1024-cpu8-12-r1.json"
 FIGURES = "docs/figures"
 RECEIPT = "latency.json"
 OUTPUTS = ("latency-wide.png", "latency-wide.svg", "latency-narrow.png", "latency-narrow.svg")
@@ -48,8 +50,10 @@ EDITIONS = {
 }
 TITLE = "Latency of the AAPL replay on one PC"
 SUBTITLE = "Each mark is one run. Circle: service time. Square: response time."
-FOOTER = ("Messages of January 30, 2020, on a Windows PC with other programs open. Each bar is the "
-          "95 percent interval within a run, and most are smaller than their mark. Maximum not drawn.")
+FOOTER = ("Messages of January 30, 2020, on an {cpu} under Windows 11 with other programs open, built "
+          "with MSVC {compiler} at /O2. An empty timed block took {timer} ns at the median. Each bar "
+          "is the 95 percent interval within a run, and most are smaller than their mark. Maximum not "
+          "drawn.")
 NO_RESPONSE = ("No schedule,", "so no response time")
 LIMITS = (30.0, 30_000_000.0)
 TICKS = ((100.0, "100 ns"), (1_000.0, "1 \u00b5s"), (10_000.0, "10 \u00b5s"), (100_000.0, "100 \u00b5s"),
@@ -84,6 +88,16 @@ def points(summary):
     return marks
 
 
+def footer(summary, record):
+    """The footer, with the machine, the compiler, the flag and the cost of the timer."""
+    block = summary["timer_ns"]["empty_block"]
+    name, version = record["compiler"].split()
+    if block["lowest"] != block["highest"] or name != "cl" or "/O2" not in record["build_flags"].split():
+        raise Disagreement("the footer does not describe these runs")
+    cpu = record["cpu"].removesuffix(" 8-Core Processor")
+    return FOOTER.format(cpu=cpu, compiler=f"{version[:2]}.{version[2:4]}", timer=f"{block['lowest']:g}")
+
+
 def digest(path):
     data = path.read_bytes()
     # A checkout may end the lines of a text file either way.
@@ -93,7 +107,7 @@ def digest(path):
 
 
 def receipt_of(root, versions):
-    return {"source": {SUMMARY: digest(root / SUMMARY)},
+    return {"source": {name: digest(root / name) for name in (SUMMARY, RECORD)},
             "renderer": {"scripts/draw_figure.py": digest(root / "scripts" / "draw_figure.py")},
             "fonts": FONTS, "versions": versions,
             "outputs": {name: digest(root / FIGURES / name) for name in OUTPUTS}}
@@ -128,7 +142,7 @@ def wrap(measure, text, limit):
     return [line for line in lines if line]
 
 
-def draw(marks, edition, fonts, targets):
+def draw(marks, note, edition, fonts, targets):
     """Draw one edition and save it to the targets."""
     import matplotlib
 
@@ -180,7 +194,7 @@ def draw(marks, edition, fonts, targets):
             blocks.append((left, top, title, "SemiBold", style["panel"], TEXT))
             panels.append((setting, left + ticks_width, top + heading, panel_width - ticks_width, style["plot"]))
         top += heading + style["plot"] + below
-    block(FOOTER, "SemiBold", style["footer"], MUTED, 0)
+    block(note, "SemiBold", style["footer"], MUTED, 0)
     height = int(top + 49)
 
     pixels = 72 / DPI
@@ -243,11 +257,13 @@ def write(root, fonts):
     for name, expected in FONTS.items():
         if hashlib.sha256((fonts / name).read_bytes()).hexdigest() != expected:
             raise Disagreement(f"{fonts / name} is not the expected face of Inter 4.001")
-    marks = points(json.loads((root / SUMMARY).read_text(encoding="utf-8")))
+    summary = json.loads((root / SUMMARY).read_text(encoding="utf-8"))
+    marks = points(summary)
+    note = footer(summary, json.loads((root / RECORD).read_text(encoding="utf-8")))
     folder = root / FIGURES
     folder.mkdir(parents=True, exist_ok=True)
     for edition in EDITIONS:
-        draw(marks, edition, fonts, [folder / f"latency-{edition}{end}" for end in (".png", ".svg")])
+        draw(marks, note, edition, fonts, [folder / f"latency-{edition}{end}" for end in (".png", ".svg")])
     receipt = receipt_of(root, {"matplotlib": matplotlib.__version__})
     (folder / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
 

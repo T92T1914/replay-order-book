@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1296pt" height="1573.2pt" viewBox="0 0 1296 1573.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1296pt" height="1612.08pt" viewBox="0 0 1296 1612.08" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -15,8 +15,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 1573.2 
-L 1296 1573.2 
+   <path d="M 0 1612.08 
+L 1296 1612.08 
 L 1296 0 
 L 0 0 
 z
@@ -7211,7 +7211,7 @@ z
    </g>
   </g>
   <g id="text_64">
-   <!-- Messages of January 30, 2020, on a Windows PC with other programs open. Each -->
+   <!-- Messages of January 30, 2020, on an AMD Ryzen 7 7800X3D under Windows 11 -->
    <g style="fill: #cccccc" transform="translate(51.84 1450.5025) scale(0.3 -0.3)">
     <defs>
      <path id="Inter-SemiBold-124" d="M 469 0 
@@ -7313,6 +7313,121 @@ L 3603 0
 L 419 0 
 z
 " transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-54" d="M 2044 0 
+L 469 0 
+L 469 4656 
+L 2075 4656 
+Q 2769 4656 3267 4376 
+Q 3766 4097 4031 3576 
+Q 4297 3056 4297 2334 
+Q 4297 1606 4030 1082 
+Q 3763 559 3258 279 
+Q 2753 0 2044 0 
+z
+M 1303 722 
+L 2003 722 
+Q 3475 722 3475 2334 
+Q 3475 3934 2025 3934 
+L 1303 3934 
+L 1303 722 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-3fe" d="M 381 0 
+L 381 519 
+L 2184 2788 
+L 2184 2816 
+L 438 2816 
+L 438 3494 
+L 3181 3494 
+L 3181 2931 
+L 1463 706 
+L 1463 678 
+L 3241 678 
+L 3241 0 
+L 381 0 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-546" d="M 578 0 
+L 2559 3925 
+L 2559 3956 
+L 259 3956 
+L 259 4656 
+L 3428 4656 
+L 3428 3938 
+L 1447 0 
+L 578 0 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-547" d="M 2047 -63 
+Q 1541 -63 1152 106 
+Q 763 275 542 572 
+Q 322 869 322 1247 
+Q 322 1538 450 1784 
+Q 578 2031 798 2197 
+Q 1019 2363 1294 2409 
+L 1294 2438 
+Q 934 2519 712 2806 
+Q 491 3094 491 3472 
+Q 491 3831 692 4112 
+Q 894 4394 1245 4556 
+Q 1597 4719 2047 4719 
+Q 2494 4719 2845 4556 
+Q 3197 4394 3400 4112 
+Q 3603 3831 3603 3472 
+Q 3603 3094 3379 2806 
+Q 3156 2519 2803 2438 
+L 2803 2409 
+Q 3072 2363 3292 2197 
+Q 3513 2031 3644 1784 
+Q 3775 1538 3775 1247 
+Q 3775 869 3553 572 
+Q 3331 275 2940 106 
+Q 2550 -63 2047 -63 
+z
+M 2047 581 
+Q 2441 581 2677 781 
+Q 2913 981 2913 1306 
+Q 2913 1641 2666 1856 
+Q 2419 2072 2047 2072 
+Q 1669 2072 1423 1856 
+Q 1178 1641 1178 1306 
+Q 1178 981 1414 781 
+Q 1650 581 2047 581 
+z
+M 2047 2703 
+Q 2369 2703 2578 2893 
+Q 2788 3084 2788 3391 
+Q 2788 3694 2581 3878 
+Q 2375 4063 2047 4063 
+Q 1716 4063 1511 3878 
+Q 1306 3694 1306 3391 
+Q 1306 3088 1514 2895 
+Q 1722 2703 2047 2703 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-1d2" d="M 166 0 
+L 1838 2381 
+L 300 4656 
+L 1266 4656 
+L 1831 3806 
+Q 2006 3538 2107 3345 
+Q 2209 3153 2313 2950 
+Q 2416 3150 2519 3344 
+Q 2622 3538 2800 3806 
+L 3375 4656 
+L 4319 4656 
+L 2791 2409 
+L 4441 0 
+L 3459 0 
+L 2753 1044 
+Q 2588 1294 2495 1455 
+Q 2403 1616 2303 1803 
+Q 2203 1619 2109 1456 
+Q 2016 1294 1844 1044 
+L 1125 0 
+L 166 0 
+z
+" transform="scale(0.015625)"/>
      <path id="Inter-SemiBold-1cb" d="M 1413 0 
 L 156 4656 
 L 1053 4656 
@@ -7369,27 +7484,171 @@ L 2000 0
 L 1178 0 
 z
 " transform="scale(0.015625)"/>
-     <path id="Inter-SemiBold-177" d="M 469 0 
-L 469 4656 
-L 2209 4656 
-Q 2744 4656 3109 4456 
-Q 3475 4256 3662 3907 
-Q 3850 3559 3850 3116 
-Q 3850 2669 3661 2320 
-Q 3472 1972 3103 1773 
-Q 2734 1575 2197 1575 
-L 1303 1575 
-L 1303 0 
-L 469 0 
+    </defs>
+    <use xlink:href="#Inter-SemiBold-124"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(92.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(151.359375 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(206.296875 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(261.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-292" transform="translate(318.65625 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(381.203125 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(440.328125 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(495.265625 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(520.46875 0)"/>
+    <use xlink:href="#Inter-SemiBold-287" transform="translate(581.359375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(620.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-10a" transform="translate(645.4375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(703.390625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(760.8125 0)"/>
+    <use xlink:href="#Inter-SemiBold-393" transform="translate(822 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(883.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(940.65625 0)"/>
+    <use xlink:href="#Inter-SemiBold-3e6" transform="translate(981.921875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1040.765625 0)"/>
+    <use xlink:href="#Inter-SemiBold-541" transform="translate(1065.96875 0)"/>
+    <use xlink:href="#Inter-SemiBold-53d" transform="translate(1129.59375 0)"/>
+    <use xlink:href="#Inter-SemiBold-5dd" transform="translate(1192.78125 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1222.625 0)"/>
+    <use xlink:href="#Inter-SemiBold-53f" transform="translate(1247.828125 0)"/>
+    <use xlink:href="#Inter-SemiBold-53d" transform="translate(1310.140625 0)"/>
+    <use xlink:href="#Inter-SemiBold-53f" transform="translate(1376.109375 0)"/>
+    <use xlink:href="#Inter-SemiBold-53d" transform="translate(1438.421875 0)"/>
+    <use xlink:href="#Inter-SemiBold-5dd" transform="translate(1501.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1531.453125 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(1556.65625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(1617.546875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1678.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1703.9375 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(1761.359375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1822.546875 0)"/>
+    <use xlink:href="#Inter-SemiBold-2" transform="translate(1847.75 0)"/>
+    <use xlink:href="#Inter-SemiBold-124" transform="translate(1920.5 0)"/>
+    <use xlink:href="#Inter-SemiBold-54" transform="translate(2012.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2084.953125 0)"/>
+    <use xlink:href="#Inter-SemiBold-180" transform="translate(2110.15625 0)"/>
+    <use xlink:href="#Inter-SemiBold-3e6" transform="translate(2175.390625 0)"/>
+    <use xlink:href="#Inter-SemiBold-3fe" transform="translate(2234.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(2289.015625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(2348.140625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2409.328125 0)"/>
+    <use xlink:href="#Inter-SemiBold-546" transform="translate(2434.53125 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2492.15625 0)"/>
+    <use xlink:href="#Inter-SemiBold-546" transform="translate(2517.359375 0)"/>
+    <use xlink:href="#Inter-SemiBold-547" transform="translate(2573.5625 0)"/>
+    <use xlink:href="#Inter-SemiBold-53d" transform="translate(2637.578125 0)"/>
+    <use xlink:href="#Inter-SemiBold-53d" transform="translate(2703.546875 0)"/>
+    <use xlink:href="#Inter-SemiBold-1d2" transform="translate(2765.90625 0)"/>
+    <use xlink:href="#Inter-SemiBold-541" transform="translate(2835.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-54" transform="translate(2899.359375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2971.578125 0)"/>
+    <use xlink:href="#Inter-SemiBold-393" transform="translate(2996.78125 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(3058.015625 0)"/>
+    <use xlink:href="#Inter-SemiBold-255" transform="translate(3119.203125 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(3181.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(3240.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3280.4375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1cb" transform="translate(3305.640625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(3407.640625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(3433.8125 0)"/>
+    <use xlink:href="#Inter-SemiBold-255" transform="translate(3495 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(3557.40625 0)"/>
+    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(3616.78125 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(3700.71875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3755.65625 0)"/>
+    <use xlink:href="#Inter-SemiBold-53e" transform="translate(3780.859375 0)"/>
+    <use xlink:href="#Inter-SemiBold-53e" transform="translate(3823.140625 0)"/>
+   </g>
+  </g>
+  <g id="text_65">
+   <!-- with other programs open, built with MSVC 19.44 at /O2. An empty timed block -->
+   <g style="fill: #cccccc" transform="translate(51.84 1489.5025) scale(0.3 -0.3)">
+    <defs>
+     <path id="Inter-SemiBold-242" d="M 2275 -63 
+Q 1975 -63 1776 39 
+Q 1578 141 1459 284 
+Q 1341 428 1278 553 
+L 1225 553 
+L 1225 0 
+L 431 0 
+L 431 4656 
+L 1244 4656 
+L 1244 2916 
+L 1278 2916 
+Q 1338 3038 1453 3183 
+Q 1569 3328 1769 3433 
+Q 1969 3538 2278 3538 
+Q 2681 3538 3007 3331 
+Q 3334 3125 3526 2723 
+Q 3719 2322 3719 1741 
+Q 3719 1166 3530 762 
+Q 3341 359 3016 148 
+Q 2691 -63 2275 -63 
 z
-M 1303 2263 
-L 2088 2263 
-Q 2559 2263 2778 2503 
-Q 2997 2744 2997 3116 
-Q 2997 3488 2778 3722 
-Q 2559 3956 2081 3956 
-L 1303 3956 
-L 1303 2263 
+M 2056 606 
+Q 2463 606 2673 929 
+Q 2884 1253 2884 1744 
+Q 2884 2231 2676 2550 
+Q 2469 2869 2056 2869 
+Q 1653 2869 1440 2561 
+Q 1228 2253 1228 1744 
+Q 1228 1234 1443 920 
+Q 1659 606 2056 606 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-2e0" d="M 1244 4656 
+L 1244 0 
+L 431 0 
+L 431 4656 
+L 1244 4656 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-18d" d="M 2103 -72 
+Q 1291 -72 808 303 
+Q 325 678 297 1369 
+L 1119 1369 
+Q 1147 1000 1425 820 
+Q 1703 641 2097 641 
+Q 2509 641 2770 827 
+Q 3031 1013 3031 1313 
+Q 3031 1584 2800 1723 
+Q 2569 1863 2191 1959 
+L 1663 2097 
+Q 1078 2247 751 2550 
+Q 425 2853 425 3347 
+Q 425 3759 647 4067 
+Q 869 4375 1253 4547 
+Q 1638 4719 2125 4719 
+Q 2622 4719 2995 4547 
+Q 3369 4375 3581 4072 
+Q 3794 3769 3803 3381 
+L 2994 3381 
+Q 2963 3678 2727 3843 
+Q 2491 4009 2113 4009 
+Q 1719 4009 1494 3836 
+Q 1269 3663 1269 3397 
+Q 1269 3200 1389 3076 
+Q 1509 2953 1692 2878 
+Q 1875 2803 2063 2756 
+L 2497 2644 
+Q 2841 2559 3155 2401 
+Q 3469 2244 3667 1978 
+Q 3866 1713 3866 1306 
+Q 3866 897 3656 586 
+Q 3447 275 3053 101 
+Q 2659 -72 2103 -72 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-1c8" d="M 1816 0 
+L 156 4656 
+L 1072 4656 
+L 1897 2238 
+Q 1997 1928 2108 1537 
+Q 2219 1147 2350 666 
+Q 2597 1622 2791 2238 
+L 3591 4656 
+L 4503 4656 
+L 2872 0 
+L 1816 0 
 z
 " transform="scale(0.015625)"/>
      <path id="Inter-SemiBold-49" d="M 2453 -63 
@@ -7428,6 +7687,142 @@ Q 1522 234 1376 90
 Q 1231 -53 1019 -53 
 z
 " transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-542" d="M 334 866 
+L 334 1531 
+L 2313 4656 
+L 3350 4656 
+L 3350 1553 
+L 3950 1553 
+L 3950 866 
+L 3350 866 
+L 3350 0 
+L 2550 0 
+L 2550 866 
+L 334 866 
+z
+M 2566 1553 
+L 2566 3706 
+L 2528 3706 
+L 1188 1591 
+L 1188 1553 
+L 2566 1553 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-5af" d="M 2319 4875 
+L 819 -700 
+L 106 -700 
+L 1606 4875 
+L 2319 4875 
+z
+" transform="scale(0.015625)"/>
+     <path id="Inter-SemiBold-141" d="M 2463 -63 
+Q 1850 -63 1367 221 
+Q 884 506 603 1040 
+Q 322 1575 322 2325 
+Q 322 3078 603 3614 
+Q 884 4150 1367 4434 
+Q 1850 4719 2463 4719 
+Q 3072 4719 3555 4434 
+Q 4038 4150 4317 3614 
+Q 4597 3078 4597 2325 
+Q 4597 1572 4317 1039 
+Q 4038 506 3555 221 
+Q 3072 -63 2463 -63 
+z
+M 2463 684 
+Q 3031 684 3393 1106 
+Q 3756 1528 3756 2325 
+Q 3756 3125 3393 3548 
+Q 3031 3972 2463 3972 
+Q 1891 3972 1525 3548 
+Q 1159 3125 1159 2325 
+Q 1159 1531 1525 1107 
+Q 1891 684 2463 684 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#Inter-SemiBold-3d8"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(83.9375 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(110.109375 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(145.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(206.84375 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(232.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(292.9375 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(328.4375 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(389.671875 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(448.796875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(488.5 0)"/>
+    <use xlink:href="#Inter-SemiBold-34b" transform="translate(513.703125 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(576.109375 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(613.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-292" transform="translate(674.5 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(737.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(775.828125 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(833.25 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(923.296875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(978.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(1003.4375 0)"/>
+    <use xlink:href="#Inter-SemiBold-34b" transform="translate(1064.328125 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(1126.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(1185.859375 0)"/>
+    <use xlink:href="#Inter-SemiBold-5dd" transform="translate(1247.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1276.890625 0)"/>
+    <use xlink:href="#Inter-SemiBold-242" transform="translate(1302.09375 0)"/>
+    <use xlink:href="#Inter-SemiBold-393" transform="translate(1364.5 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1425.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(1451.90625 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(1479.546875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1514.84375 0)"/>
+    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(1540.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1623.984375 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(1650.15625 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(1685.65625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1746.890625 0)"/>
+    <use xlink:href="#Inter-SemiBold-124" transform="translate(1772.09375 0)"/>
+    <use xlink:href="#Inter-SemiBold-18d" transform="translate(1864.328125 0)"/>
+    <use xlink:href="#Inter-SemiBold-1c8" transform="translate(1929.375 0)"/>
+    <use xlink:href="#Inter-SemiBold-49" transform="translate(1998.3125 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2072 0)"/>
+    <use xlink:href="#Inter-SemiBold-53e" transform="translate(2097.203125 0)"/>
+    <use xlink:href="#Inter-SemiBold-548" transform="translate(2139.484375 0)"/>
+    <use xlink:href="#Inter-SemiBold-5de" transform="translate(2200.671875 0)"/>
+    <use xlink:href="#Inter-SemiBold-542" transform="translate(2232.5625 0)"/>
+    <use xlink:href="#Inter-SemiBold-542" transform="translate(2299.171875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2365.78125 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(2390.984375 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(2448.40625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2483.703125 0)"/>
+    <use xlink:href="#Inter-SemiBold-5af" transform="translate(2508.90625 0)"/>
+    <use xlink:href="#Inter-SemiBold-141" transform="translate(2546.796875 0)"/>
+    <use xlink:href="#Inter-SemiBold-53f" transform="translate(2623.65625 0)"/>
+    <use xlink:href="#Inter-SemiBold-5de" transform="translate(2685.96875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2715.8125 0)"/>
+    <use xlink:href="#Inter-SemiBold-2" transform="translate(2741.015625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(2813.765625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2874.953125 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(2900.15625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(2959.28125 0)"/>
+    <use xlink:href="#Inter-SemiBold-34b" transform="translate(3049.328125 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(3111.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-3e6" transform="translate(3149.1875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3208.03125 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(3233.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(3268.53125 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(3294.703125 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(3384.75 0)"/>
+    <use xlink:href="#Inter-SemiBold-255" transform="translate(3443.875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3506.28125 0)"/>
+    <use xlink:href="#Inter-SemiBold-242" transform="translate(3531.484375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(3593.890625 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(3620.0625 0)"/>
+    <use xlink:href="#Inter-SemiBold-24a" transform="translate(3680.953125 0)"/>
+    <use xlink:href="#Inter-SemiBold-2d7" transform="translate(3739.203125 0)"/>
+   </g>
+  </g>
+  <g id="text_66">
+   <!-- took 20 ns at the median. Each bar is the 95 percent interval within a run, and -->
+   <g style="fill: #cccccc" transform="translate(51.84 1528.5025) scale(0.3 -0.3)">
+    <defs>
      <path id="Inter-SemiBold-5f" d="M 469 0 
 L 469 4656 
 L 3494 4656 
@@ -7441,121 +7836,6 @@ L 1303 703
 L 3506 703 
 L 3506 0 
 L 469 0 
-z
-" transform="scale(0.015625)"/>
-    </defs>
-    <use xlink:href="#Inter-SemiBold-124"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(92.234375 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(151.359375 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(206.296875 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(261.234375 0)"/>
-    <use xlink:href="#Inter-SemiBold-292" transform="translate(318.65625 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(381.203125 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(440.328125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(495.265625 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(520.46875 0)"/>
-    <use xlink:href="#Inter-SemiBold-287" transform="translate(581.359375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(620.234375 0)"/>
-    <use xlink:href="#Inter-SemiBold-10a" transform="translate(645.4375 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(703.390625 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(760.8125 0)"/>
-    <use xlink:href="#Inter-SemiBold-393" transform="translate(822 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(883.234375 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(940.65625 0)"/>
-    <use xlink:href="#Inter-SemiBold-3e6" transform="translate(981.921875 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1040.765625 0)"/>
-    <use xlink:href="#Inter-SemiBold-541" transform="translate(1065.96875 0)"/>
-    <use xlink:href="#Inter-SemiBold-53d" transform="translate(1129.59375 0)"/>
-    <use xlink:href="#Inter-SemiBold-5dd" transform="translate(1192.78125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1222.625 0)"/>
-    <use xlink:href="#Inter-SemiBold-53f" transform="translate(1247.828125 0)"/>
-    <use xlink:href="#Inter-SemiBold-53d" transform="translate(1310.140625 0)"/>
-    <use xlink:href="#Inter-SemiBold-53f" transform="translate(1376.109375 0)"/>
-    <use xlink:href="#Inter-SemiBold-53d" transform="translate(1438.421875 0)"/>
-    <use xlink:href="#Inter-SemiBold-5dd" transform="translate(1501.609375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1531.453125 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(1556.65625 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(1617.546875 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1678.734375 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1703.9375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1761.359375 0)"/>
-    <use xlink:href="#Inter-SemiBold-1cb" transform="translate(1786.5625 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1888.5625 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(1914.734375 0)"/>
-    <use xlink:href="#Inter-SemiBold-255" transform="translate(1975.921875 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(2038.328125 0)"/>
-    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(2097.703125 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(2181.640625 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2236.578125 0)"/>
-    <use xlink:href="#Inter-SemiBold-177" transform="translate(2261.78125 0)"/>
-    <use xlink:href="#Inter-SemiBold-49" transform="translate(2326.28125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2399.96875 0)"/>
-    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(2425.171875 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(2509.109375 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(2535.28125 0)"/>
-    <use xlink:href="#Inter-SemiBold-29e" transform="translate(2570.78125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2632.015625 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(2657.21875 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(2718.109375 0)"/>
-    <use xlink:href="#Inter-SemiBold-29e" transform="translate(2753.609375 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(2814.84375 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(2873.96875 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2913.671875 0)"/>
-    <use xlink:href="#Inter-SemiBold-34b" transform="translate(2938.875 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(3001.28125 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(3038.78125 0)"/>
-    <use xlink:href="#Inter-SemiBold-292" transform="translate(3099.671875 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(3162.21875 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(3201 0)"/>
-    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(3258.421875 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(3348.46875 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3403.40625 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(3428.609375 0)"/>
-    <use xlink:href="#Inter-SemiBold-34b" transform="translate(3489.5 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(3551.90625 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(3611.03125 0)"/>
-    <use xlink:href="#Inter-SemiBold-5de" transform="translate(3672.21875 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3702.0625 0)"/>
-    <use xlink:href="#Inter-SemiBold-5f" transform="translate(3727.265625 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(3787.8125 0)"/>
-    <use xlink:href="#Inter-SemiBold-24a" transform="translate(3845.234375 0)"/>
-    <use xlink:href="#Inter-SemiBold-29e" transform="translate(3903.484375 0)"/>
-   </g>
-  </g>
-  <g id="text_65">
-   <!-- bar is the 95 percent interval within a run, and most are smaller than their mark. -->
-   <g style="fill: #cccccc" transform="translate(51.84 1489.5025) scale(0.3 -0.3)">
-    <defs>
-     <path id="Inter-SemiBold-242" d="M 2275 -63 
-Q 1975 -63 1776 39 
-Q 1578 141 1459 284 
-Q 1341 428 1278 553 
-L 1225 553 
-L 1225 0 
-L 431 0 
-L 431 4656 
-L 1244 4656 
-L 1244 2916 
-L 1278 2916 
-Q 1338 3038 1453 3183 
-Q 1569 3328 1769 3433 
-Q 1969 3538 2278 3538 
-Q 2681 3538 3007 3331 
-Q 3334 3125 3526 2723 
-Q 3719 2322 3719 1741 
-Q 3719 1166 3530 762 
-Q 3341 359 3016 148 
-Q 2691 -63 2275 -63 
-z
-M 2056 606 
-Q 2463 606 2673 929 
-Q 2884 1253 2884 1744 
-Q 2884 2231 2676 2550 
-Q 2469 2869 2056 2869 
-Q 1653 2869 1440 2561 
-Q 1228 2253 1228 1744 
-Q 1228 1234 1443 920 
-Q 1659 606 2056 606 
 z
 " transform="scale(0.015625)"/>
      <path id="Inter-SemiBold-543" d="M 1931 -63 
@@ -7602,101 +7882,91 @@ L 2331 0
 L 1422 0 
 z
 " transform="scale(0.015625)"/>
-     <path id="Inter-SemiBold-2e0" d="M 1244 4656 
-L 1244 0 
-L 431 0 
-L 431 4656 
-L 1244 4656 
-z
-" transform="scale(0.015625)"/>
     </defs>
-    <use xlink:href="#Inter-SemiBold-242"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(63.390625 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(120.8125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(160.515625 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(185.71875 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(211.890625 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(266.828125 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(292.03125 0)"/>
-    <use xlink:href="#Inter-SemiBold-29e" transform="translate(327.53125 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(388.765625 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(447.890625 0)"/>
-    <use xlink:href="#Inter-SemiBold-548" transform="translate(473.09375 0)"/>
-    <use xlink:href="#Inter-SemiBold-543" transform="translate(537.0625 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(598.296875 0)"/>
-    <use xlink:href="#Inter-SemiBold-34b" transform="translate(623.5 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(685.90625 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(745.03125 0)"/>
-    <use xlink:href="#Inter-SemiBold-24a" transform="translate(782.53125 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(840.78125 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(899.90625 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(961.09375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(996.390625 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1021.59375 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(1047.765625 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(1108.953125 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(1143.28125 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(1202.40625 0)"/>
-    <use xlink:href="#Inter-SemiBold-3d4" transform="translate(1243.671875 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1301.53125 0)"/>
-    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(1358.953125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1385.125 0)"/>
-    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(1410.328125 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1494.265625 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(1520.4375 0)"/>
-    <use xlink:href="#Inter-SemiBold-29e" transform="translate(1555.9375 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1617.171875 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(1643.34375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1704.53125 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1729.734375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1787.15625 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(1812.359375 0)"/>
-    <use xlink:href="#Inter-SemiBold-393" transform="translate(1852.0625 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(1913.296875 0)"/>
-    <use xlink:href="#Inter-SemiBold-5dd" transform="translate(1974.484375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2004.328125 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(2029.53125 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(2086.953125 0)"/>
-    <use xlink:href="#Inter-SemiBold-255" transform="translate(2148.140625 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2210.546875 0)"/>
-    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(2235.75 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(2325.796875 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(2386.6875 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(2441.625 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2476.921875 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(2502.125 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(2559.546875 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(2597.046875 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2656.171875 0)"/>
-    <use xlink:href="#Inter-SemiBold-367" transform="translate(2681.375 0)"/>
-    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(2736.3125 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(2826.359375 0)"/>
-    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(2883.78125 0)"/>
-    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(2909.953125 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(2936.125 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(2995.25 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3034.953125 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(3060.15625 0)"/>
-    <use xlink:href="#Inter-SemiBold-29e" transform="translate(3095.65625 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(3156.890625 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(3214.3125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3275.5 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(3300.703125 0)"/>
-    <use xlink:href="#Inter-SemiBold-29e" transform="translate(3336.203125 0)"/>
-    <use xlink:href="#Inter-SemiBold-266" transform="translate(3397.4375 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(3456.5625 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(3482.734375 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3522.4375 0)"/>
-    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(3547.640625 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(3637.6875 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(3695.109375 0)"/>
-    <use xlink:href="#Inter-SemiBold-2d7" transform="translate(3736.375 0)"/>
-    <use xlink:href="#Inter-SemiBold-5de" transform="translate(3793.3125 0)"/>
+    <use xlink:href="#Inter-SemiBold-379"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(34.328125 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(95.21875 0)"/>
+    <use xlink:href="#Inter-SemiBold-2d7" transform="translate(156.109375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(213.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-53f" transform="translate(238.25 0)"/>
+    <use xlink:href="#Inter-SemiBold-53d" transform="translate(300.5625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(366.53125 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(391.734375 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(452.921875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(507.859375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(533.0625 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(590.484375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(625.78125 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(650.984375 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(686.484375 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(747.71875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(806.84375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(832.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(922.09375 0)"/>
+    <use xlink:href="#Inter-SemiBold-255" transform="translate(981.21875 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1043.625 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1069.796875 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(1127.21875 0)"/>
+    <use xlink:href="#Inter-SemiBold-5de" transform="translate(1188.40625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1218.25 0)"/>
+    <use xlink:href="#Inter-SemiBold-5f" transform="translate(1243.453125 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1304 0)"/>
+    <use xlink:href="#Inter-SemiBold-24a" transform="translate(1361.421875 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(1419.671875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1480.90625 0)"/>
+    <use xlink:href="#Inter-SemiBold-242" transform="translate(1506.109375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1569.5 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(1626.921875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1666.625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1691.828125 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(1718 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1772.9375 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(1798.140625 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(1833.640625 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(1894.875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1954 0)"/>
+    <use xlink:href="#Inter-SemiBold-548" transform="translate(1979.203125 0)"/>
+    <use xlink:href="#Inter-SemiBold-543" transform="translate(2043.171875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2104.40625 0)"/>
+    <use xlink:href="#Inter-SemiBold-34b" transform="translate(2129.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(2192.015625 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(2251.140625 0)"/>
+    <use xlink:href="#Inter-SemiBold-24a" transform="translate(2288.640625 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(2346.890625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(2406.015625 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(2467.203125 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2502.5 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(2527.703125 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(2553.875 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(2615.0625 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(2649.390625 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(2708.515625 0)"/>
+    <use xlink:href="#Inter-SemiBold-3d4" transform="translate(2749.78125 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(2807.640625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(2865.0625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2891.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(2916.4375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(3000.375 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(3026.546875 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(3062.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(3123.28125 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(3149.453125 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3210.640625 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(3235.84375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3293.265625 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(3318.46875 0)"/>
+    <use xlink:href="#Inter-SemiBold-393" transform="translate(3358.171875 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(3419.40625 0)"/>
+    <use xlink:href="#Inter-SemiBold-5dd" transform="translate(3480.59375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(3510.4375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(3535.640625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(3593.0625 0)"/>
+    <use xlink:href="#Inter-SemiBold-255" transform="translate(3654.25 0)"/>
    </g>
   </g>
-  <g id="text_66">
-   <!-- Maximum not drawn. -->
-   <g style="fill: #cccccc" transform="translate(51.84 1528.5025) scale(0.3 -0.3)">
+  <g id="text_67">
+   <!-- most are smaller than their mark. Maximum not drawn. -->
+   <g style="fill: #cccccc" transform="translate(51.84 1567.5025) scale(0.3 -0.3)">
     <defs>
      <path id="Inter-SemiBold-3e1" d="M 156 0 
 L 1313 1794 
@@ -7722,24 +7992,58 @@ L 156 0
 z
 " transform="scale(0.015625)"/>
     </defs>
-    <use xlink:href="#Inter-SemiBold-124"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(92.234375 0)"/>
-    <use xlink:href="#Inter-SemiBold-3e1" transform="translate(149.65625 0)"/>
-    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(206.546875 0)"/>
-    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(232.71875 0)"/>
-    <use xlink:href="#Inter-SemiBold-393" transform="translate(322.765625 0)"/>
-    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(384 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(474.046875 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(499.25 0)"/>
-    <use xlink:href="#Inter-SemiBold-316" transform="translate(560.4375 0)"/>
-    <use xlink:href="#Inter-SemiBold-379" transform="translate(621.328125 0)"/>
-    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(656.625 0)"/>
-    <use xlink:href="#Inter-SemiBold-255" transform="translate(681.828125 0)"/>
-    <use xlink:href="#Inter-SemiBold-354" transform="translate(744.234375 0)"/>
-    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(783.015625 0)"/>
-    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(840.4375 0)"/>
-    <use xlink:href="#Inter-SemiBold-305" transform="translate(924.375 0)"/>
-    <use xlink:href="#Inter-SemiBold-5de" transform="translate(985.5625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(90.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(150.9375 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(205.875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(241.171875 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(266.375 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(323.796875 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(361.296875 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(420.421875 0)"/>
+    <use xlink:href="#Inter-SemiBold-367" transform="translate(445.625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(500.5625 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(590.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(648.03125 0)"/>
+    <use xlink:href="#Inter-SemiBold-2e0" transform="translate(674.203125 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(700.375 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(759.5 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(799.203125 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(824.40625 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(859.90625 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(921.140625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(978.5625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1039.75 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(1064.953125 0)"/>
+    <use xlink:href="#Inter-SemiBold-29e" transform="translate(1100.453125 0)"/>
+    <use xlink:href="#Inter-SemiBold-266" transform="translate(1161.6875 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1220.8125 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(1246.984375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1286.6875 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(1311.890625 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1401.9375 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(1459.359375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2d7" transform="translate(1500.625 0)"/>
+    <use xlink:href="#Inter-SemiBold-5de" transform="translate(1557.5625 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(1587.40625 0)"/>
+    <use xlink:href="#Inter-SemiBold-124" transform="translate(1612.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(1704.84375 0)"/>
+    <use xlink:href="#Inter-SemiBold-3e1" transform="translate(1762.265625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2b1" transform="translate(1819.15625 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(1845.328125 0)"/>
+    <use xlink:href="#Inter-SemiBold-393" transform="translate(1935.375 0)"/>
+    <use xlink:href="#Inter-SemiBold-2fe" transform="translate(1996.609375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2086.65625 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(2111.859375 0)"/>
+    <use xlink:href="#Inter-SemiBold-316" transform="translate(2173.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-379" transform="translate(2233.9375 0)"/>
+    <use xlink:href="#Inter-SemiBold-6f1" transform="translate(2269.234375 0)"/>
+    <use xlink:href="#Inter-SemiBold-255" transform="translate(2294.4375 0)"/>
+    <use xlink:href="#Inter-SemiBold-354" transform="translate(2356.84375 0)"/>
+    <use xlink:href="#Inter-SemiBold-1fb" transform="translate(2395.625 0)"/>
+    <use xlink:href="#Inter-SemiBold-3d8" transform="translate(2453.046875 0)"/>
+    <use xlink:href="#Inter-SemiBold-305" transform="translate(2536.984375 0)"/>
+    <use xlink:href="#Inter-SemiBold-5de" transform="translate(2598.171875 0)"/>
    </g>
   </g>
  </g>
