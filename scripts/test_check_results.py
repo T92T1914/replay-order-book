@@ -21,7 +21,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_results  # noqa: E402
 import pack_samples  # noqa: E402
-from predict_response import predict_response  # noqa: E402
+from predict_response import predict_response, waits_for_the_book  # noqa: E402
 
 SAMPLE = pathlib.Path(__file__).resolve().parent.parent / "tests" / "data" / "latency"
 MACHINE = "simulated"
@@ -143,6 +143,77 @@ class CheckTest(unittest.TestCase):
                 after = check_results.summarize_run(self.folder / "samples", record)
                 for kind, change in (("service", service), ("response", response)):
                     self.assertEqual(abs(before[kind]["sum_ticks"] - after[kind]["sum_ticks"]), change)
+
+    def test_a_planted_pause(self):
+        """A pause raises the response time and leaves the time without pauses as it was."""
+        def run(name, late):
+            rng, stamps, free = random.Random(5), [], 0
+            for i in range(MESSAGES):
+                due = 1000 + 300 * i
+                taken = max(due, free) + (late if i == 200 else 40)
+                free = taken + 100 + int(rng.random() ** 8 * 200)
+                stamps += [i, due, taken, free]
+            write_run(self.folder, name, {"mode": "open", **BUILD}, stamps)
+            record = json.loads((self.folder / "results" / MACHINE / f"{name}.json").read_text(encoding="utf-8"))
+            return check_results.summarize_run(self.folder / "samples", record)
+
+        # Two ticks are a nanosecond, so the limit lies at 20,000 ticks.
+        calm, at_limit, paused = run("open-r6", 40), run("open-r7", 20_000), run("open-r8", 20_001)
+        self.assertEqual([r["pauses"] for r in (calm, at_limit, paused)], [0, 0, 1])
+        self.assertEqual(calm["response_without_pauses"], calm["response"])
+        self.assertEqual(at_limit["response_without_pauses"], at_limit["response"])
+        self.assertGreater(paused["response"]["p99"]["ns"], 9000)
+        self.assertEqual(paused["response_without_pauses"], calm["response"])
+        # The model never sees the pause, since it knows the service times and the schedule alone.
+        self.assertEqual(paused["predicted_response"], calm["predicted_response"])
+
+    def test_pauses_are_reported(self):
+        text = (SAMPLE / "README.md").read_text(encoding="utf-8")
+        self.assertIn("| `open` | 100.00 to 100.00 | 98.99 to 99.79 | 0 (0 to 0) |", text)
+        self.assertIn("| not counted without a schedule |", text)
+        # Run k of this setting has k pauses. All its other waits are 40 ticks and all its updates 100.
+        for repeat in range(1, 6):
+            stamps, free = [], 0
+            for i in range(MESSAGES):
+                due = 1000 + 300 * i
+                taken = max(due, free) + (30_000 if i % 60 == 59 and i < 60 * repeat else 40)
+                free = taken + 100
+                stamps += [i, due, taken, free]
+            write_run(self.folder, f"open-late-r{repeat}", {"mode": "open", **BUILD, **SHARES}, stamps)
+        self.assertEqual(run_check("--write", self.folder), (0, ""))
+        text = (self.folder / "README.md").read_text(encoding="utf-8")
+        self.assertIn("| `open-late` | 100.00 to 100.00 | not recorded | 3 (1 to 5) |", text)
+        same = "70.0 (70.0 to 70.0)"
+        self.assertIn(f"| `open-late` | 5 | response without pauses | {same} | {same} | {same} | {same} |", text)
+        self.assertNotIn(f"| `open-late` | 5 | response | {same}", text)
+
+    def test_the_cost_of_the_clock_is_reported(self):
+        self.assertNotIn("An empty timed block", (SAMPLE / "README.md").read_text(encoding="utf-8"))
+        self.edit_every_record(timer_overhead_median_ticks=84, clock_step_ticks=42)
+        self.edit_record("open-r1", timer_overhead_median_ticks=126)
+        self.assertEqual(run_check("--write", self.folder), (0, ""))
+        text = (self.folder / "README.md").read_text(encoding="utf-8")
+        self.assertIn("An empty timed block took 42.0 to 63.0 nanoseconds at the median of a run, and the clock "
+                      "advances in steps of 21.0 nanoseconds.", text)
+
+        self.edit_every_record(clock_step_ticks=1)
+        self.assertEqual(run_check("--write", self.folder), (0, ""))
+        text = (self.folder / "README.md").read_text(encoding="utf-8")
+        self.assertIn("An empty timed block took 42.0 to 63.0 nanoseconds at the median of a run. Every", text)
+
+    def test_digits_that_narrow_down_the_length_of_a_run(self):
+        for field, value in (("others_busy_fraction", 0.123456789012), ("handler_on_cpu_fraction", 0.987654),
+                             ("book_on_cpu_fraction", 0.876543210987), ("ticks_per_ns", 2.0000000001)):
+            self.edit_record("open-r3", **{field: value})
+            self.assert_refused(f"open-r3 holds more digits of {field} than may be published")
+            self.assertEqual(run_check("--write", self.folder)[0], 1)
+            shutil.copy(SAMPLE / "results" / MACHINE / "open-r3.json", self.folder / "results" / MACHINE)
+        self.assertEqual(run_check("--check", self.folder), (0, ""))
+
+    def test_a_share_of_four_digits_keeps_them(self):
+        # 0.0029 times 10,000 is a little less than 29 in floating point.
+        self.assertLess(0.0029 * 10000, 29)
+        self.assertEqual(check_results.percent({"lowest": 0.0029, "highest": 1.0}), "0.29 to 100.00")
 
     def test_a_changed_record(self):
         # No figure depends on the field, and all runs agree on it.
@@ -312,7 +383,7 @@ class PackTest(unittest.TestCase):
 
     def test_the_summary_holds_no_sum_of_a_paced_run(self):
         runs = json.loads(self.summary.read_text(encoding="utf-8"))["runs"]
-        with_sums = {run["run"].split("-")[0] for run in runs for kind in ("service", "response", "predicted_response")
+        with_sums = {run["run"].split("-")[0] for run in runs for kind in check_results.KINDS
                      if "sum_ticks" in run.get(kind, {})}
         self.assertEqual(with_sums, {"open", "saturated"})
 
@@ -349,6 +420,9 @@ class PackTest(unittest.TestCase):
                                (lambda s: s["runs"][run]["service"]["p50"].update(times=[1, 2]), no_fit),
                                (lambda s: s["runs"][run]["service"]["p50"].update(low_ns=[1, 2]), no_fit),
                                (lambda s: s["runs"][run]["service"].update(p50=[1, 2]), no_fit),
+                               (lambda s: s["runs"][run].update(pauses=[1, 2]), no_fit),
+                               (lambda s: s["runs"][run].pop("response_without_pauses"), no_fit),
+                               (lambda s: s["runs"][run]["response_without_pauses"].update(sum_ticks=1), no_fit),
                                (lambda s: s["runs"][run]["response"]["max"].update(ns=1e9), no_figure),
                                (lambda s: s["settings"]["paced"]["service"]["p50"].update(middle=1.0), no_figure)):
             summary = json.loads(json.dumps(good))
@@ -456,6 +530,17 @@ class StatisticsTest(unittest.TestCase):
         self.assertEqual(predict_response([0, 5, 40], [10, 10, 3]), [10, 15, 3])
         with self.assertRaises(ValueError):
             predict_response([0, 1], [1])
+
+    def test_waits_by_hand(self):
+        # The first message is taken 2 after it was due, the second 5 after the first was done
+        # and the third 1 after it was due.
+        arrivals, taken, done = [0, 5, 40], [2, 15, 41], [10, 20, 44]
+        waits = waits_for_the_book(arrivals, taken, done)
+        self.assertEqual(waits, [2, 5, 1])
+        self.assertEqual(waits_for_the_book([], [], []), [])
+        # With the waits put back, the recursion gives the measured response times.
+        services = [wait + d - t for wait, t, d in zip(waits, taken, done)]
+        self.assertEqual(predict_response(arrivals, services), [10, 15, 4])
 
     def test_prediction_of_a_solved_queue(self):
         # A queue with random arrivals at half the rate it can serve has a mean response

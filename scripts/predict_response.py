@@ -20,6 +20,16 @@ it cannot lie above the measurement.
 """
 
 
+def waits_for_the_book(arrivals, taken, done):
+    """How long each message was due, with the one before it done, until the book thread took it.
+
+    This is the time the prediction leaves out. The recursion over the sum of the wait and
+    the service time of each message gives the measured response times back exactly.
+    """
+    free = [arrivals[0], *done[:-1]] if len(done) else []
+    return [t - max(arrival, before) for arrival, before, t in zip(arrivals, free, taken)]
+
+
 def predict_response(arrivals, services):
     """Returns the predicted response time of each message, in the unit of the inputs."""
     if len(arrivals) != len(services):

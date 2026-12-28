@@ -46,6 +46,10 @@ FIELDS = frozenset("""
     cpu git_revision uncommitted_changes compiler build_type build_flags
     samples_file samples_md5
 """.split())
+# The decimals of the fields that are measured over the whole run. Each is a ratio of two
+# counts of clock steps, and with more decimals only some lengths of the run fit it. The
+# length of a paced run is close to the time between two Nasdaq timestamps.
+DECIMALS = {"others_busy_fraction": 3, "handler_on_cpu_fraction": 5, "book_on_cpu_fraction": 5, "ticks_per_ns": 9}
 
 
 def nanoseconds(hours, minutes, seconds):
@@ -173,6 +177,12 @@ def run_one(harness, options, samples):
         return json.loads(record.read_text(encoding="utf-8"))
 
 
+def publishable(record):
+    """The record with the fields rounded that would otherwise narrow down the length of the run."""
+    return {field: round(value, DECIMALS[field]) if field in DECIMALS and value is not None else value
+            for field, value in record.items()}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--harness", type=pathlib.Path, required=True)
@@ -252,7 +262,8 @@ def main(argv=None):
     for run, options in missing:
         samples = samples_folder / f"{run}.bin"
         started = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        record = {"run": run, "started_utc": started, **common, **run_one(args.harness, fixed + options, samples)}
+        record = {"run": run, "started_utc": started, **common,
+                  **publishable(run_one(args.harness, fixed + options, samples))}
         unknown = sorted(record.keys() - FIELDS)
         if unknown:
             samples.unlink()

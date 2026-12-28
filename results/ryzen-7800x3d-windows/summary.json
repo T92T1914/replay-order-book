@@ -1,0 +1,3585 @@
+{
+  "level": 0.95,
+  "pause_ns": 10000,
+  "others_busy_fraction": {
+    "lowest": 0.043,
+    "highest": 0.259
+  },
+  "timer_ns": {
+    "empty_block": {
+      "lowest": 20.0,
+      "highest": 20.0
+    },
+    "step": {
+      "lowest": 10.0,
+      "highest": 10.0
+    }
+  },
+  "clock_offset_ns": {
+    "lowest": -50.0,
+    "highest": 70.0
+  },
+  "settings": {
+    "open-100000-tsc-q1024-cpu8-12": {
+      "runs": 6,
+      "service": {
+        "p50": {
+          "middle": 120.0,
+          "lowest": 120.0,
+          "highest": 130.0
+        },
+        "p99": {
+          "middle": 600.0,
+          "lowest": 580.0,
+          "highest": 630.0
+        },
+        "p99.9": {
+          "middle": 940.0,
+          "lowest": 910.0,
+          "highest": 1010.0
+        },
+        "max": {
+          "middle": 582610.0,
+          "lowest": 525099.0,
+          "highest": 5073836.9
+        }
+      },
+      "response": {
+        "p50": {
+          "middle": 287.4,
+          "lowest": 280.2,
+          "highest": 297.4
+        },
+        "p99": {
+          "middle": 1791964.3,
+          "lowest": 1021854.2,
+          "highest": 2051841.6
+        },
+        "p99.9": {
+          "middle": 5289764.4,
+          "lowest": 4629309.5,
+          "highest": 9455154.1
+        },
+        "max": {
+          "middle": 9408140.0,
+          "lowest": 5636454.2,
+          "highest": 16354408.4
+        }
+      },
+      "response_without_pauses": {
+        "p50": {
+          "middle": 280.5,
+          "lowest": 275.5,
+          "highest": 291.7
+        },
+        "p99": {
+          "middle": 897.6,
+          "lowest": 889.5,
+          "highest": 1027.6
+        },
+        "p99.9": {
+          "middle": 5864.6,
+          "lowest": 5584.1,
+          "highest": 7849.9
+        },
+        "max": {
+          "middle": 582710.0,
+          "lowest": 525255.7,
+          "highest": 5073976.4
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "middle": 120.0,
+          "lowest": 120.0,
+          "highest": 130.0
+        },
+        "p99": {
+          "middle": 600.0,
+          "lowest": 580.0,
+          "highest": 630.0
+        },
+        "p99.9": {
+          "middle": 1010.0,
+          "lowest": 960.0,
+          "highest": 1170.0
+        },
+        "max": {
+          "middle": 582610.0,
+          "lowest": 525099.0,
+          "highest": 5073836.9
+        }
+      },
+      "runs_with_prediction_inside_interval": {
+        "p50": 0,
+        "p99": 0,
+        "p99.9": 0
+      },
+      "pauses": {
+        "middle": 3213,
+        "lowest": 3001,
+        "highest": 4074
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 0.9726,
+          "highest": 0.98243
+        },
+        "book": {
+          "lowest": 0.96776,
+          "highest": 0.97576
+        }
+      }
+    },
+    "open-3000000-tsc-q1024-cpu8-12": {
+      "runs": 6,
+      "service": {
+        "p50": {
+          "middle": 70.0,
+          "lowest": 60.0,
+          "highest": 70.0
+        },
+        "p99": {
+          "middle": 450.0,
+          "lowest": 420.0,
+          "highest": 510.0
+        },
+        "p99.9": {
+          "middle": 720.0,
+          "lowest": 700.0,
+          "highest": 730.0
+        },
+        "max": {
+          "middle": 491548.5,
+          "lowest": 453997.8,
+          "highest": 1507035.8
+        }
+      },
+      "response": {
+        "p50": {
+          "middle": 208.3,
+          "lowest": 206.7,
+          "highest": 215.7
+        },
+        "p99": {
+          "middle": 1302447.3,
+          "lowest": 211598.2,
+          "highest": 4194325.5
+        },
+        "p99.9": {
+          "middle": 4715537.0,
+          "lowest": 492355.4,
+          "highest": 5479193.1
+        },
+        "max": {
+          "middle": 5065384.7,
+          "lowest": 696623.6,
+          "highest": 5690005.1
+        }
+      },
+      "response_without_pauses": {
+        "p50": {
+          "middle": 205.0,
+          "lowest": 203.6,
+          "highest": 212.9
+        },
+        "p99": {
+          "middle": 5002.5,
+          "lowest": 3627.7,
+          "highest": 78494.9
+        },
+        "p99.9": {
+          "middle": 347204.5,
+          "lowest": 284479.9,
+          "highest": 1107119.2
+        },
+        "max": {
+          "middle": 495444.4,
+          "lowest": 456470.7,
+          "highest": 1507487.0
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "middle": 70.0,
+          "lowest": 60.0,
+          "highest": 70.0
+        },
+        "p99": {
+          "middle": 813.3,
+          "lowest": 740.0,
+          "highest": 24254.0
+        },
+        "p99.9": {
+          "middle": 310082.9,
+          "lowest": 260197.3,
+          "highest": 1052806.1
+        },
+        "max": {
+          "middle": 491548.5,
+          "lowest": 453997.8,
+          "highest": 1507122.5
+        }
+      },
+      "runs_with_prediction_inside_interval": {
+        "p50": 0,
+        "p99": 0,
+        "p99.9": 0
+      },
+      "pauses": {
+        "middle": 104,
+        "lowest": 95,
+        "highest": 112
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 0.97141,
+          "highest": 0.99063
+        },
+        "book": {
+          "lowest": 0.96831,
+          "highest": 0.98487
+        }
+      }
+    },
+    "open-600000-tsc-q1024-cpu8-12": {
+      "runs": 6,
+      "service": {
+        "p50": {
+          "middle": 80.0,
+          "lowest": 80.0,
+          "highest": 90.0
+        },
+        "p99": {
+          "middle": 510.0,
+          "lowest": 500.0,
+          "highest": 550.0
+        },
+        "p99.9": {
+          "middle": 790.0,
+          "lowest": 780.0,
+          "highest": 800.0
+        },
+        "max": {
+          "middle": 653251.2,
+          "lowest": 551899.5,
+          "highest": 5469673.6
+        }
+      },
+      "response": {
+        "p50": {
+          "middle": 254.3,
+          "lowest": 239.3,
+          "highest": 262.1
+        },
+        "p99": {
+          "middle": 1148494.2,
+          "lowest": 900620.4,
+          "highest": 2726938.6
+        },
+        "p99.9": {
+          "middle": 4762472.3,
+          "lowest": 4677918.7,
+          "highest": 5063914.0
+        },
+        "max": {
+          "middle": 5399921.1,
+          "lowest": 5296263.2,
+          "highest": 6471742.9
+        }
+      },
+      "response_without_pauses": {
+        "p50": {
+          "middle": 248.8,
+          "lowest": 235.7,
+          "highest": 255.7
+        },
+        "p99": {
+          "middle": 823.1,
+          "lowest": 795.5,
+          "highest": 1057.2
+        },
+        "p99.9": {
+          "middle": 89908.0,
+          "lowest": 6497.7,
+          "highest": 2780304.2
+        },
+        "max": {
+          "middle": 653411.4,
+          "lowest": 551919.5,
+          "highest": 5469693.6
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "middle": 80.0,
+          "lowest": 80.0,
+          "highest": 90.0
+        },
+        "p99": {
+          "middle": 550.0,
+          "lowest": 520.0,
+          "highest": 590.0
+        },
+        "p99.9": {
+          "middle": 85462.9,
+          "lowest": 1070.0,
+          "highest": 2722952.8
+        },
+        "max": {
+          "middle": 653251.2,
+          "lowest": 551899.5,
+          "highest": 5469673.6
+        }
+      },
+      "runs_with_prediction_inside_interval": {
+        "p50": 0,
+        "p99": 0,
+        "p99.9": 0
+      },
+      "pauses": {
+        "middle": 601,
+        "lowest": 563,
+        "highest": 859
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 0.97374,
+          "highest": 0.98432
+        },
+        "book": {
+          "lowest": 0.96241,
+          "highest": 0.97746
+        }
+      }
+    },
+    "paced-100x-093000-103000-tsc-q1024-cpu8-12": {
+      "runs": 6,
+      "service": {
+        "p50": {
+          "middle": 150.0,
+          "lowest": 150.0,
+          "highest": 160.0
+        },
+        "p99": {
+          "middle": 820.0,
+          "lowest": 770.0,
+          "highest": 860.0
+        },
+        "p99.9": {
+          "middle": 1390.0,
+          "lowest": 1320.0,
+          "highest": 1480.0
+        },
+        "max": {
+          "middle": 891985.3,
+          "lowest": 404446.9,
+          "highest": 8335842.8
+        }
+      },
+      "response": {
+        "p50": {
+          "middle": 376.4,
+          "lowest": 371.0,
+          "highest": 392.1
+        },
+        "p99": {
+          "middle": 1142277.2,
+          "lowest": 570550.2,
+          "highest": 1496958.0
+        },
+        "p99.9": {
+          "middle": 4822688.1,
+          "lowest": 4508879.1,
+          "highest": 5110615.2
+        },
+        "max": {
+          "middle": 9934581.6,
+          "lowest": 9443862.0,
+          "highest": 15884848.0
+        }
+      },
+      "response_without_pauses": {
+        "p50": {
+          "middle": 366.2,
+          "lowest": 360.2,
+          "highest": 379.3
+        },
+        "p99": {
+          "middle": 10153.3,
+          "lowest": 9655.9,
+          "highest": 11062.8
+        },
+        "p99.9": {
+          "middle": 16411.7,
+          "lowest": 16179.6,
+          "highest": 25015.4
+        },
+        "max": {
+          "middle": 894046.0,
+          "lowest": 404676.9,
+          "highest": 8336431.8
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "middle": 180.0,
+          "lowest": 177.4,
+          "highest": 190.0
+        },
+        "p99": {
+          "middle": 8280.1,
+          "lowest": 7690.1,
+          "highest": 9142.5
+        },
+        "p99.9": {
+          "middle": 13850.2,
+          "lowest": 13270.2,
+          "highest": 21690.4
+        },
+        "max": {
+          "middle": 893726.0,
+          "lowest": 404446.9,
+          "highest": 8336062.5
+        }
+      },
+      "runs_with_prediction_inside_interval": {
+        "p50": 0,
+        "p99": 0,
+        "p99.9": 0
+      },
+      "pauses": {
+        "middle": 1686,
+        "lowest": 1486,
+        "highest": 1890
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 0.97432,
+          "highest": 0.9835
+        },
+        "book": {
+          "lowest": 0.96606,
+          "highest": 0.97555
+        }
+      }
+    },
+    "paced-1x-093000-093100-tsc-q1024-cpu8-12": {
+      "runs": 6,
+      "service": {
+        "p50": {
+          "middle": 200.0,
+          "lowest": 200.0,
+          "highest": 210.0
+        },
+        "p99": {
+          "middle": 1590.0,
+          "lowest": 1500.0,
+          "highest": 1650.0
+        },
+        "p99.9": {
+          "middle": 2710.0,
+          "lowest": 2580.0,
+          "highest": 3070.1
+        },
+        "max": {
+          "middle": 39920.7,
+          "lowest": 13330.2,
+          "highest": 1759280.1
+        }
+      },
+      "response": {
+        "p50": {
+          "middle": 5155.6,
+          "lowest": 5043.4,
+          "highest": 5555.1
+        },
+        "p99": {
+          "middle": 742284.1,
+          "lowest": 461109.6,
+          "highest": 4252234.7
+        },
+        "p99.9": {
+          "middle": 4751146.8,
+          "lowest": 3834728.3,
+          "highest": 11853820.4
+        },
+        "max": {
+          "middle": 9213733.3,
+          "lowest": 5104048.8,
+          "highest": 15562436.3
+        }
+      },
+      "response_without_pauses": {
+        "p50": {
+          "middle": 4856.0,
+          "lowest": 4760.1,
+          "highest": 5175.6
+        },
+        "p99": {
+          "middle": 22182.8,
+          "lowest": 21443.0,
+          "highest": 22909.0
+        },
+        "p99.9": {
+          "middle": 33666.1,
+          "lowest": 26150.4,
+          "highest": 45664.4
+        },
+        "max": {
+          "middle": 50530.9,
+          "lowest": 30284.6,
+          "highest": 1760400.2
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "middle": 3960.1,
+          "lowest": 3890.1,
+          "highest": 4220.1
+        },
+        "p99": {
+          "middle": 19290.3,
+          "lowest": 18470.3,
+          "highest": 19850.3
+        },
+        "p99.9": {
+          "middle": 29260.5,
+          "lowest": 22820.4,
+          "highest": 43310.7
+        },
+        "max": {
+          "middle": 46990.8,
+          "lowest": 27350.5,
+          "highest": 1760210.1
+        }
+      },
+      "runs_with_prediction_inside_interval": {
+        "p50": 0,
+        "p99": 0,
+        "p99.9": 0
+      },
+      "pauses": {
+        "middle": 167,
+        "lowest": 140,
+        "highest": 207
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 0.97684,
+          "highest": 0.98188
+        },
+        "book": {
+          "lowest": 0.96349,
+          "highest": 0.97554
+        }
+      }
+    },
+    "saturated-tsc-q1024-cpu8-12": {
+      "runs": 6,
+      "service": {
+        "p50": {
+          "middle": 70.0,
+          "lowest": 60.0,
+          "highest": 70.0
+        },
+        "p99": {
+          "middle": 390.0,
+          "lowest": 390.0,
+          "highest": 500.0
+        },
+        "p99.9": {
+          "middle": 670.0,
+          "lowest": 670.0,
+          "highest": 720.0
+        },
+        "max": {
+          "middle": 682311.7,
+          "lowest": 465038.0,
+          "highest": 5299830.3
+        }
+      },
+      "messages_per_second": {
+        "middle": 6500593,
+        "lowest": 6165253,
+        "highest": 6949205
+      },
+      "on_cpu_fraction": {
+        "handler": {
+          "lowest": 0.96244,
+          "highest": 0.99246
+        },
+        "book": {
+          "lowest": 0.95468,
+          "highest": 0.98467
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "run": "open-100000-tsc-q1024-cpu8-12-r1",
+      "record_md5": "0f75df5e9fb3d2ce64a23e7d6481cfc5",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 130.0,
+          "low_ns": 130.0,
+          "high_ns": 130.0
+        },
+        "p99": {
+          "ns": 580.0,
+          "low_ns": 580.0,
+          "high_ns": 580.0
+        },
+        "p99.9": {
+          "ns": 1010.0,
+          "low_ns": 990.0,
+          "high_ns": 1020.0
+        },
+        "max": {
+          "ns": 2012104.5
+        },
+        "sum_ticks": 1269370074
+      },
+      "response": {
+        "p50": {
+          "ns": 294.3,
+          "low_ns": 294.1,
+          "high_ns": 294.3
+        },
+        "p99": {
+          "ns": 1506968.2,
+          "low_ns": 1480217.5,
+          "high_ns": 1534633.0
+        },
+        "p99.9": {
+          "ns": 4845908.2,
+          "low_ns": 4825437.2,
+          "high_ns": 4865983.6
+        },
+        "max": {
+          "ns": 7345511.8
+        },
+        "sum_ticks": 366572613005
+      },
+      "pauses": 4074,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 287.9,
+          "low_ns": 287.9,
+          "high_ns": 288.1
+        },
+        "p99": {
+          "ns": 1027.6,
+          "low_ns": 1018.1,
+          "high_ns": 1037.9
+        },
+        "p99.9": {
+          "ns": 7849.9,
+          "low_ns": 7685.6,
+          "high_ns": 7979.4
+        },
+        "max": {
+          "ns": 2012267.1
+        },
+        "sum_ticks": 4174081634
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 130.0,
+          "low_ns": 130.0,
+          "high_ns": 130.0
+        },
+        "p99": {
+          "ns": 580.0,
+          "low_ns": 580.0,
+          "high_ns": 590.0
+        },
+        "p99.9": {
+          "ns": 1170.0,
+          "low_ns": 1140.0,
+          "high_ns": 1210.0
+        },
+        "max": {
+          "ns": 2012104.5
+        },
+        "sum_ticks": 2586195734
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-100000-tsc-q1024-cpu8-12-r2",
+      "record_md5": "aebdedd32e60a076c6e51438e4a99505",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 630.0,
+          "low_ns": 630.0,
+          "high_ns": 630.0
+        },
+        "p99.9": {
+          "ns": 950.0,
+          "low_ns": 950.0,
+          "high_ns": 960.0
+        },
+        "max": {
+          "ns": 1463325.1
+        },
+        "sum_ticks": 1245350946
+      },
+      "response": {
+        "p50": {
+          "ns": 287.4,
+          "low_ns": 287.4,
+          "high_ns": 287.6
+        },
+        "p99": {
+          "ns": 2051841.6,
+          "low_ns": 2018141.2,
+          "high_ns": 2085318.6
+        },
+        "p99.9": {
+          "ns": 5289764.4,
+          "low_ns": 5220996.1,
+          "high_ns": 5360450.4
+        },
+        "max": {
+          "ns": 9408140.0
+        },
+        "sum_ticks": 462626270827
+      },
+      "pauses": 3400,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 280.5,
+          "low_ns": 280.2,
+          "high_ns": 280.5
+        },
+        "p99": {
+          "ns": 909.8,
+          "low_ns": 906.0,
+          "high_ns": 913.1
+        },
+        "p99.9": {
+          "ns": 5864.6,
+          "low_ns": 5712.7,
+          "high_ns": 6025.6
+        },
+        "max": {
+          "ns": 1463513.4
+        },
+        "sum_ticks": 3382902962
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 630.0,
+          "low_ns": 630.0,
+          "high_ns": 640.0
+        },
+        "p99.9": {
+          "ns": 1010.0,
+          "low_ns": 1000.0,
+          "high_ns": 1020.0
+        },
+        "max": {
+          "ns": 1463325.1
+        },
+        "sum_ticks": 1919223088
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-100000-tsc-q1024-cpu8-12-r3",
+      "record_md5": "2274d094e6e478e257743bab02218b29",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 600.0,
+          "low_ns": 600.0,
+          "high_ns": 600.0
+        },
+        "p99.9": {
+          "ns": 920.0,
+          "low_ns": 920.0,
+          "high_ns": 930.0
+        },
+        "max": {
+          "ns": 525099.0
+        },
+        "sum_ticks": 1198880088
+      },
+      "response": {
+        "p50": {
+          "ns": 280.2,
+          "low_ns": 280.2,
+          "high_ns": 280.5
+        },
+        "p99": {
+          "ns": 1021854.2,
+          "low_ns": 986864.5,
+          "high_ns": 1056301.0
+        },
+        "p99.9": {
+          "ns": 4629309.5,
+          "low_ns": 4607873.2,
+          "high_ns": 4651149.9
+        },
+        "max": {
+          "ns": 5636454.2
+        },
+        "sum_ticks": 292047162771
+      },
+      "pauses": 3262,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 275.5,
+          "low_ns": 275.5,
+          "high_ns": 275.7
+        },
+        "p99": {
+          "ns": 889.5,
+          "low_ns": 885.7,
+          "high_ns": 894.3
+        },
+        "p99.9": {
+          "ns": 5755.3,
+          "low_ns": 5639.9,
+          "high_ns": 5888.9
+        },
+        "max": {
+          "ns": 525255.7
+        },
+        "sum_ticks": 3011187994
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 600.0,
+          "low_ns": 600.0,
+          "high_ns": 610.0
+        },
+        "p99.9": {
+          "ns": 960.0,
+          "low_ns": 950.0,
+          "high_ns": 970.0
+        },
+        "max": {
+          "ns": 525099.0
+        },
+        "sum_ticks": 1545217775
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-100000-tsc-q1024-cpu8-12-r4",
+      "record_md5": "00f6ff7b1000d6122ac44f913445f615",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 130.0,
+          "low_ns": 130.0,
+          "high_ns": 130.0
+        },
+        "p99": {
+          "ns": 620.0,
+          "low_ns": 620.0,
+          "high_ns": 620.0
+        },
+        "p99.9": {
+          "ns": 1000.0,
+          "low_ns": 990.0,
+          "high_ns": 1000.0
+        },
+        "max": {
+          "ns": 582610.0
+        },
+        "sum_ticks": 1256443692
+      },
+      "response": {
+        "p50": {
+          "ns": 297.4,
+          "low_ns": 297.4,
+          "high_ns": 297.4
+        },
+        "p99": {
+          "ns": 1904930.7,
+          "low_ns": 1865650.8,
+          "high_ns": 1943937.6
+        },
+        "p99.9": {
+          "ns": 6700823.8,
+          "low_ns": 6482519.6,
+          "high_ns": 6914759.2
+        },
+        "max": {
+          "ns": 16002107.2
+        },
+        "sum_ticks": 455866927529
+      },
+      "pauses": 3027,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 291.7,
+          "low_ns": 291.4,
+          "high_ns": 291.7
+        },
+        "p99": {
+          "ns": 971.4,
+          "low_ns": 966.7,
+          "high_ns": 976.9
+        },
+        "p99.9": {
+          "ns": 5584.1,
+          "low_ns": 5435.6,
+          "high_ns": 5760.3
+        },
+        "max": {
+          "ns": 582710.0
+        },
+        "sum_ticks": 3171105134
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 130.0,
+          "low_ns": 130.0,
+          "high_ns": 130.0
+        },
+        "p99": {
+          "ns": 630.0,
+          "low_ns": 620.0,
+          "high_ns": 630.0
+        },
+        "p99.9": {
+          "ns": 1070.0,
+          "low_ns": 1060.0,
+          "high_ns": 1090.0
+        },
+        "max": {
+          "ns": 582610.0
+        },
+        "sum_ticks": 1616963537
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-100000-tsc-q1024-cpu8-12-r5",
+      "record_md5": "343be4d02ad1d5fc09fc4dec1a59945b",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 610.0,
+          "low_ns": 600.0,
+          "high_ns": 610.0
+        },
+        "p99.9": {
+          "ns": 940.0,
+          "low_ns": 930.0,
+          "high_ns": 940.0
+        },
+        "max": {
+          "ns": 554939.5
+        },
+        "sum_ticks": 1213345014
+      },
+      "response": {
+        "p50": {
+          "ns": 291.7,
+          "low_ns": 291.7,
+          "high_ns": 291.9
+        },
+        "p99": {
+          "ns": 1927669.0,
+          "low_ns": 1883160.6,
+          "high_ns": 1974495.0
+        },
+        "p99.9": {
+          "ns": 9455154.1,
+          "low_ns": 9278412.0,
+          "high_ns": 9622812.2
+        },
+        "max": {
+          "ns": 16354408.4
+        },
+        "sum_ticks": 493902671928
+      },
+      "pauses": 3213,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 286.4,
+          "low_ns": 286.2,
+          "high_ns": 286.4
+        },
+        "p99": {
+          "ns": 897.6,
+          "low_ns": 893.3,
+          "high_ns": 901.4
+        },
+        "p99.9": {
+          "ns": 5975.6,
+          "low_ns": 5842.5,
+          "high_ns": 6123.0
+        },
+        "max": {
+          "ns": 555101.2
+        },
+        "sum_ticks": 3223286203
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 610.0,
+          "low_ns": 610.0,
+          "high_ns": 610.0
+        },
+        "p99.9": {
+          "ns": 1010.0,
+          "low_ns": 990.0,
+          "high_ns": 1020.0
+        },
+        "max": {
+          "ns": 554939.5
+        },
+        "sum_ticks": 1679770974
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-100000-tsc-q1024-cpu8-12-r6",
+      "record_md5": "a4e2bcbd54d15d9b736056cd85ca9ab1",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 590.0,
+          "low_ns": 590.0,
+          "high_ns": 590.0
+        },
+        "p99.9": {
+          "ns": 910.0,
+          "low_ns": 910.0,
+          "high_ns": 920.0
+        },
+        "max": {
+          "ns": 5073836.9
+        },
+        "sum_ticks": 1225815150
+      },
+      "response": {
+        "p50": {
+          "ns": 282.1,
+          "low_ns": 281.9,
+          "high_ns": 282.1
+        },
+        "p99": {
+          "ns": 1791964.3,
+          "low_ns": 1747939.0,
+          "high_ns": 1837829.6
+        },
+        "p99.9": {
+          "ns": 5551816.8,
+          "low_ns": 5410174.3,
+          "high_ns": 5692168.4
+        },
+        "max": {
+          "ns": 15857560.6
+        },
+        "sum_ticks": 415470686815
+      },
+      "pauses": 3001,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 277.1,
+          "low_ns": 276.9,
+          "high_ns": 277.1
+        },
+        "p99": {
+          "ns": 891.9,
+          "low_ns": 887.9,
+          "high_ns": 896.2
+        },
+        "p99.9": {
+          "ns": 7548.9,
+          "low_ns": 7275.4,
+          "high_ns": 7830.1
+        },
+        "max": {
+          "ns": 5073976.4
+        },
+        "sum_ticks": 9313984688
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 120.0,
+          "low_ns": 120.0,
+          "high_ns": 120.0
+        },
+        "p99": {
+          "ns": 600.0,
+          "low_ns": 600.0,
+          "high_ns": 600.0
+        },
+        "p99.9": {
+          "ns": 1150.0,
+          "low_ns": 1100.0,
+          "high_ns": 1210.0
+        },
+        "max": {
+          "ns": 5073836.9
+        },
+        "sum_ticks": 7815109723
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-3000000-tsc-q1024-cpu8-12-r1",
+      "record_md5": "b3d6e4d8b0d8ed7530c5d6566d036dc1",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 60.0,
+          "low_ns": 60.0,
+          "high_ns": 60.0
+        },
+        "p99": {
+          "ns": 420.0,
+          "low_ns": 420.0,
+          "high_ns": 420.0
+        },
+        "p99.9": {
+          "ns": 700.0,
+          "low_ns": 690.0,
+          "high_ns": 700.0
+        },
+        "max": {
+          "ns": 1507035.8
+        },
+        "sum_ticks": 776960730
+      },
+      "response": {
+        "p50": {
+          "ns": 208.3,
+          "low_ns": 208.3,
+          "high_ns": 208.3
+        },
+        "p99": {
+          "ns": 3760056.5,
+          "low_ns": 3744364.1,
+          "high_ns": 3776459.1
+        },
+        "p99.9": {
+          "ns": 4996926.0,
+          "low_ns": 4988831.3,
+          "high_ns": 5004704.2
+        },
+        "max": {
+          "ns": 5203468.3
+        },
+        "sum_ticks": 941565461705
+      },
+      "pauses": 111,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 203.8,
+          "low_ns": 203.8,
+          "high_ns": 203.8
+        },
+        "p99": {
+          "ns": 78494.9,
+          "low_ns": 74803.2,
+          "high_ns": 82647.1
+        },
+        "p99.9": {
+          "ns": 1107119.2,
+          "low_ns": 1091192.7,
+          "high_ns": 1123479.0
+        },
+        "max": {
+          "ns": 1507487.0
+        },
+        "sum_ticks": 42366418324
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 60.0,
+          "low_ns": 60.0,
+          "high_ns": 60.0
+        },
+        "p99": {
+          "ns": 24254.0,
+          "low_ns": 21839.2,
+          "high_ns": 26735.0
+        },
+        "p99.9": {
+          "ns": 1052806.1,
+          "low_ns": 1031809.6,
+          "high_ns": 1074186.0
+        },
+        "max": {
+          "ns": 1507122.5
+        },
+        "sum_ticks": 32914178738
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-3000000-tsc-q1024-cpu8-12-r2",
+      "record_md5": "a582de15d97b642759eca10cdc23876c",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 450.0,
+          "low_ns": 450.0,
+          "high_ns": 450.0
+        },
+        "p99.9": {
+          "ns": 730.0,
+          "low_ns": 720.0,
+          "high_ns": 730.0
+        },
+        "max": {
+          "ns": 453997.8
+        },
+        "sum_ticks": 819749364
+      },
+      "response": {
+        "p50": {
+          "ns": 215.7,
+          "low_ns": 215.5,
+          "high_ns": 215.7
+        },
+        "p99": {
+          "ns": 349211.5,
+          "low_ns": 346456.4,
+          "high_ns": 351916.5
+        },
+        "p99.9": {
+          "ns": 1454649.4,
+          "low_ns": 1439393.2,
+          "high_ns": 1469729.2
+        },
+        "max": {
+          "ns": 1792253.8
+        },
+        "sum_ticks": 98359471350
+      },
+      "pauses": 95,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 212.9,
+          "low_ns": 212.9,
+          "high_ns": 212.9
+        },
+        "p99": {
+          "ns": 5002.5,
+          "low_ns": 4826.0,
+          "high_ns": 5183.4
+        },
+        "p99.9": {
+          "ns": 347204.5,
+          "low_ns": 343479.7,
+          "high_ns": 351007.9
+        },
+        "max": {
+          "ns": 495444.4
+        },
+        "sum_ticks": 14032448550
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 813.3,
+          "low_ns": 780.0,
+          "high_ns": 850.0
+        },
+        "p99.9": {
+          "ns": 310082.9,
+          "low_ns": 306248.3,
+          "high_ns": 313743.0
+        },
+        "max": {
+          "ns": 453997.8
+        },
+        "sum_ticks": 9813226267
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-3000000-tsc-q1024-cpu8-12-r3",
+      "record_md5": "ee070f6724cb457ef9e49a1d0349cfd1",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 500.0,
+          "low_ns": 500.0,
+          "high_ns": 510.0
+        },
+        "p99.9": {
+          "ns": 730.0,
+          "low_ns": 720.0,
+          "high_ns": 730.0
+        },
+        "max": {
+          "ns": 518678.9
+        },
+        "sum_ticks": 824850558
+      },
+      "response": {
+        "p50": {
+          "ns": 208.3,
+          "low_ns": 208.1,
+          "high_ns": 208.3
+        },
+        "p99": {
+          "ns": 4194325.5,
+          "low_ns": 4171222.7,
+          "high_ns": 4216654.9
+        },
+        "p99.9": {
+          "ns": 5479193.1,
+          "low_ns": 5472726.8,
+          "high_ns": 5489062.8
+        },
+        "max": {
+          "ns": 5690005.1
+        },
+        "sum_ticks": 970886706237
+      },
+      "pauses": 103,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 203.6,
+          "low_ns": 203.3,
+          "high_ns": 203.6
+        },
+        "p99": {
+          "ns": 12352.6,
+          "low_ns": 11553.8,
+          "high_ns": 13310.9
+        },
+        "p99.9": {
+          "ns": 354713.5,
+          "low_ns": 350320.3,
+          "high_ns": 358724.0
+        },
+        "max": {
+          "ns": 518802.7
+        },
+        "sum_ticks": 16007708238
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 4957.2,
+          "low_ns": 4587.2,
+          "high_ns": 5390.3
+        },
+        "p99.9": {
+          "ns": 323893.7,
+          "low_ns": 319190.3,
+          "high_ns": 329336.9
+        },
+        "max": {
+          "ns": 518678.9
+        },
+        "sum_ticks": 12577519818
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-3000000-tsc-q1024-cpu8-12-r4",
+      "record_md5": "bce8e421b02042b96f94b8555ce2f4bd",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 450.0,
+          "low_ns": 450.0,
+          "high_ns": 450.0
+        },
+        "p99.9": {
+          "ns": 720.0,
+          "low_ns": 720.0,
+          "high_ns": 730.0
+        },
+        "max": {
+          "ns": 752102.8
+        },
+        "sum_ticks": 829574634
+      },
+      "response": {
+        "p50": {
+          "ns": 209.8,
+          "low_ns": 209.5,
+          "high_ns": 209.8
+        },
+        "p99": {
+          "ns": 3676590.1,
+          "low_ns": 3653825.9,
+          "high_ns": 3698425.5
+        },
+        "p99.9": {
+          "ns": 5026147.9,
+          "low_ns": 5020904.7,
+          "high_ns": 5033009.5
+        },
+        "max": {
+          "ns": 5226694.2
+        },
+        "sum_ticks": 798751286716
+      },
+      "pauses": 104,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 205.0,
+          "low_ns": 204.8,
+          "high_ns": 205.0
+        },
+        "p99": {
+          "ns": 8912.1,
+          "low_ns": 8472.8,
+          "high_ns": 9484.2
+        },
+        "p99.9": {
+          "ns": 502394.5,
+          "low_ns": 491838.2,
+          "high_ns": 512684.2
+        },
+        "max": {
+          "ns": 752334.0
+        },
+        "sum_ticks": 19819873245
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 2953.4,
+          "low_ns": 2743.6,
+          "high_ns": 3153.4
+        },
+        "p99.9": {
+          "ns": 418847.4,
+          "low_ns": 414190.6,
+          "high_ns": 425380.6
+        },
+        "max": {
+          "ns": 752102.8
+        },
+        "sum_ticks": 14681320444
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-3000000-tsc-q1024-cpu8-12-r5",
+      "record_md5": "828f23425934a13487d614bf31c54630",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 60.0,
+          "low_ns": 60.0,
+          "high_ns": 60.0
+        },
+        "p99": {
+          "ns": 460.0,
+          "low_ns": 460.0,
+          "high_ns": 460.0
+        },
+        "p99.9": {
+          "ns": 710.0,
+          "low_ns": 710.0,
+          "high_ns": 720.0
+        },
+        "max": {
+          "ns": 456267.8
+        },
+        "sum_ticks": 757050756
+      },
+      "response": {
+        "p50": {
+          "ns": 207.6,
+          "low_ns": 207.6,
+          "high_ns": 207.6
+        },
+        "p99": {
+          "ns": 1302447.3,
+          "low_ns": 1248921.4,
+          "high_ns": 1353406.5
+        },
+        "p99.9": {
+          "ns": 4715537.0,
+          "low_ns": 4700343.9,
+          "high_ns": 4730000.1
+        },
+        "max": {
+          "ns": 5065384.7
+        },
+        "sum_ticks": 330507267257
+      },
+      "pauses": 112,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 205.5,
+          "low_ns": 205.2,
+          "high_ns": 205.5
+        },
+        "p99": {
+          "ns": 3627.7,
+          "low_ns": 3508.6,
+          "high_ns": 3730.5
+        },
+        "p99.9": {
+          "ns": 284479.9,
+          "low_ns": 279563.4,
+          "high_ns": 289373.3
+        },
+        "max": {
+          "ns": 456470.7
+        },
+        "sum_ticks": 9840765304
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 60.0,
+          "low_ns": 60.0,
+          "high_ns": 60.0
+        },
+        "p99": {
+          "ns": 740.0,
+          "low_ns": 726.7,
+          "high_ns": 756.7
+        },
+        "p99.9": {
+          "ns": 260197.3,
+          "low_ns": 254659.4,
+          "high_ns": 265456.0
+        },
+        "max": {
+          "ns": 456267.8
+        },
+        "sum_ticks": 7370163625
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-3000000-tsc-q1024-cpu8-12-r6",
+      "record_md5": "5a7660a670e7d2d5fdc3c8d91c7a7a7c",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 510.0,
+          "low_ns": 500.0,
+          "high_ns": 510.0
+        },
+        "p99.9": {
+          "ns": 720.0,
+          "low_ns": 710.0,
+          "high_ns": 720.0
+        },
+        "max": {
+          "ns": 491548.5
+        },
+        "sum_ticks": 822142734
+      },
+      "response": {
+        "p50": {
+          "ns": 206.7,
+          "low_ns": 206.7,
+          "high_ns": 206.9
+        },
+        "p99": {
+          "ns": 211598.2,
+          "low_ns": 209038.1,
+          "high_ns": 214201.5
+        },
+        "p99.9": {
+          "ns": 492355.4,
+          "low_ns": 489701.0,
+          "high_ns": 495191.8
+        },
+        "max": {
+          "ns": 696623.6
+        },
+        "sum_ticks": 45242483453
+      },
+      "pauses": 106,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 205.0,
+          "low_ns": 205.0,
+          "high_ns": 205.0
+        },
+        "p99": {
+          "ns": 3813.4,
+          "low_ns": 3709.8,
+          "high_ns": 3925.5
+        },
+        "p99.9": {
+          "ns": 314288.3,
+          "low_ns": 309515.8,
+          "high_ns": 319468.3
+        },
+        "max": {
+          "ns": 492695.6
+        },
+        "sum_ticks": 11132949740
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 766.7,
+          "low_ns": 750.0,
+          "high_ns": 783.3
+        },
+        "p99.9": {
+          "ns": 288516.6,
+          "low_ns": 283020.3,
+          "high_ns": 293450.3
+        },
+        "max": {
+          "ns": 491548.5
+        },
+        "sum_ticks": 8483280331
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-600000-tsc-q1024-cpu8-12-r1",
+      "record_md5": "1ae5db1f2b18d06c753da6e087d4e6ef",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 80.0,
+          "low_ns": 80.0,
+          "high_ns": 90.0
+        },
+        "p99": {
+          "ns": 500.0,
+          "low_ns": 500.0,
+          "high_ns": 500.0
+        },
+        "p99.9": {
+          "ns": 780.0,
+          "low_ns": 770.0,
+          "high_ns": 780.0
+        },
+        "max": {
+          "ns": 613820.5
+        },
+        "sum_ticks": 1013575500
+      },
+      "response": {
+        "p50": {
+          "ns": 254.3,
+          "low_ns": 254.3,
+          "high_ns": 254.5
+        },
+        "p99": {
+          "ns": 1587876.3,
+          "low_ns": 1557467.2,
+          "high_ns": 1618326.5
+        },
+        "p99.9": {
+          "ns": 4677918.7,
+          "low_ns": 4655227.4,
+          "high_ns": 4699477.4
+        },
+        "max": {
+          "ns": 5296263.2
+        },
+        "sum_ticks": 362236304041
+      },
+      "pauses": 859,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 248.8,
+          "low_ns": 248.6,
+          "high_ns": 248.8
+        },
+        "p99": {
+          "ns": 874.1,
+          "low_ns": 866.0,
+          "high_ns": 882.4
+        },
+        "p99.9": {
+          "ns": 44215.3,
+          "low_ns": 37006.6,
+          "high_ns": 50816.6
+        },
+        "max": {
+          "ns": 613850.5
+        },
+        "sum_ticks": 3967339630
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 90.0,
+          "low_ns": 80.0,
+          "high_ns": 90.0
+        },
+        "p99": {
+          "ns": 520.0,
+          "low_ns": 520.0,
+          "high_ns": 520.0
+        },
+        "p99.9": {
+          "ns": 40384.5,
+          "low_ns": 33372.5,
+          "high_ns": 47389.4
+        },
+        "max": {
+          "ns": 613820.5
+        },
+        "sum_ticks": 2461363283
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-600000-tsc-q1024-cpu8-12-r2",
+      "record_md5": "c067f924d1ad30cae4baf184d3f616f5",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 90.0,
+          "low_ns": 90.0,
+          "high_ns": 90.0
+        },
+        "p99": {
+          "ns": 510.0,
+          "low_ns": 510.0,
+          "high_ns": 520.0
+        },
+        "p99.9": {
+          "ns": 790.0,
+          "low_ns": 790.0,
+          "high_ns": 800.0
+        },
+        "max": {
+          "ns": 5469673.6
+        },
+        "sum_ticks": 1068918732
+      },
+      "response": {
+        "p50": {
+          "ns": 262.1,
+          "low_ns": 261.9,
+          "high_ns": 262.1
+        },
+        "p99": {
+          "ns": 2726938.6,
+          "low_ns": 2694927.1,
+          "high_ns": 2758488.6
+        },
+        "p99.9": {
+          "ns": 5063914.0,
+          "low_ns": 5050900.2,
+          "high_ns": 5077723.1
+        },
+        "max": {
+          "ns": 6471742.9
+        },
+        "sum_ticks": 583521725670
+      },
+      "pauses": 601,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 254.8,
+          "low_ns": 254.8,
+          "high_ns": 255.0
+        },
+        "p99": {
+          "ns": 1057.2,
+          "low_ns": 1031.0,
+          "high_ns": 1092.4
+        },
+        "p99.9": {
+          "ns": 2780304.2,
+          "low_ns": 2713334.5,
+          "high_ns": 2845522.7
+        },
+        "max": {
+          "ns": 5469693.6
+        },
+        "sum_ticks": 66208459287
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 90.0,
+          "low_ns": 90.0,
+          "high_ns": 90.0
+        },
+        "p99": {
+          "ns": 590.0,
+          "low_ns": 590.0,
+          "high_ns": 590.0
+        },
+        "p99.9": {
+          "ns": 2722952.8,
+          "low_ns": 2653565.9,
+          "high_ns": 2790522.3
+        },
+        "max": {
+          "ns": 5469673.6
+        },
+        "sum_ticks": 62685161782
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-600000-tsc-q1024-cpu8-12-r3",
+      "record_md5": "b4197b1b319c22e83cda5b59115cbb6c",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 80.0,
+          "low_ns": 80.0,
+          "high_ns": 80.0
+        },
+        "p99": {
+          "ns": 510.0,
+          "low_ns": 510.0,
+          "high_ns": 510.0
+        },
+        "p99.9": {
+          "ns": 780.0,
+          "low_ns": 780.0,
+          "high_ns": 790.0
+        },
+        "max": {
+          "ns": 658381.3
+        },
+        "sum_ticks": 980537292
+      },
+      "response": {
+        "p50": {
+          "ns": 254.3,
+          "low_ns": 254.1,
+          "high_ns": 254.3
+        },
+        "p99": {
+          "ns": 900620.4,
+          "low_ns": 854107.0,
+          "high_ns": 953215.1
+        },
+        "p99.9": {
+          "ns": 4762472.3,
+          "low_ns": 4743487.2,
+          "high_ns": 4781583.8
+        },
+        "max": {
+          "ns": 5399921.1
+        },
+        "sum_ticks": 309388303783
+      },
+      "pauses": 681,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 249.1,
+          "low_ns": 249.1,
+          "high_ns": 249.1
+        },
+        "p99": {
+          "ns": 823.1,
+          "low_ns": 817.9,
+          "high_ns": 828.3
+        },
+        "p99.9": {
+          "ns": 89908.0,
+          "low_ns": 78597.8,
+          "high_ns": 101022.0
+        },
+        "max": {
+          "ns": 658545.6
+        },
+        "sum_ticks": 4967040199
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 80.0,
+          "low_ns": 80.0,
+          "high_ns": 80.0
+        },
+        "p99": {
+          "ns": 530.0,
+          "low_ns": 530.0,
+          "high_ns": 540.0
+        },
+        "p99.9": {
+          "ns": 85462.9,
+          "low_ns": 74054.4,
+          "high_ns": 96494.0
+        },
+        "max": {
+          "ns": 658381.3
+        },
+        "sum_ticks": 3449835000
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-600000-tsc-q1024-cpu8-12-r4",
+      "record_md5": "076adff207f488e42ea286deceb87e81",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 90.0,
+          "low_ns": 90.0,
+          "high_ns": 90.0
+        },
+        "p99": {
+          "ns": 550.0,
+          "low_ns": 550.0,
+          "high_ns": 550.0
+        },
+        "p99.9": {
+          "ns": 800.0,
+          "low_ns": 800.0,
+          "high_ns": 800.0
+        },
+        "max": {
+          "ns": 653251.2
+        },
+        "sum_ticks": 1026488568
+      },
+      "response": {
+        "p50": {
+          "ns": 260.5,
+          "low_ns": 260.5,
+          "high_ns": 260.7
+        },
+        "p99": {
+          "ns": 1148494.2,
+          "low_ns": 1101521.0,
+          "high_ns": 1195091.0
+        },
+        "p99.9": {
+          "ns": 4776877.3,
+          "low_ns": 4754718.6,
+          "high_ns": 4798660.1
+        },
+        "max": {
+          "ns": 5714492.2
+        },
+        "sum_ticks": 330251404509
+      },
+      "pauses": 694,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 255.7,
+          "low_ns": 255.7,
+          "high_ns": 256.0
+        },
+        "p99": {
+          "ns": 883.3,
+          "low_ns": 878.6,
+          "high_ns": 888.8
+        },
+        "p99.9": {
+          "ns": 115887.7,
+          "low_ns": 109418.1,
+          "high_ns": 122047.1
+        },
+        "max": {
+          "ns": 653411.4
+        },
+        "sum_ticks": 5102464744
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 90.0,
+          "low_ns": 90.0,
+          "high_ns": 90.0
+        },
+        "p99": {
+          "ns": 580.0,
+          "low_ns": 580.0,
+          "high_ns": 580.0
+        },
+        "p99.9": {
+          "ns": 112406.2,
+          "low_ns": 105533.7,
+          "high_ns": 118744.4
+        },
+        "max": {
+          "ns": 653251.2
+        },
+        "sum_ticks": 3560940502
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-600000-tsc-q1024-cpu8-12-r5",
+      "record_md5": "17fea154bc541df099d6d9f4f69a17a9",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 80.0,
+          "low_ns": 80.0,
+          "high_ns": 80.0
+        },
+        "p99": {
+          "ns": 520.0,
+          "low_ns": 520.0,
+          "high_ns": 520.0
+        },
+        "p99.9": {
+          "ns": 800.0,
+          "low_ns": 790.0,
+          "high_ns": 810.0
+        },
+        "max": {
+          "ns": 3399598.2
+        },
+        "sum_ticks": 959549808
+      },
+      "response": {
+        "p50": {
+          "ns": 244.8,
+          "low_ns": 244.5,
+          "high_ns": 244.8
+        },
+        "p99": {
+          "ns": 1929174.7,
+          "low_ns": 1891648.1,
+          "high_ns": 1966865.1
+        },
+        "p99.9": {
+          "ns": 4774252.0,
+          "low_ns": 4757298.9,
+          "high_ns": 4790739.7
+        },
+        "max": {
+          "ns": 5521950.5
+        },
+        "sum_ticks": 388726140310
+      },
+      "pauses": 579,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 239.5,
+          "low_ns": 239.5,
+          "high_ns": 239.8
+        },
+        "p99": {
+          "ns": 822.6,
+          "low_ns": 818.1,
+          "high_ns": 826.9
+        },
+        "p99.9": {
+          "ns": 541110.5,
+          "low_ns": 497147.3,
+          "high_ns": 584270.5
+        },
+        "max": {
+          "ns": 3399618.2
+        },
+        "sum_ticks": 20335325970
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 80.0,
+          "low_ns": 80.0,
+          "high_ns": 80.0
+        },
+        "p99": {
+          "ns": 550.0,
+          "low_ns": 550.0,
+          "high_ns": 550.0
+        },
+        "p99.9": {
+          "ns": 511437.3,
+          "low_ns": 467284.0,
+          "high_ns": 555858.8
+        },
+        "max": {
+          "ns": 3399598.2
+        },
+        "sum_ticks": 18341604434
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "open-600000-tsc-q1024-cpu8-12-r6",
+      "record_md5": "7937b45c7bfc149cef99b5dc8c872d40",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 80.0,
+          "low_ns": 80.0,
+          "high_ns": 80.0
+        },
+        "p99": {
+          "ns": 540.0,
+          "low_ns": 540.0,
+          "high_ns": 540.0
+        },
+        "p99.9": {
+          "ns": 800.0,
+          "low_ns": 800.0,
+          "high_ns": 810.0
+        },
+        "max": {
+          "ns": 551899.5
+        },
+        "sum_ticks": 938677446
+      },
+      "response": {
+        "p50": {
+          "ns": 239.3,
+          "low_ns": 239.3,
+          "high_ns": 239.5
+        },
+        "p99": {
+          "ns": 905985.1,
+          "low_ns": 860387.8,
+          "high_ns": 953069.9
+        },
+        "p99.9": {
+          "ns": 4697422.2,
+          "low_ns": 4679208.8,
+          "high_ns": 4715815.8
+        },
+        "max": {
+          "ns": 5309113.6
+        },
+        "sum_ticks": 296578266875
+      },
+      "pauses": 563,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 235.7,
+          "low_ns": 235.7,
+          "high_ns": 236.0
+        },
+        "p99": {
+          "ns": 795.5,
+          "low_ns": 791.9,
+          "high_ns": 799.1
+        },
+        "p99.9": {
+          "ns": 6497.7,
+          "low_ns": 6277.0,
+          "high_ns": 6718.9
+        },
+        "max": {
+          "ns": 551919.5
+        },
+        "sum_ticks": 3313702352
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 80.0,
+          "low_ns": 80.0,
+          "high_ns": 80.0
+        },
+        "p99": {
+          "ns": 550.0,
+          "low_ns": 550.0,
+          "high_ns": 550.0
+        },
+        "p99.9": {
+          "ns": 1070.0,
+          "low_ns": 990.0,
+          "high_ns": 1180.0
+        },
+        "max": {
+          "ns": 551899.5
+        },
+        "sum_ticks": 1910080787
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-100x-093000-103000-tsc-q1024-cpu8-12-r1",
+      "record_md5": "8c6784e4c0725b0a3d6517aa9d8b3d8a",
+      "messages": 424601,
+      "service": {
+        "p50": {
+          "ns": 150.0,
+          "low_ns": 150.0,
+          "high_ns": 150.0
+        },
+        "p99": {
+          "ns": 770.0,
+          "low_ns": 770.0,
+          "high_ns": 780.0
+        },
+        "p99.9": {
+          "ns": 1320.0,
+          "low_ns": 1300.0,
+          "high_ns": 1360.0
+        },
+        "max": {
+          "ns": 1037967.8
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 376.9,
+          "low_ns": 376.2,
+          "high_ns": 377.6
+        },
+        "p99": {
+          "ns": 1225540.3,
+          "low_ns": 1168699.3,
+          "high_ns": 1273334.2
+        },
+        "p99.9": {
+          "ns": 4883422.9,
+          "low_ns": 4780100.9,
+          "high_ns": 4923348.9
+        },
+        "max": {
+          "ns": 11855980.5
+        }
+      },
+      "pauses": 1890,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 366.2,
+          "low_ns": 365.7,
+          "high_ns": 366.9
+        },
+        "p99": {
+          "ns": 10432.3,
+          "low_ns": 10312.3,
+          "high_ns": 10537.8
+        },
+        "p99.9": {
+          "ns": 25015.4,
+          "low_ns": 24108.7,
+          "high_ns": 27145.2
+        },
+        "max": {
+          "ns": 1052278.3
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 177.4,
+          "low_ns": 172.9,
+          "high_ns": 180.0
+        },
+        "p99": {
+          "ns": 8404.2,
+          "low_ns": 8300.1,
+          "high_ns": 8500.1
+        },
+        "p99.9": {
+          "ns": 21690.4,
+          "low_ns": 20562.3,
+          "high_ns": 25070.4
+        },
+        "max": {
+          "ns": 1049188.0
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-100x-093000-103000-tsc-q1024-cpu8-12-r2",
+      "record_md5": "87f4aceca3e2d9535cdc7376151cf9ce",
+      "messages": 424601,
+      "service": {
+        "p50": {
+          "ns": 150.0,
+          "low_ns": 150.0,
+          "high_ns": 150.0
+        },
+        "p99": {
+          "ns": 820.0,
+          "low_ns": 820.0,
+          "high_ns": 830.0
+        },
+        "p99.9": {
+          "ns": 1390.0,
+          "low_ns": 1360.0,
+          "high_ns": 1420.0
+        },
+        "max": {
+          "ns": 739902.7
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 376.4,
+          "low_ns": 375.7,
+          "high_ns": 377.1
+        },
+        "p99": {
+          "ns": 1225277.2,
+          "low_ns": 1132555.1,
+          "high_ns": 1324704.8
+        },
+        "p99.9": {
+          "ns": 5110615.2,
+          "low_ns": 5078767.7,
+          "high_ns": 5182313.8
+        },
+        "max": {
+          "ns": 15884848.0
+        }
+      },
+      "pauses": 1486,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 366.4,
+          "low_ns": 365.7,
+          "high_ns": 366.9
+        },
+        "p99": {
+          "ns": 10086.6,
+          "low_ns": 9985.9,
+          "high_ns": 10192.6
+        },
+        "p99.9": {
+          "ns": 16471.2,
+          "low_ns": 15956.7,
+          "high_ns": 17195.8
+        },
+        "max": {
+          "ns": 740396.3
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 180.0,
+          "low_ns": 180.0,
+          "high_ns": 180.0
+        },
+        "p99": {
+          "ns": 8180.1,
+          "low_ns": 8090.1,
+          "high_ns": 8270.1
+        },
+        "p99.9": {
+          "ns": 13270.2,
+          "low_ns": 12900.2,
+          "high_ns": 13710.2
+        },
+        "max": {
+          "ns": 740236.3
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-100x-093000-103000-tsc-q1024-cpu8-12-r3",
+      "record_md5": "43c91b6013a6dff8036716758420c195",
+      "messages": 424601,
+      "service": {
+        "p50": {
+          "ns": 150.0,
+          "low_ns": 150.0,
+          "high_ns": 150.0
+        },
+        "p99": {
+          "ns": 860.0,
+          "low_ns": 850.0,
+          "high_ns": 870.0
+        },
+        "p99.9": {
+          "ns": 1480.0,
+          "low_ns": 1460.0,
+          "high_ns": 1490.0
+        },
+        "max": {
+          "ns": 404446.9
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 381.4,
+          "low_ns": 380.7,
+          "high_ns": 382.1
+        },
+        "p99": {
+          "ns": 570550.2,
+          "low_ns": 544356.0,
+          "high_ns": 610540.2
+        },
+        "p99.9": {
+          "ns": 4508879.1,
+          "low_ns": 4397609.9,
+          "high_ns": 4591945.6
+        },
+        "max": {
+          "ns": 9443862.0
+        }
+      },
+      "pauses": 1495,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 371.7,
+          "low_ns": 371.2,
+          "high_ns": 372.4
+        },
+        "p99": {
+          "ns": 10153.3,
+          "low_ns": 10050.6,
+          "high_ns": 10245.7
+        },
+        "p99.9": {
+          "ns": 16179.6,
+          "low_ns": 15819.6,
+          "high_ns": 16758.6
+        },
+        "max": {
+          "ns": 404676.9
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 180.0,
+          "low_ns": 180.0,
+          "high_ns": 180.0
+        },
+        "p99": {
+          "ns": 8280.1,
+          "low_ns": 8200.1,
+          "high_ns": 8360.1
+        },
+        "p99.9": {
+          "ns": 13830.2,
+          "low_ns": 13430.2,
+          "high_ns": 14410.2
+        },
+        "max": {
+          "ns": 404446.9
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-100x-093000-103000-tsc-q1024-cpu8-12-r4",
+      "record_md5": "114895d3080d5333d88f6d880f470149",
+      "messages": 424601,
+      "service": {
+        "p50": {
+          "ns": 160.0,
+          "low_ns": 160.0,
+          "high_ns": 160.0
+        },
+        "p99": {
+          "ns": 830.0,
+          "low_ns": 830.0,
+          "high_ns": 840.0
+        },
+        "p99.9": {
+          "ns": 1430.0,
+          "low_ns": 1400.0,
+          "high_ns": 1450.0
+        },
+        "max": {
+          "ns": 8335842.8
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 392.1,
+          "low_ns": 391.4,
+          "high_ns": 392.9
+        },
+        "p99": {
+          "ns": 1496958.0,
+          "low_ns": 1439509.2,
+          "high_ns": 1556853.8
+        },
+        "p99.9": {
+          "ns": 4758913.9,
+          "low_ns": 4706609.4,
+          "high_ns": 4811525.7
+        },
+        "max": {
+          "ns": 9934581.6
+        }
+      },
+      "pauses": 1803,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 379.3,
+          "low_ns": 378.6,
+          "high_ns": 380.0
+        },
+        "p99": {
+          "ns": 11062.8,
+          "low_ns": 10941.9,
+          "high_ns": 11180.0
+        },
+        "p99.9": {
+          "ns": 16411.7,
+          "low_ns": 16193.1,
+          "high_ns": 16665.0
+        },
+        "max": {
+          "ns": 8336431.8
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 190.0,
+          "low_ns": 190.0,
+          "high_ns": 190.0
+        },
+        "p99": {
+          "ns": 9142.5,
+          "low_ns": 9060.2,
+          "high_ns": 9240.2
+        },
+        "p99.9": {
+          "ns": 13910.2,
+          "low_ns": 13730.2,
+          "high_ns": 14140.2
+        },
+        "max": {
+          "ns": 8336062.5
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-100x-093000-103000-tsc-q1024-cpu8-12-r5",
+      "record_md5": "791346f197e6181caabf22d0b36e4abd",
+      "messages": 424601,
+      "service": {
+        "p50": {
+          "ns": 150.0,
+          "low_ns": 150.0,
+          "high_ns": 150.0
+        },
+        "p99": {
+          "ns": 790.0,
+          "low_ns": 780.0,
+          "high_ns": 790.0
+        },
+        "p99.9": {
+          "ns": 1350.0,
+          "low_ns": 1320.0,
+          "high_ns": 1390.0
+        },
+        "max": {
+          "ns": 5198879.0
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 371.0,
+          "low_ns": 370.2,
+          "high_ns": 371.7
+        },
+        "p99": {
+          "ns": 873372.1,
+          "low_ns": 792321.4,
+          "high_ns": 1022600.6
+        },
+        "p99.9": {
+          "ns": 4822688.1,
+          "low_ns": 4796456.2,
+          "high_ns": 4872125.3
+        },
+        "max": {
+          "ns": 9462873.3
+        }
+      },
+      "pauses": 1686,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 360.2,
+          "low_ns": 359.8,
+          "high_ns": 360.7
+        },
+        "p99": {
+          "ns": 9655.9,
+          "low_ns": 9558.7,
+          "high_ns": 9754.2
+        },
+        "p99.9": {
+          "ns": 16269.3,
+          "low_ns": 15976.0,
+          "high_ns": 16660.3
+        },
+        "max": {
+          "ns": 5199248.6
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 180.0,
+          "low_ns": 176.7,
+          "high_ns": 180.0
+        },
+        "p99": {
+          "ns": 7690.1,
+          "low_ns": 7600.1,
+          "high_ns": 7770.1
+        },
+        "p99.9": {
+          "ns": 13850.2,
+          "low_ns": 13480.2,
+          "high_ns": 14332.4
+        },
+        "max": {
+          "ns": 5199003.6
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-100x-093000-103000-tsc-q1024-cpu8-12-r6",
+      "record_md5": "0e27ce17914f635f2e0fc2a2e38527b4",
+      "messages": 424601,
+      "service": {
+        "p50": {
+          "ns": 150.0,
+          "low_ns": 150.0,
+          "high_ns": 150.0
+        },
+        "p99": {
+          "ns": 830.0,
+          "low_ns": 820.0,
+          "high_ns": 840.0
+        },
+        "p99.9": {
+          "ns": 1420.0,
+          "low_ns": 1380.0,
+          "high_ns": 1460.0
+        },
+        "max": {
+          "ns": 891985.3
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 372.9,
+          "low_ns": 372.1,
+          "high_ns": 373.6
+        },
+        "p99": {
+          "ns": 1142277.2,
+          "low_ns": 1057621.2,
+          "high_ns": 1224355.0
+        },
+        "p99.9": {
+          "ns": 4879516.7,
+          "low_ns": 4805682.8,
+          "high_ns": 4931190.4
+        },
+        "max": {
+          "ns": 12512709.5
+        }
+      },
+      "pauses": 1724,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 361.7,
+          "low_ns": 361.0,
+          "high_ns": 362.1
+        },
+        "p99": {
+          "ns": 11019.2,
+          "low_ns": 10899.7,
+          "high_ns": 11125.4
+        },
+        "p99.9": {
+          "ns": 18110.3,
+          "low_ns": 17375.3,
+          "high_ns": 18817.7
+        },
+        "max": {
+          "ns": 894046.0
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 180.0,
+          "low_ns": 180.0,
+          "high_ns": 180.0
+        },
+        "p99": {
+          "ns": 9000.2,
+          "low_ns": 8910.2,
+          "high_ns": 9090.2
+        },
+        "p99.9": {
+          "ns": 15460.3,
+          "low_ns": 14800.3,
+          "high_ns": 16157.7
+        },
+        "max": {
+          "ns": 893726.0
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-1x-093000-093100-tsc-q1024-cpu8-12-r1",
+      "record_md5": "59715480e289c8b9d0d0b3aa93127683",
+      "messages": 33672,
+      "service": {
+        "p50": {
+          "ns": 210.0,
+          "low_ns": 210.0,
+          "high_ns": 210.0
+        },
+        "p99": {
+          "ns": 1500.0,
+          "low_ns": 1470.0,
+          "high_ns": 1530.0
+        },
+        "p99.9": {
+          "ns": 2580.0,
+          "low_ns": 2410.0,
+          "high_ns": 3800.1
+        },
+        "max": {
+          "ns": 141782.4
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 5320.8,
+          "low_ns": 5226.8,
+          "high_ns": 5419.9
+        },
+        "p99": {
+          "ns": 898808.3,
+          "low_ns": 891018.1,
+          "high_ns": 1375501.4
+        },
+        "p99.9": {
+          "ns": 3834728.3,
+          "low_ns": 3490566.2,
+          "high_ns": 4399790.1
+        },
+        "max": {
+          "ns": 5104048.8
+        }
+      },
+      "pauses": 188,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 4997.0,
+          "low_ns": 4899.4,
+          "high_ns": 5094.8
+        },
+        "p99": {
+          "ns": 22304.2,
+          "low_ns": 22110.4,
+          "high_ns": 22538.0
+        },
+        "p99.9": {
+          "ns": 33666.1,
+          "low_ns": 31466.0,
+          "high_ns": 43761.9
+        },
+        "max": {
+          "ns": 142649.8
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 4110.1,
+          "low_ns": 4030.1,
+          "high_ns": 4190.1
+        },
+        "p99": {
+          "ns": 19420.3,
+          "low_ns": 19210.3,
+          "high_ns": 19660.3
+        },
+        "p99.9": {
+          "ns": 29260.5,
+          "low_ns": 28180.5,
+          "high_ns": 43370.7
+        },
+        "max": {
+          "ns": 141782.4
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-1x-093000-093100-tsc-q1024-cpu8-12-r2",
+      "record_md5": "1de594cf9f0e856f04d24432b909893a",
+      "messages": 33672,
+      "service": {
+        "p50": {
+          "ns": 200.0,
+          "low_ns": 200.0,
+          "high_ns": 200.0
+        },
+        "p99": {
+          "ns": 1580.0,
+          "low_ns": 1540.0,
+          "high_ns": 1620.0
+        },
+        "p99.9": {
+          "ns": 2710.0,
+          "low_ns": 2460.0,
+          "high_ns": 3470.1
+        },
+        "max": {
+          "ns": 39920.7
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 5043.4,
+          "low_ns": 4957.7,
+          "high_ns": 5133.2
+        },
+        "p99": {
+          "ns": 742284.1,
+          "low_ns": 654939.6,
+          "high_ns": 747874.2
+        },
+        "p99.9": {
+          "ns": 4281356.2,
+          "low_ns": 4279016.1,
+          "high_ns": 4350641.2
+        },
+        "max": {
+          "ns": 7080303.2
+        }
+      },
+      "pauses": 140,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 4760.1,
+          "low_ns": 4685.8,
+          "high_ns": 4853.2
+        },
+        "p99": {
+          "ns": 21443.0,
+          "low_ns": 21239.2,
+          "high_ns": 21657.8
+        },
+        "p99.9": {
+          "ns": 44820.8,
+          "low_ns": 42620.7,
+          "high_ns": 46507.0
+        },
+        "max": {
+          "ns": 50530.9
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 3890.1,
+          "low_ns": 3810.1,
+          "high_ns": 3980.1
+        },
+        "p99": {
+          "ns": 18470.3,
+          "low_ns": 18280.3,
+          "high_ns": 18660.3
+        },
+        "p99.9": {
+          "ns": 42050.7,
+          "low_ns": 39980.7,
+          "high_ns": 43820.8
+        },
+        "max": {
+          "ns": 46990.8
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-1x-093000-093100-tsc-q1024-cpu8-12-r3",
+      "record_md5": "3f4aa08f89e88cca99c90063f04384a4",
+      "messages": 33672,
+      "service": {
+        "p50": {
+          "ns": 200.0,
+          "low_ns": 200.0,
+          "high_ns": 210.0
+        },
+        "p99": {
+          "ns": 1610.0,
+          "low_ns": 1580.0,
+          "high_ns": 1650.0
+        },
+        "p99.9": {
+          "ns": 2840.0,
+          "low_ns": 2630.0,
+          "high_ns": 3280.1
+        },
+        "max": {
+          "ns": 13330.2
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 5155.6,
+          "low_ns": 5055.8,
+          "high_ns": 5246.5
+        },
+        "p99": {
+          "ns": 4252234.7,
+          "low_ns": 3082221.1,
+          "high_ns": 4258824.9
+        },
+        "p99.9": {
+          "ns": 6684794.0,
+          "low_ns": 6681894.0,
+          "high_ns": 11662800.5
+        },
+        "max": {
+          "ns": 11671520.6
+        }
+      },
+      "pauses": 161,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 4814.4,
+          "low_ns": 4726.5,
+          "high_ns": 4910.3
+        },
+        "p99": {
+          "ns": 21852.3,
+          "low_ns": 21676.6,
+          "high_ns": 22075.4
+        },
+        "p99.9": {
+          "ns": 26150.4,
+          "low_ns": 25672.3,
+          "high_ns": 26573.6
+        },
+        "max": {
+          "ns": 30284.6
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 3960.1,
+          "low_ns": 3880.1,
+          "high_ns": 4040.1
+        },
+        "p99": {
+          "ns": 18590.3,
+          "low_ns": 18430.3,
+          "high_ns": 18760.3
+        },
+        "p99.9": {
+          "ns": 22820.4,
+          "low_ns": 22340.4,
+          "high_ns": 23490.4
+        },
+        "max": {
+          "ns": 27350.5
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-1x-093000-093100-tsc-q1024-cpu8-12-r4",
+      "record_md5": "5704a8b1aa427785835591cedac99a8d",
+      "messages": 33672,
+      "service": {
+        "p50": {
+          "ns": 210.0,
+          "low_ns": 210.0,
+          "high_ns": 210.0
+        },
+        "p99": {
+          "ns": 1650.0,
+          "low_ns": 1610.0,
+          "high_ns": 1690.0
+        },
+        "p99.9": {
+          "ns": 2660.0,
+          "low_ns": 2410.0,
+          "high_ns": 3750.1
+        },
+        "max": {
+          "ns": 1759280.1
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 5426.5,
+          "low_ns": 5331.3,
+          "high_ns": 5525.3
+        },
+        "p99": {
+          "ns": 604655.6,
+          "low_ns": 511863.1,
+          "high_ns": 943290.2
+        },
+        "p99.9": {
+          "ns": 4914692.0,
+          "low_ns": 4478879.3,
+          "high_ns": 5602996.0
+        },
+        "max": {
+          "ns": 15562436.3
+        }
+      },
+      "pauses": 207,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 5034.1,
+          "low_ns": 4942.0,
+          "high_ns": 5130.6
+        },
+        "p99": {
+          "ns": 22909.0,
+          "low_ns": 22544.0,
+          "high_ns": 23370.4
+        },
+        "p99.9": {
+          "ns": 45664.4,
+          "low_ns": 43344.3,
+          "high_ns": 47984.4
+        },
+        "max": {
+          "ns": 1760400.2
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 4140.1,
+          "low_ns": 4050.1,
+          "high_ns": 4210.1
+        },
+        "p99": {
+          "ns": 19850.3,
+          "low_ns": 19460.3,
+          "high_ns": 20210.3
+        },
+        "p99.9": {
+          "ns": 43310.7,
+          "low_ns": 41250.7,
+          "high_ns": 45370.8
+        },
+        "max": {
+          "ns": 1760210.1
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-1x-093000-093100-tsc-q1024-cpu8-12-r5",
+      "record_md5": "b6bdac3a8a9cb8da15fd42d17ef1f967",
+      "messages": 33672,
+      "service": {
+        "p50": {
+          "ns": 200.0,
+          "low_ns": 200.0,
+          "high_ns": 210.0
+        },
+        "p99": {
+          "ns": 1590.0,
+          "low_ns": 1560.0,
+          "high_ns": 1640.0
+        },
+        "p99.9": {
+          "ns": 2730.0,
+          "low_ns": 2430.0,
+          "high_ns": 3730.1
+        },
+        "max": {
+          "ns": 30240.5
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 5105.3,
+          "low_ns": 5015.8,
+          "high_ns": 5198.4
+        },
+        "p99": {
+          "ns": 461109.6,
+          "low_ns": 452099.4,
+          "high_ns": 468289.7
+        },
+        "p99.9": {
+          "ns": 4751146.8,
+          "low_ns": 4748136.8,
+          "high_ns": 4753906.9
+        },
+        "max": {
+          "ns": 9213733.3
+        }
+      },
+      "pauses": 189,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 4856.0,
+          "low_ns": 4765.3,
+          "high_ns": 4934.4
+        },
+        "p99": {
+          "ns": 22182.8,
+          "low_ns": 21953.0,
+          "high_ns": 22441.6
+        },
+        "p99.9": {
+          "ns": 36504.4,
+          "low_ns": 32594.4,
+          "high_ns": 39994.5
+        },
+        "max": {
+          "ns": 48834.6
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 3960.1,
+          "low_ns": 3880.1,
+          "high_ns": 4040.1
+        },
+        "p99": {
+          "ns": 19290.3,
+          "low_ns": 19050.3,
+          "high_ns": 19530.3
+        },
+        "p99.9": {
+          "ns": 30290.5,
+          "low_ns": 26820.5,
+          "high_ns": 33750.6
+        },
+        "max": {
+          "ns": 38680.7
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "paced-1x-093000-093100-tsc-q1024-cpu8-12-r6",
+      "record_md5": "d9864a1cd339629e978c9d7f2c1848e9",
+      "messages": 33672,
+      "service": {
+        "p50": {
+          "ns": 210.0,
+          "low_ns": 210.0,
+          "high_ns": 210.0
+        },
+        "p99": {
+          "ns": 1630.0,
+          "low_ns": 1570.0,
+          "high_ns": 1660.0
+        },
+        "p99.9": {
+          "ns": 3070.1,
+          "low_ns": 2690.0,
+          "high_ns": 4700.1
+        },
+        "max": {
+          "ns": 48420.8
+        }
+      },
+      "response": {
+        "p50": {
+          "ns": 5555.1,
+          "low_ns": 5454.9,
+          "high_ns": 5655.3
+        },
+        "p99": {
+          "ns": 3324141.2,
+          "low_ns": 2761158.2,
+          "high_ns": 3330651.3
+        },
+        "p99.9": {
+          "ns": 11853820.4,
+          "low_ns": 6624787.5,
+          "high_ns": 11856810.5
+        },
+        "max": {
+          "ns": 11864660.6
+        }
+      },
+      "pauses": 167,
+      "response_without_pauses": {
+        "p50": {
+          "ns": 5175.6,
+          "low_ns": 5086.3,
+          "high_ns": 5260.1
+        },
+        "p99": {
+          "ns": 22778.5,
+          "low_ns": 22547.3,
+          "high_ns": 22991.3
+        },
+        "p99.9": {
+          "ns": 28530.5,
+          "low_ns": 28028.3,
+          "high_ns": 30866.7
+        },
+        "max": {
+          "ns": 54895.5
+        }
+      },
+      "predicted_response": {
+        "p50": {
+          "ns": 4220.1,
+          "low_ns": 4130.1,
+          "high_ns": 4290.1
+        },
+        "p99": {
+          "ns": 19430.3,
+          "low_ns": 19250.3,
+          "high_ns": 19640.3
+        },
+        "p99.9": {
+          "ns": 25300.4,
+          "low_ns": 24680.4,
+          "high_ns": 26740.5
+        },
+        "max": {
+          "ns": 54310.9
+        }
+      },
+      "prediction_against_interval": {
+        "p50": "below",
+        "p99": "below",
+        "p99.9": "below"
+      }
+    },
+    {
+      "run": "saturated-tsc-q1024-cpu8-12-r1",
+      "record_md5": "29c4519577fe4112f5d7d58b935a3caa",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 390.0,
+          "low_ns": 390.0,
+          "high_ns": 390.0
+        },
+        "p99.9": {
+          "ns": 670.0,
+          "low_ns": 660.0,
+          "high_ns": 680.0
+        },
+        "max": {
+          "ns": 5299830.3
+        },
+        "sum_ticks": 766737174
+      },
+      "messages_per_second": 6490843
+    },
+    {
+      "run": "saturated-tsc-q1024-cpu8-12-r2",
+      "record_md5": "fe2e038a77d3646939dc49dd00257228",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 430.0,
+          "low_ns": 430.0,
+          "high_ns": 430.0
+        },
+        "p99.9": {
+          "ns": 690.0,
+          "low_ns": 690.0,
+          "high_ns": 700.0
+        },
+        "max": {
+          "ns": 465038.0
+        },
+        "sum_ticks": 769467384
+      },
+      "messages_per_second": 6593887
+    },
+    {
+      "run": "saturated-tsc-q1024-cpu8-12-r3",
+      "record_md5": "da68cc70782be2136817d2664e9f584c",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 440.0,
+          "low_ns": 440.0,
+          "high_ns": 440.0
+        },
+        "p99.9": {
+          "ns": 690.0,
+          "low_ns": 680.0,
+          "high_ns": 700.0
+        },
+        "max": {
+          "ns": 495508.6
+        },
+        "sum_ticks": 764307516
+      },
+      "messages_per_second": 6500593
+    },
+    {
+      "run": "saturated-tsc-q1024-cpu8-12-r4",
+      "record_md5": "5d03d1735fced05bf0216d8ed2d26988",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 390.0,
+          "low_ns": 390.0,
+          "high_ns": 390.0
+        },
+        "p99.9": {
+          "ns": 670.0,
+          "low_ns": 660.0,
+          "high_ns": 680.0
+        },
+        "max": {
+          "ns": 5246349.4
+        },
+        "sum_ticks": 772084698
+      },
+      "messages_per_second": 6510708
+    },
+    {
+      "run": "saturated-tsc-q1024-cpu8-12-r5",
+      "record_md5": "0999bbbb0a7220b95e9020d1a3da01af",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 60.0,
+          "low_ns": 60.0,
+          "high_ns": 60.0
+        },
+        "p99": {
+          "ns": 390.0,
+          "low_ns": 390.0,
+          "high_ns": 390.0
+        },
+        "p99.9": {
+          "ns": 670.0,
+          "low_ns": 670.0,
+          "high_ns": 680.0
+        },
+        "max": {
+          "ns": 682311.7
+        },
+        "sum_ticks": 709216410
+      },
+      "messages_per_second": 6949205
+    },
+    {
+      "run": "saturated-tsc-q1024-cpu8-12-r6",
+      "record_md5": "03383ad63263b7955045fb79b3c079d1",
+      "messages": 2008973,
+      "service": {
+        "p50": {
+          "ns": 70.0,
+          "low_ns": 70.0,
+          "high_ns": 70.0
+        },
+        "p99": {
+          "ns": 500.0,
+          "low_ns": 500.0,
+          "high_ns": 500.0
+        },
+        "p99.9": {
+          "ns": 720.0,
+          "low_ns": 720.0,
+          "high_ns": 730.0
+        },
+        "max": {
+          "ns": 820044.1
+        },
+        "sum_ticks": 870520896
+      },
+      "messages_per_second": 6165253
+    }
+  ]
+}
