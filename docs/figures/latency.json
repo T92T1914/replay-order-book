@@ -1,0 +1,22 @@
+{
+  "source": {
+    "results/ryzen-7800x3d-windows/summary.json": "a3b3b91701e89a05f78c617d7edc8332998c52353207a6ac68199490837fc0ca"
+  },
+  "renderer": {
+    "scripts/draw_figure.py": "e2028f5cf2b6e2e2ea239ed06f7fdade67566e8a779ce52b3bb60fafc0b35769"
+  },
+  "fonts": {
+    "Inter-Regular.ttf": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82",
+    "Inter-SemiBold.ttf": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3",
+    "Inter-Bold.ttf": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f"
+  },
+  "versions": {
+    "matplotlib": "3.11.2"
+  },
+  "outputs": {
+    "latency-wide.png": "d8409eefe98b5bd0d4facf67bfae20d99e2196ac54f2f8c6a55d98c8f15df849",
+    "latency-wide.svg": "2b3629394bd4bf2d4f24c84e0738c8933468dfaa552bd182ddf52747ac093eba",
+    "latency-narrow.png": "89edaff4be93c35c2a8dbeb43a65ae659f5324b99f657c5ffc35bde1214b3608",
+    "latency-narrow.svg": "cc8716c301b323e3eee77cbb99eae687ac5acbff6e1ec41920ed8bca67acb7b0"
+  }
+}
