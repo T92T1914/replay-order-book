@@ -56,7 +56,7 @@ A standalone `std::atomic_thread_fence` could give the same edges, but ThreadSan
 
 ## Cache lines
 
-The producer's index and its cached copy share one 64 byte line, the consumer's pair has another, and the slot pointer and mask that both sides read have a third. The slot array starts on a line boundary and fills whole lines. A write by one side therefore never takes away a line that holds only the other side's data. Slots smaller than a line do share lines with their neighbors, so the two threads can still contend for a line when the queue is nearly empty or nearly full. The layout affects speed only. No speed has been measured yet.
+The producer's index and its cached copy share one 64 byte line, the consumer's pair has another, and the slot pointer and mask that both sides read have a third. The slot array starts on a line boundary and fills whole lines. A write by one side therefore never takes away a line that holds only the other side's data. Slots smaller than a line do share lines with their neighbors, so the two threads can still contend for a line when the queue is nearly empty or nearly full. The layout affects speed only. No run compares layouts.
 
 ## What the tests show
 
