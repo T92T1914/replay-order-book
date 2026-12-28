@@ -24,6 +24,12 @@ stands beside it for that reason. If the runs are independent and alike, the ran
 of them holds the median over all possible runs with a probability of 1 - 2 ** (1 - k),
 which is 93.8 percent for five and 96.9 percent for six. The maximum is one observation and
 gets no interval.
+
+A pause is a wait of more than PAUSE_NS nanoseconds in which a message was due, the one
+before it was done and the book thread had not taken it. For the response time without
+pauses each such wait is set to the median wait of its run, and Lindley's recursion then
+gives the times of all messages again. A pause inside a book update counts as service time
+and stays. The limit was chosen after the runs of the recorded day were seen.
 """
 
 import argparse
@@ -40,8 +46,8 @@ import statistics
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from predict_response import predict_response  # noqa: E402
-from run_latency import FIELDS, refusal_of  # noqa: E402
+from predict_response import predict_response, waits_for_the_book  # noqa: E402
+from run_latency import FIELDS, publishable, refusal_of  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PERCENTILES = {"p50": (1, 2), "p99": (99, 100), "p99.9": (999, 1000)}
@@ -49,6 +55,7 @@ BEGIN, END = "<!-- results table begin -->", "<!-- results table end -->"
 MODES = ("open", "paced", "saturated")
 LEVEL = 0.95
 FEWEST_RUNS = 5
+PAUSE_NS = 10_000
 # A time in prose, such as 80 ns, **80** ns or 1.5 microseconds.
 TIME_IN_PROSE = re.compile(r"\d[\s*_`-]*(?:[nu\u00b5\u03bcm]|nano|micro|milli)?s(?:ecs?|econds?)?\b", re.IGNORECASE)
 # What may differ between the repeated runs of one setting. Everything else in a record
@@ -64,7 +71,7 @@ SHARED = ("git_revision", "compiler", "build_type", "build_flags", "cpu", "opera
           "stock_locate")
 # What names the messages a run timed.
 NAMING = ("source_file", "source_date", "slice", "slice_md5", "stock_locate", "first_message", "last_message")
-KINDS = ("service", "response", "predicted_response")
+KINDS = ("service", "response", "response_without_pauses", "predicted_response")
 
 
 class Disagreement(Exception):
@@ -180,6 +187,11 @@ def summarize_run(folder, record):
         if record["mode"] == "open" and max(gaps) - min(gaps) > 2:
             raise Disagreement(f"{record['run']}: an open run holds a schedule that is not even")
         figures["response"] = describe([u - i for i, u in zip(intended, updated)], rate)
+        waits = waits_for_the_book(intended, dequeued, updated)
+        limit, usual = PAUSE_NS * rate, statistics.median_low(waits)
+        figures["pauses"] = sum(wait > limit for wait in waits)
+        without = [(usual if wait > limit else wait) + s for wait, s in zip(waits, service)]
+        figures["response_without_pauses"] = describe(predict_response(intended, without), rate)
         figures["predicted_response"] = describe(predict_response(intended, service), rate)
         figures["prediction_against_interval"] = compare_prediction(figures)
     if record["mode"] == "paced":
@@ -193,7 +205,8 @@ def summarize_run(folder, record):
 def paced_form(figures):
     """Whether an entry holds the figures of a paced run and nothing else, such as a list of times."""
     fields = {**{name: {"ns", "low_ns", "high_ns"} for name in PERCENTILES}, "max": {"ns"}}
-    return (figures.keys() == {"run", "record_md5", "messages", *KINDS, "prediction_against_interval"}
+    return (figures.keys() == {"run", "record_md5", "messages", *KINDS, "pauses", "prediction_against_interval"}
+            and isinstance(figures["pauses"], int)
             and all(figures[kind].keys() == fields.keys() for kind in KINDS)
             and all(figures[kind][name].keys() == fields[name] for kind in KINDS for name in fields)
             and all(value is None or isinstance(value, (int, float))
@@ -251,6 +264,9 @@ def group_by_setting(records):
         unknown = sorted(record.keys() - FIELDS)
         if unknown:
             raise Disagreement(f"{record['run']} holds {' and '.join(unknown)}, which no record may hold")
+        long = sorted(field for field, value in publishable(record).items() if value != record[field])
+        if long:
+            raise Disagreement(f"{record['run']} holds more digits of {' and '.join(long)} than may be published")
         missing = [field for field in NAMING if record.get(field) is None]
         if missing:
             raise Disagreement(f"{record['run']} does not hold {' and '.join(missing)}")
@@ -289,6 +305,18 @@ def clock_offset(records):
             "highest": round(max(r["clock_offset_high_ticks"] / r["ticks_per_ns"] for r in scheduled), 1)}
 
 
+def timer(records):
+    """What an empty timed block takes at the median and how far the clock advances at a time, in ns.
+
+    A step of one tick can also mean that the steps differ in length, so it is left out.
+    """
+    if any(field not in r for r in records for field in ("timer_overhead_median_ticks", "clock_step_ticks")):
+        return None
+    block, step = ([round(r[field] / r["ticks_per_ns"], 1) for r in records]
+                   for field in ("timer_overhead_median_ticks", "clock_step_ticks"))
+    return {"empty_block": span(block), "step": span(step) if all(r["clock_step_ticks"] > 1 for r in records) else None}
+
+
 def combine(runs):
     """The middle and the range of each figure over the repeated runs of one setting.
 
@@ -299,12 +327,13 @@ def combine(runs):
         return {"middle": statistics.median_low(values), "lowest": min(values), "highest": max(values)}
 
     combined = {"runs": len(runs)}
-    for kind in ("service", "response", "predicted_response"):
+    for kind in KINDS:
         if kind in runs[0]:
             combined[kind] = {name: spread([r[kind][name]["ns"] for r in runs]) for name in (*PERCENTILES, "max")}
     if "response" in combined:
         combined["runs_with_prediction_inside_interval"] = {
             name: sum(r["prediction_against_interval"][name] == "inside" for r in runs) for name in PERCENTILES}
+        combined["pauses"] = spread([r["pauses"] for r in runs])
     if "messages_per_second" in runs[0]:
         combined["messages_per_second"] = spread([r["messages_per_second"] for r in runs])
     return combined
@@ -361,17 +390,24 @@ def summarize_machine(folder, samples, jobs, allow_missing_paced=False):
         settings[name]["on_cpu_fraction"] = {
             thread: span([by_run[run].get(f"{thread}_on_cpu_fraction") for run in members])
             for thread in ("handler", "book")}
-    summary = {"level": LEVEL, "others_busy_fraction": span([r.get("others_busy_fraction") for r in records]),
-               "clock_offset_ns": clock_offset(records), "settings": settings, "runs": runs}
+    summary = {"level": LEVEL, "pause_ns": PAUSE_NS,
+               "others_busy_fraction": span([r.get("others_busy_fraction") for r in records]),
+               "timer_ns": timer(records), "clock_offset_ns": clock_offset(records), "settings": settings, "runs": runs}
     return summary, [record["run"] for record in stored]
 
 
 def percent(share):
-    """A range of shares in percent, rounded down so that 100 means all of the run."""
+    """A range of shares in percent, rounded down so that none reads as more than the record gives."""
     if share is None:
         return "not recorded"
-    low, high = (math.floor(share[end] * 10000) / 100 for end in ("lowest", "highest"))
+    low, high = (math.floor(round(share[end] * 10000, 6)) / 100 for end in ("lowest", "highest"))
     return f"{low:.2f} to {high:.2f}"
+
+
+def between(ends):
+    """A range of times, or one time when both ends are equal."""
+    low, high = f"{ends['lowest']:,.1f}", f"{ends['highest']:,.1f}"
+    return low if low == high else f"{low} to {high}"
 
 
 def results_table(summaries):
@@ -390,7 +426,7 @@ def results_table(summaries):
                  "| --- | --- | --- | --- | --- | --- | --- |"]
         for setting, figures in summary["settings"].items():
             start = f"| `{setting}` | {figures['runs']} |"
-            for kind in ("service", "response", "predicted_response"):
+            for kind in KINDS:
                 if kind in figures:
                     cells = " | ".join(cell(figures[kind][name]) for name in names)
                     lines.append(f"{start} {kind.replace('_', ' ')} | {cells} |")
@@ -405,6 +441,11 @@ def results_table(summaries):
         lines += ["", "The records do not say how busy other programs kept the machine." if busy is None else
                   f"Other programs used {100 * busy['lowest']:.0f} to {100 * busy['highest']:.0f} percent of the "
                   "machine's processor time during a run."]
+        cost = summary["timer_ns"]
+        if cost is not None:
+            step = f", and the clock advances in steps of {between(cost['step'])} nanoseconds" if cost["step"] else ""
+            lines += ["", f"An empty timed block took {between(cost['empty_block'])} nanoseconds at the median of a "
+                      f"run{step}. Every service time contains one reading of the clock, which is not subtracted."]
         offset = summary["clock_offset_ns"]
         if offset is not None:
             lines += ["", "The offset between the clocks of the two processors, book minus handler, lies between "
@@ -412,10 +453,16 @@ def results_table(summaries):
                       "it, and it is not subtracted."]
         lines += ["", "While another program or an interrupt had the processor of a thread, messages waited. The next "
                   "table gives the percentage of a run in which each thread had its processor, for the lowest and the "
-                  "highest run.", "", "| Setting | Handler thread | Book thread |", "| --- | --- | --- |"]
+                  f"highest run. A pause is a wait of more than {PAUSE_NS / 1000:g} microseconds in which a message "
+                  "was due, the one before it was done and the book thread had not taken it. The rows without pauses "
+                  "set each of these waits to the median wait of the run and keep every other wait and every service "
+                  "time as measured, so a pause inside a book update stays in them.",
+                  "", "| Setting | Handler thread | Book thread | Pauses |",
+                  "| --- | --- | --- | --- |"]
         for setting, figures in summary["settings"].items():
             shares = figures["on_cpu_fraction"]
-            lines.append(f"| `{setting}` | {percent(shares['handler'])} | {percent(shares['book'])} |")
+            pauses = cell(figures["pauses"], 0) if "pauses" in figures else "not counted without a schedule"
+            lines.append(f"| `{setting}` | {percent(shares['handler'])} | {percent(shares['book'])} | {pauses} |")
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 

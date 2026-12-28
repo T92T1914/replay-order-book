@@ -38,6 +38,15 @@ class PlanTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=entry):
                 run_latency.parse_entry(entry)
 
+    def test_what_narrows_down_the_length_of_a_run_is_rounded(self):
+        long = {"run": "a", "others_busy_fraction": 0.123456789012, "handler_on_cpu_fraction": 0.987654321098,
+                "book_on_cpu_fraction": 0.876543210987, "ticks_per_ns": 3.21098765432}
+        self.assertEqual(run_latency.publishable(long),
+                         {"run": "a", "others_busy_fraction": 0.123, "handler_on_cpu_fraction": 0.98765,
+                          "book_on_cpu_fraction": 0.87654, "ticks_per_ns": 3.210987654})
+        for record in ({"others_busy_fraction": None}, {"run": "a", "schedule_ticks_per_ns": 3.21098765432}):
+            self.assertEqual(run_latency.publishable(record), record)
+
     def test_refused_builds(self):
         good = {"git_revision": "0" * 40, "uncommitted_changes": False, "build_type": "Release"}
         self.assertIsNone(run_latency.refusal_of(good))
@@ -137,6 +146,7 @@ class HarnessTest(unittest.TestCase):
         samples = self.folder / "samples" / "test" / record["samples_file"]
         self.assertEqual(run_latency.md5_of(samples), record["samples_md5"])
         self.assertEqual(record["messages"], len(self.stamps))
+        self.assertEqual(run_latency.publishable(record), record)
         self.assertEqual((record["first_message"], record["last_message"]), (1, len(self.stamps)))
         self.assertEqual((record["source_file"], record["source_date"]), (CUT["file"], "2019-12-30"))
         return record, self.read_samples(record, samples)
