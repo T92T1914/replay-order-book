@@ -109,7 +109,12 @@ At p99 and p99.9 most of the gap is pauses. In each of these runs the two thread
 
 The high percentiles of the response time therefore describe this PC with its other programs open more than they describe the book. In two runs the prediction does reach more than half of the measured p99.9. In the one at 600,000 messages a second three book updates took far longer than all others. The one at 3,000,000 had the lowest measured p99.9 of its setting and spent the smallest share of its time in pauses. In the 24 runs over the whole day no message is among the twelve slowest updates of more than one run, which fits an interruption of these updates as well.
 
-The messages came from memory, so no network card, no network code of the system and no network is part of any time. The book held one stock of one day. No figure comes from the CI machines. The stamps of these runs are not published, so a reader cannot compute the figures again from this repository.
+The messages came from memory, so no network card, no network code of the system and no network is part of any time. The book held one stock of one day. No figure comes from the CI machines. The stamps of the 24 `open` and `saturated` runs are attached to [release 1.0.0](https://github.com/T92T1914/replay-order-book/releases/tag/v1.0.0). Those of the 12 `paced` runs repeat the spacing of the Nasdaq timestamps and are not published. With the GitHub CLI, these commands compute the figures of the 24 runs again and take those of the other 12 from `summary.json`:
+
+```
+gh release download v1.0.0 --repo T92T1914/replay-order-book --dir data/samples
+python scripts/check_results.py --check results --allow-missing-paced
+```
 
 ### 6. Write up
 
